@@ -1,0 +1,6 @@
+node_modules/
+dist/
+ma-nguon/phan-mem-may/app/offline/
+ma-nguon/phan-mem-may/app/bg.js
+ma-nguon/phan-mem-may/app/manifest.json
+__pycache__/

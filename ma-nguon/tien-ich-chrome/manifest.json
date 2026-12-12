@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Cục 2 - Nối QLVB, QLCV",
+  "version": "2.1.0",
+  "description": "Nối Ứng dụng Cục 2 với QLVB và QLCV bằng phiên đăng nhập sẵn có. Bỏ qua văn bản mật. Chỉ ghi lên QLCV khi người dùng bấm nút.",
+  "permissions": [
+    "scripting",
+    "tabs",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://qlvb.vksndtc.gov.vn/*",
+    "https://qlcv.vksndtc.gov.vn/*"
+  ],
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "file:///*",
+        "https://quachdinhthangtb-netizen.github.io/tro-ly-cuc2/*"
+      ],
+      "include_globs": [
+        "*Ung_dung_Cuc2*",
+        "*Tro_ly_van_ban*",
+        "*tro-ly-cuc2*"
+      ],
+      "js": [
+        "cau.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Cục 2 - Nối QLVB, QLCV",
+    "default_icon": {
+      "32": "icon32.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "32": "icon32.png",
+    "128": "icon128.png"
+  }
+}

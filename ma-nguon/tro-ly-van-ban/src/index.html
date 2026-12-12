@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trợ lý văn bản đến</title>
+<style>
+/*CSS*/
+.modun{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:12px;padding:4px;margin:0 0 6px}.modun button{flex:1;border:0;background:none;color:#9FC2B4;font-size:12px;font-weight:700;padding:7px 4px;border-radius:9px;white-space:nowrap;font-size:11.5px;cursor:pointer;line-height:1.25}.modun button.on{background:#1F7A57;color:#fff}.modun.an{display:none}
+
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="logo"><div class="o">⚖</div><div><b>Trợ lý văn bản đến</b><small id="tenDV">CỤC 2 · VKSND TỐI CAO</small></div></div>
+<div class="modun" id="modun"><button class="on" onclick="parent.postMessage({mo:&quot;vb&quot;},&quot;*&quot;)">✉ Văn bản đến</button><button class="" onclick="parent.postMessage({mo:&quot;phieu&quot;},&quot;*&quot;)">🚗 Phiếu, đăng ký xe</button></div><script>if(window.parent===window)document.getElementById("modun").classList.add("an");</script>
+  <div class="nhan">LÀM VIỆC</div>
+  <button class="mn on" data-t="homnay">◎ Hôm nay</button>
+  <button class="mn" data-t="ngoai">📥 Công văn đến · QLVB, QLCV</button>
+  <button class="mn" data-t="tracuu">🔎 Tra cứu văn bản</button>
+  <button class="mn" data-t="aitk">✦ Trợ lý AI Thống kê</button>
+  <button class="mn" data-t="baocao">📊 Báo cáo tự động</button>
+  <div class="nhan">TRỢ LÝ PHÒNG (MÔ PHỎNG)</div>
+  <button class="mn" data-t="dieukhien">◉ Bảng điều khiển</button>
+  <button class="mn" data-t="duyet">✔ Trưởng phòng duyệt<span class="so" id="soDuyet"></span></button>
+  <button class="mn" data-t="vanban">✉ Văn bản đến</button>
+  <button class="mn" data-t="qlcv">▦ Công việc đã giao</button>
+  <button class="mn" data-t="kho">▤ Kho và thống kê</button>
+  <div class="nhan">QUẢN TRỊ</div>
+  <button class="mn" data-t="caidat">⚙ Cấu hình, kết nối</button>
+  <div class="dk">
+    <div class="dong"><span>Trợ lý tự chạy</span><label class="gat"><input type="checkbox" id="tuChay" checked><i></i></label></div>
+    <div class="dong"><span>Tốc độ</span><select id="tocDo"><option value="1800">Chậm</option><option value="1000" selected>Vừa</option><option value="450">Nhanh</option></select></div>
+    <button id="dongBo">⟳ Đồng bộ QLVB ngay</button>
+    <label class="nhanTep">⬆ Nhận văn bản từ tệp<input type="file" id="tepVao" accept=".pdf,.docx,.txt" multiple hidden></label>
+  </div>
+  <div class="demo">Bản chạy thử: QLVB, QLCV là mô phỏng, dữ liệu giả. Đọc hiểu, phân loại bằng bộ quy tắc chạy trên máy, không gửi văn bản ra ngoài.<br><button onclick="khoiPhuc()">↺ Khôi phục dữ liệu mẫu</button></div>
+</aside>
+<main class="chinh">
+  <div class="dau"><div><h1 id="tieuDe"></h1><p id="moTa"></p></div><div class="r"><span id="dauNut" class="dauNut"></span><span class="dongHo" id="dongHo"></span></div></div>
+  <div class="trang" id="trang"></div>
+</main>
+<div id="nen" class="nen an" onclick="dongNgan()"></div><div id="ngan" class="ngan an"></div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
