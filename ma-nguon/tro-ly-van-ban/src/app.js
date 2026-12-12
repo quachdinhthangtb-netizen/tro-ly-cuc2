@@ -190,7 +190,11 @@ function veKho(){const xong=DB.vbs.filter(v=>v.buoc==="xong").reverse();
 /* ================= CẤU HÌNH ================= */
 function veCaiDat(){const k=CFG.ketNoi;
   const kn=(ten,id,mo,goi)=>'<div class="ketnoi"><b>'+ten+'</b><div><input class="inp" id="kn_'+id+'" placeholder="'+goi+'" value="'+es(k[id]||"")+'"><div class="goiy">'+mo+'</div></div><span class="den" style="--c:'+(k[id]?"#C98A0F":"#86938D")+'">'+(k[id]?"Đã nhập, chưa thử kết nối":"Chưa kết nối · đang mô phỏng")+'</span></div>';
-  $("trang").innerHTML='<div class="the"><div class="tt">Kết nối <small>chỉ trong mạng nội bộ của Ngành</small></div>'+
+  const toi=CFG.toi||{};
+  $("trang").innerHTML='<div class="the"><div class="tt">Thông tin của bạn <small>điền sẵn vào công văn, báo cáo; chỉ lưu trên máy này</small></div>'+
+    '<div class="goiy">'+(toi.ten?es(toi.ten)+(toi.chucVu?" · "+es(toi.chucVu):"")+(toi.donVi?" · "+es(toi.donVi):""):"Chưa khai báo")+'</div>'+
+    '<button class="btn" onclick="caiDatDau(1)">'+(toi.ten?"Sửa thông tin":"Khai báo thông tin")+'</button></div>'+
+    '<div class="the"><div class="tt">Kết nối <small>chỉ trong mạng nội bộ của Ngành</small></div>'+
     kn("Phần mềm Quản lý văn bản","qlvb","Lấy văn bản đến, tệp đính kèm; chuyển văn bản sau khi Trưởng phòng duyệt. Cần API và tài khoản dịch vụ do đơn vị phát triển QLVB cấp.","https://qlvb.noibo/api")+
     kn("Phần mềm Quản lý công việc","qlcv","Tạo công việc trên bảng, cột, gắn KPI và tệp. Cần API của phần mềm QLCV/KPI.","https://qlcv.noibo/api")+
 '<div style="margin-top:12px;display:flex;gap:8px"><button class="btn pri" onclick="luuKN()">Lưu kết nối</button></div>'+
@@ -213,4 +217,4 @@ function luuKPI(){document.querySelectorAll("[data-kpi]").forEach(e=>{const m=CF
 function luuKN(){["qlvb","qlcv"].forEach(k=>{const e=$("kn_"+k);if(e)CFG.ketNoi[k]=e.value.trim();});luu();veCaiDat();veChung();bao("Đã lưu. Bản chạy thử vẫn dùng dữ liệu mô phỏng.");}
 function luuCFG(){try{const c=JSON.parse($("cfgJ").value);if(!c.canBo||!c.mang||!c.truongPhong)throw new Error("thiếu canBo, mang hoặc truongPhong");c.ketNoi=CFG.ketNoi;DB.cfg=c;CFG=c;luu();veCaiDat();veChung();bao("Đã lưu cấu hình");}catch(e){bao("Cấu hình không hợp lệ: "+e.message);}}
 
-nap();ve();batTat();thuNoi().finally(kiemLichBC);setInterval(kiemLichBC,600000);caiDatDau();setTimeout(kiemNhacHan,4000);setInterval(kiemNhacHan,600000);setInterval(veChung,1000);
+nap();ve();batTat();thuNoi().finally(kiemLichBC);setInterval(kiemLichBC,600000);setTimeout(kiemNhacHan,4000);setInterval(kiemNhacHan,600000);setInterval(veChung,1000);

@@ -106,6 +106,16 @@ function taoChinh(){
     if(/^(blob:|data:|about:blank)/.test(url))return {action:"allow"};if(/^https?:/.test(url))shell.openExternal(url);return {action:"deny"};});
   chinh.on("closed",()=>{chinh=null;dangThoat=true;app.quit();});
   moTrang();}
+/* Giữ phiên QLVB/QLCV khi tắt, mở lại phần mềm: cookie "phiên trình duyệt" (mất khi thoát) của QLVB/QLCV
+   được ghi lại kèm hạn 30 ngày. Không lưu mật khẩu, không gọi QLVB định kỳ: máy chủ hủy phiên thì vẫn phải đăng nhập lại.
+   Menu Đăng nhập › Đăng xuất QLVB, QLCV khỏi phần mềm vẫn xóa hết. */
+function giuPhien(){const ck=session.fromPartition(PHAN_VUNG).cookies;
+  const cuaQL=d=>{d=String(d||"").replace(/^\./,"");return HOST_DUOC.some(h=>h===d||h.endsWith("."+d)||d.endsWith("."+h));};
+  ck.on("changed",(e,c,cause,xoa)=>{if(xoa||!c.session||!cuaQL(c.domain))return;
+    const d=c.domain.replace(/^\./,"");
+    ck.set({url:(c.secure?"https://":"http://")+d+(c.path||"/"),name:c.name,value:c.value,domain:c.hostOnly?undefined:c.domain,path:c.path,
+      secure:c.secure,httpOnly:c.httpOnly,sameSite:c.sameSite,expirationDate:Math.floor(Date.now()/1000)+30*86400}).then(()=>ck.flushStore()).catch(()=>{});});
+  app.on("before-quit",()=>{ck.flushStore().catch(()=>{});});}
 app.on("before-quit",()=>{dangThoat=true;});
-app.whenReady().then(()=>{taoMenu();taoChinh();});
+app.whenReady().then(()=>{giuPhien();taoMenu();taoChinh();});
 app.on("window-all-closed",()=>app.quit());

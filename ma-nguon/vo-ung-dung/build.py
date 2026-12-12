@@ -2,10 +2,13 @@
 Hai ứng dụng con chạy trong khung srcdoc, ẩn thanh bên riêng; shell gửi {trang:…} để chuyển mục."""
 import pathlib
 import json
+import base64
 GOC = pathlib.Path(__file__).resolve().parent.parent
 vb = (GOC/'tro-ly-van-ban'/'dist'/'Tro_ly_van_ban_den.html').read_text(encoding='utf-8')
 ph = (GOC/'phieu-truc-tuyen'/'index.html').read_text(encoding='utf-8')
 j = lambda s: json.dumps(s, ensure_ascii=False).replace('</', '<\\/')
+# Phù hiệu Viện kiểm sát nhân dân (vi.wikipedia.org, Tập tin:Phù hiệu Viện kiểm sát nhân dân.svg), 128x128
+LOGO = 'data:image/png;base64,' + base64.b64encode((GOC/'vo-ung-dung'/'logo.png').read_bytes()).decode()
 
 NHUNG = '''<style id="c2chuDe"></style><style>
 html.nhung .side,html.nhung .modun{display:none!important}html.nhung .chinh{margin-left:0!important}
@@ -25,6 +28,7 @@ ph = ph.replace('</head>', NHUNG + '</head>', 1)
 html = r'''<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trợ lý Cục 2</title>
+<link rel="icon" href="__LOGO__">
 <meta name="author" content="Quách Đình Thắng - P.CNTT">
 <style>
 :root{--s-bg:#FFFFFF;--s-ink:#2A2F3A;--s-ink4:#8A91A3;--s-line:#E3E6EC;--s-on:#EBEFFC;--s-onInk:#2440A8;--s-hover:#F3F5F9;--paper:#F6F7F9;--dau:#B3261E}
@@ -32,7 +36,7 @@ html = r'''<!DOCTYPE html>
 .khung{display:grid;grid-template-columns:252px 1fr;height:100%}
 nav{background:var(--s-bg);border-right:1px solid var(--s-line);display:flex;flex-direction:column;min-height:0;color:var(--s-ink)}
 .hieu{display:flex;gap:11px;align-items:center;padding:16px 16px 14px;border-bottom:1px solid var(--s-line)}
-.hieu .o{flex:none;width:36px;height:36px;border-radius:10px;background:var(--dau);color:#fff;display:grid;place-items:center;font:700 14px/1 "Segoe UI",system-ui;letter-spacing:.5px;box-shadow:inset 0 0 0 2px rgba(255,214,102,.55)}
+.hieu .o{flex:none;width:40px;height:40px;object-fit:contain;display:block}
 .hieu b{display:block;font-size:14.5px;line-height:1.25}.hieu small{display:block;font-size:11.5px;color:var(--s-ink4);margin-top:2px}
 .tacGia{margin:10px 12px 2px;padding:8px 10px;border-radius:9px;background:var(--s-hover);font-size:12px;line-height:1.35}.tacGia span{display:block;font-size:10px;letter-spacing:.7px;color:var(--s-ink4);font-weight:700}.tacGia b{font-size:13px}
 .menu{flex:1;overflow:auto;padding:6px 10px 10px}
@@ -45,9 +49,9 @@ nav{background:var(--s-bg);border-right:1px solid var(--s-line);display:flex;fle
 .slDL{display:flex;gap:6px;margin-top:10px}.slDL button,.slDL label{flex:1;font:inherit;font-size:11px;font-weight:600;color:var(--s-ink);background:var(--s-hover);border:1px solid var(--s-line);border-radius:7px;padding:5px 4px;cursor:pointer;text-align:center}.slDL button:hover,.slDL label:hover{border-color:var(--s-onInk)}
 .mau{display:flex;gap:6px;margin-top:6px}.mau button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.mau button.on{border-color:var(--s-ink)}
 main{position:relative;min-width:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper)}.an{visibility:hidden}
-@media(max-width:820px){.khung{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{max-height:46vh}}
+@media(max-width:820px){.khung{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{max-height:46vh;overflow:auto}.menu{flex:none;overflow:visible}}
 </style></head><body><div class="khung">
-<nav><div class="hieu"><div class="o">C2</div><div><b>Trợ lý Cục 2</b><small>VKSND tối cao · bản chạy thử</small></div></div>
+<nav><div class="hieu"><img class="o" src="__LOGO__" alt="Phù hiệu Viện kiểm sát nhân dân"><div><b>Trợ lý Cục 2</b><small>VKSND tối cao · bản chạy thử</small></div></div>
 <div class="tacGia"><span>THIẾT KẾ, XÂY DỰNG</span><b>Quách Đình Thắng - P.CNTT</b></div>
 <div class="menu" id="menu"></div>
 <div class="chan">Màu giao diện<div class="mau" id="mau"></div><div class="slDL"><button onclick="saoLuuDL()" title="Tải toàn bộ dữ liệu trên máy này về một tệp .json">⤓ Sao lưu dữ liệu</button><label title="Nạp lại dữ liệu từ tệp sao lưu">⤒ Khôi phục<input type="file" accept=".json" hidden onchange="khoiPhucDL(this.files[0]);this.value=''"></label></div></div></nav>
@@ -93,6 +97,7 @@ addEventListener("message",e=>{const d=e.data||{};const a=["vb","phieu"].find(x=
   if(d.nhac){try{if("Notification" in window&&Notification.permission==="granted"){new Notification(d.nhac.tieu,{body:d.nhac.than});return;}}catch(x){}e.source.postMessage({baoNhac:d.nhac},"*");}});
 apChuDe(CD);mo(CHON[0],CHON[1]);
 </script></body></html>'''
+html = html.replace('__LOGO__', LOGO)
 (GOC/'vo-ung-dung'/'dist').mkdir(exist_ok=True)
 (GOC/'vo-ung-dung'/'dist'/'Ung_dung_Cuc2.html').write_text(html, encoding='utf-8')
 print(len(html))

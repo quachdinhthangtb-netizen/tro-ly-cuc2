@@ -79,7 +79,7 @@ function veHomNay(){const vb=dsVB().filter(v=>!(v.doMat&&v.doMat!=="Thường"))
   $("trang").innerHTML='<div class="hhNen">'+
    '<div class="hhH1"><section class="hh hhHero"><div class="hhRail">'+icRail.map(x=>'<button onclick="'+x[2]+'"><i>'+x[0]+'</i><span>'+x[1]+'</span></button>').join("")+'</div>'+
      '<div class="hhGiua"><div class="hhTen"><h2>TRỢ LÝ CỤC 2</h2><p>ĐỌC · NHẮC HẠN · PHÚC ĐÁP · KÊ KHAI</p></div><canvas id="hhNao"></canvas>'+
-       '<div class="hhChao">'+thu.toUpperCase()+' · '+ngayVN(hn)+' · CHÀO '+es(ten).toUpperCase()+'<br><b>'+canLam.length+'</b> việc cần làm trước · '+sap.length+' công văn sắp hạn · '+viec.length+' việc QLCV sắp hạn · '+(ph.soCan||0)+' phiếu chờ bạn</div>'+
+       '<div class="hhChao">'+thu.toUpperCase()+' · '+ngayVN(hn)+' · CHÀO '+es(ten).toUpperCase()+(CFG.daCaiDat?'':' · <a class="hnKhai" onclick="caiDatDau(1)">KHAI BÁO THÔNG TIN</a>')+'<br><b>'+canLam.length+'</b> việc cần làm trước · '+sap.length+' công văn sắp hạn · '+viec.length+' việc QLCV sắp hạn · '+(ph.soCan||0)+' phiếu chờ bạn</div>'+
        '<div class="hhNut"><button onclick="hnDongBo()">⟳ ĐỒNG BỘ QLVB, QLCV</button><button class="v" onclick="hnNhacBat()">'+(nhacBat?"🔔 NHẮC HẠN: BẬT":"🔕 BẬT NHẮC HẠN")+'</button></div></div></section>'+
      '<div class="hhPhai">'+
        khung("CÔNG VĂN CHƯA XỬ LÝ",'<div class="hhSo"><b>'+chua.length+'</b><small>+'+homNayDen+' đến hôm nay</small></div>'+hnVach(d30),"bam",'')+
@@ -142,16 +142,19 @@ function kiemNhacHan(){if(!CFG.nhac||!CFG.nhac.bat)return;const hn=homNay(),mai=
 
 /* ---------- cài đặt lần đầu ---------- */
 const PHONG_C2=[["Văn phòng Cục 2","VP"],["Phòng Thống kê và Quản lý án","TK"],["Phòng Cơ yếu","CY"],["Phòng Công nghệ thông tin","CNTT"],["Trung tâm Công nghệ và Dữ liệu số","TTDL"],["Tổ quản lý án","QLA"]];
-function caiDatDau(){if(CFG.daCaiDat||$("hnCai"))return;const d=document.createElement("div");d.id="hnCai";d.className="hnCaiNen";
-  d.innerHTML='<div class="hnCai"><div class="caiDau"><b>Chào mừng đến Trợ lý Cục 2</b><small>Khai báo một lần để phần mềm biết bạn là ai. Thông tin chỉ lưu trên máy này.</small></div>'+
+/* Không tự hiện khi mở phần mềm: mở từ dòng chào trang Hôm nay hoặc Cấu hình (caiDatDau(1)). */
+function caiDatDau(ep){if((CFG.daCaiDat&&!ep)||$("hnCai"))return;const d=document.createElement("div");d.id="hnCai";d.className="hnCaiNen";
+  d.innerHTML='<div class="hnCai"><div class="caiDau"><b>Thông tin của bạn</b><small>Dùng để điền sẵn vào công văn, báo cáo. Thông tin chỉ lưu trên máy này.</small></div>'+
    '<label>Họ và tên<input class="inp" id="caiTen" placeholder="Nguyễn Văn A"></label>'+
    '<label>Đơn vị<select class="inp" id="caiDV" onchange="$(\'caiKH\').value=this.selectedOptions[0].dataset.kh">'+PHONG_C2.map(p=>'<option data-kh="'+p[1]+'">'+p[0]+'</option>').join("")+'</select></label>'+
    '<div class="hai"><label>Ký hiệu đơn vị<input class="inp" id="caiKH" value="VP"></label><label>Chức vụ<select class="inp" id="caiCV"><option>Chuyên viên</option><option>Kiểm sát viên</option><option>Phó Trưởng phòng</option><option>Trưởng phòng</option><option>Phó Cục trưởng</option><option>Cục trưởng</option></select></label></div>'+
    '<label>Số điện thoại (ghi ở cuối công văn, không bắt buộc)<input class="inp" id="caiSDT"></label>'+
    '<div class="meo">'+(typeof NOI!=="undefined"&&NOI.ungDung?'Sau đó: vào menu <b>Đăng nhập › Mở QLVB</b> và <b>Mở QLCV</b> để đăng nhập bằng tài khoản của bạn (chỉ cần một lần, phần mềm nhớ phiên).':'Sau đó: cài tiện ích Cục 2 trên Chrome, mở trang văn bản đến cá nhân trên QLVB rồi bấm biểu tượng tiện ích, chọn “Lưu trang này” để phần mềm biết địa chỉ hộp văn bản của bạn.')+'</div>'+
-   '<div class="nut"><button class="btn" onclick="caiDatXong(true)">Để sau</button><button class="btn pri" onclick="caiDatXong()">Bắt đầu dùng</button></div></div>';
-  document.body.appendChild(d);setTimeout(()=>$("caiTen").focus(),50);}
+   '<div class="nut"><button class="btn" onclick="caiDatXong(true)">Đóng</button><button class="btn pri" onclick="caiDatXong()">Lưu</button></div></div>';
+  document.body.appendChild(d);const t=CFG.toi||{};
+  if(t.ten){$("caiTen").value=t.ten;if(t.donVi)$("caiDV").value=t.donVi;$("caiKH").value=t.kyHieu||$("caiKH").value;if(t.chucVu)$("caiCV").value=t.chucVu;$("caiSDT").value=t.sdt||"";}
+  setTimeout(()=>$("caiTen").focus(),50);}
 function caiDatXong(boQua){const ten=$("caiTen").value.trim();if(!boQua&&!ten){$("caiTen").focus();bao("Nhập họ và tên");return;}
   if(!boQua){const dv=$("caiDV").value,kh=$("caiKH").value.trim()||"VP";CFG.toi={ten,donVi:dv,kyHieu:kh,sdt:$("caiSDT").value.trim(),chucVu:$("caiCV").value};
     CFG.donVi=dv;CFG.tenGoi=[dv.toLowerCase(),("phòng "+kh).toLowerCase()];}
-  CFG.daCaiDat=true;luu();$("hnCai").remove();ve();if(!boQua)bao("Chào "+ten+". Trợ lý Cục 2 đã sẵn sàng");}
+  CFG.daCaiDat=true;luu();$("hnCai").remove();ve();if(!boQua)bao("Đã lưu thông tin của "+ten);}
