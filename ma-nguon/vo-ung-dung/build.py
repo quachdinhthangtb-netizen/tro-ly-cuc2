@@ -52,7 +52,6 @@ main{position:relative;min-width:0}iframe{position:absolute;inset:0;width:100%;h
 @media(max-width:820px){.khung{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{max-height:46vh;overflow:auto}.menu{flex:none;overflow:visible}}
 </style></head><body><div class="khung">
 <nav><div class="hieu"><img class="o" src="__LOGO__" alt="Phù hiệu Viện kiểm sát nhân dân"><div><b>Trợ lý Cục 2</b><small>VKSND tối cao · bản chạy thử</small></div></div>
-<div class="tacGia"><span>THIẾT KẾ, XÂY DỰNG</span><b>Quách Đình Thắng - P.CNTT</b></div>
 <div class="menu" id="menu"></div>
 <div class="chan">Màu giao diện<div class="mau" id="mau"></div><div class="slDL"><button onclick="saoLuuDL()" title="Tải toàn bộ dữ liệu trên máy này về một tệp .json">⤓ Sao lưu dữ liệu</button><label title="Nạp lại dữ liệu từ tệp sao lưu">⤒ Khôi phục<input type="file" accept=".json" hidden onchange="khoiPhucDL(this.files[0]);this.value=''"></label></div></div></nav>
 <main><iframe id="vb" title="Công văn, trợ lý"></iframe><iframe id="phieu" class="an" title="Phiếu trực tuyến"></iframe></main></div>
@@ -60,7 +59,7 @@ main{position:relative;min-width:0}iframe{position:absolute;inset:0;width:100%;h
 const NGUON={vb:''' + j(vb) + ''',phieu:''' + j(ph) + '''};
 const MENU=[["Làm việc",[["vb","homnay","◎","Hôm nay"],["vb","ngoai","📥","Công văn đến · QLVB, QLCV"],["vb","aitk","✦","Trợ lý AI Thống kê"],["vb","baocao","📊","Báo cáo tự động tuần, tháng"]]],
  ["Phiếu trực tuyến",[["phieu","tongquan","◧","Tổng quan phiếu"],["phieu","phieu","▤","Danh sách phiếu"],["phieu","tao","＋","Tạo phiếu: xe, nghỉ phép…"],["phieu","lich","▦","Lịch xe, phòng họp"],["phieu","phep","◔","Theo dõi nghỉ phép"]]],
- ["Quản trị",[["vb","caidat","⚙","Cấu hình, kết nối"],["phieu","mau","✎","Khai báo loại phiếu",1],["vb","dieukhien","▶","Bản trình diễn trợ lý phòng"]]]];
+ ["Quản trị",[["vb","caidat","⚙","Cấu hình, kết nối"],["phieu","mau","✎","Khai báo loại phiếu",1]]]];
 /* Chủ đề màu: tham khảo Linear (Coban), Notion (Than chì), Atlassian/Azure (Đêm xanh) */
 const CHU_DE={
  coban:{ten:"Coban",mau:"#3355D1",s:{bg:"#FFFFFF",ink:"#2A2F3A",ink4:"#8A91A3",line:"#E3E6EC",on:"#EBEFFC",onInk:"#2440A8",hover:"#F3F5F9"},a:{paper:"#F6F7F9",card:"#FFFFFF",ink:"#161A23",ink6:"#4E5566",ink4:"#8A91A3",line:"#E3E6EC",brand:"#3355D1",brand50:"#EBEFFC"}},
@@ -77,6 +76,7 @@ let QT=false;try{QT=localStorage.getItem("c2-quantri")==="1";}catch(e){}
 function doiQT(){QT=!QT;try{localStorage.setItem("c2-quantri",QT?"1":"0");}catch(e){}if(!QT&&CHON[1]==="mau")mo("vb","homnay");veMenu();}
 addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==="Q"||e.key==="q")){e.preventDefault();doiQT();}});
 let CD="chanh",CHON=["vb","homnay"];try{CD=localStorage.getItem("c2-chude")||CD;CHON=JSON.parse(localStorage.getItem("c2-chon")||"null")||CHON;}catch(e){}
+if(CHON[1]==="dieukhien")CHON=["vb","homnay"];/* trang trình diễn đã bỏ khỏi menu */
 const cssApp=k=>{const a=CHU_DE[k].a;return ":root{"+Object.entries(a).map(([x,y])=>"--"+x+":"+y).join(";")+"}.btn.pri{background:var(--brand);border-color:var(--brand)}.dau{background:color-mix(in srgb,var(--paper) 92%,transparent)!important}";};
 function apChuDe(k){CD=CHU_DE[k]?k:"coban";const c=CHU_DE[CD],r=document.documentElement.style;Object.entries(c.s).forEach(([x,y])=>r.setProperty("--s-"+x,y));r.setProperty("--paper",c.a.paper);
   ["vb","phieu"].forEach(x=>{const f=document.getElementById(x);try{f.contentWindow.postMessage({chuDe:cssApp(CD)},"*");}catch(e){}});

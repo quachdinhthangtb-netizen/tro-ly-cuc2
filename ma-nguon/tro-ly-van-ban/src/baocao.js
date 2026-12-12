@@ -56,8 +56,12 @@ async function layLaiBC(id,imLang){const bc=BC().ds.find(x=>x.id===id);
 function kiemLichBC(){const l=BC().lich;if(!l.bat)return;const n=new Date();
   const tuan=kyBC("tuan"),thang=kyBC("thang");const daCo=k=>BC().ds.some(x=>x.loai===k.loai&&x.tu===k.tu);
   const denTuan=((n.getDay()+6)%7)+1>l.tuanThu||(((n.getDay()+6)%7)+1===l.tuanThu&&n.getHours()>=l.tuanGio);
-  if(denTuan&&!daCo(tuan))taoBC("tuan",true).then(()=>bao("Đã tự tạo "+tuan.ten.toLowerCase()+": Văn phòng xem, thêm nhận xét rồi trình ký"));
-  if(n.getDate()>=l.thangNgay&&!daCo(thang))taoBC("thang",true).then(()=>bao("Đã tự tạo "+thang.ten.toLowerCase()));}
+  /* Không tự tạo khi vừa mở phần mềm: chỉ ghi "đến kỳ", trang Hôm nay hiện nút để người dùng bấm tạo. */
+  const cho=[];if(denTuan&&!daCo(tuan))cho.push({loai:"tuan",ten:tuan.ten});if(n.getDate()>=l.thangNgay&&!daCo(thang))cho.push({loai:"thang",ten:thang.ten});
+  const doi=JSON.stringify(cho)!==JSON.stringify(BC_CHO);BC_CHO=cho;if(doi&&TRANG==="homnay"&&typeof veHomNay==="function")veHomNay();}
+let BC_CHO=[];
+function taoBCDenKy(loai){const x=BC_CHO.find(c=>c.loai===loai);if(!x)return;
+  taoBC(loai,true).then(()=>{bao("Đã tạo "+x.ten.toLowerCase()+": Văn phòng xem, thêm nhận xét rồi trình ký");kiemLichBC();});}
 
 /* ----- nội dung báo cáo: theo đúng 3 mẫu của Cục 2 (anh gửi 04/12/2026) -----
    tuan   : Mẫu báo cáo tuần của đơn vị gửi Văn phòng Cục 2 (TRƯỞNG PHÒNG ký)

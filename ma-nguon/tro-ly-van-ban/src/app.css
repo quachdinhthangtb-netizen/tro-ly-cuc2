@@ -265,6 +265,9 @@ body.nenToi .dongHo{background:#10140F!important;border-color:#232A1C!important;
 .hnCaiNen{position:fixed;inset:0;background:rgba(5,8,4,.72);backdrop-filter:blur(3px);z-index:80;display:flex;padding:16px;overflow:auto}
 .hnCai{margin:auto;background:#fff;border-radius:16px;width:min(520px,100%);padding:22px 24px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .hnKhai{color:inherit;text-decoration:underline;cursor:pointer}
+.hnTTs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px auto 4px;max-width:980px}
+.hnTT{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 8px 6px 12px;font:500 13px/1.3 var(--sans,"Segoe UI",system-ui);color:#e2e8f0}
+.hnTT i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}.hnTT b{font-weight:650}.hnTT .btn{padding:4px 10px;font-size:12.5px}
 .hnCai .caiDau b{display:block;font-size:18px}.hnCai .caiDau small{color:var(--ink6);font-size:12.5px}
 .hnCai label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink6)}.hnCai .hai{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hnCai .meo{background:#F4F7EE;border-radius:10px;padding:10px 12px;font-size:12px;color:var(--ink6)}.hnCai .nut{display:flex;justify-content:flex-end;gap:8px}
@@ -302,6 +305,19 @@ body.nenToi:has(.ch),body.nenToi:has(.ch) .chinh{background:#04070D!important}bo
 .chThe .d{display:flex;gap:6px;align-items:center}.chThe .d b{color:var(--m);font-size:10px}.chThe .d span{color:#E8F0FB;font-weight:600;letter-spacing:.04em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chThe .d em{font-style:normal;color:var(--m)}
 .chThe small{display:block;color:var(--m);font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.chThe.on small{color:var(--c)}
 .chThe.tp{cursor:pointer}
+/* trang Hôm nay: bàn làm việc */
+.hnBan{display:grid;gap:10px}
+.hnBan .chThe.bam{cursor:pointer;padding:9px 10px;font-size:11px;transition:border-color .15s,transform .15s}
+.hnBan .chThe.bam:hover{border-color:var(--m);transform:translateX(2px)}
+.hnBan .chThe .d b,.hnBan .chThe .d span{font-size:11.5px}.hnBan .chThe .d em{font-size:13px}.hnBan .chThe small{font-size:10.5px}
+.hnBan .chVB:hover{border-color:var(--m)}.hnBan .chVB em{font-style:normal;font:700 10px var(--mono);color:#0A101C;background:var(--m);border-radius:4px;padding:3px 6px;white-space:nowrap}
+.hnBan .chSanTrong{grid-template-columns:250px 1fr 290px;min-height:500px}
+.hnBan .chTrai{align-content:start;gap:6px}.hnBan .chThe .chSp{height:14px;margin:3px 0 1px}
+.hnTrong{color:var(--m);font-size:12px;text-align:center;padding:18px 6px;line-height:1.6}
+.hnFeed{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:6px}
+.hnFeed button{display:flex;align-items:center;gap:10px;text-align:left;background:#070C16;border:1px solid var(--v);border-radius:5px;padding:7px 10px;color:var(--c);font:inherit;font-size:12px;cursor:pointer}
+.hnFeed button:hover{border-color:var(--h)}.hnFeed code{font:600 11px var(--mono);color:var(--h)}.hnFeed span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hnFeed em{font-style:normal;font-size:11px;color:var(--a);white-space:nowrap}.hnFeed em.qua{color:var(--d)}
 .chVB{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(8,13,23,.92);border:1px solid var(--v);border-radius:4px;padding:5px 8px;cursor:pointer}
 .chVB b{display:block;font-size:10.5px;color:#E8F0FB}.chVB small{display:block;font-size:9px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .chVB em{font-style:normal;font-size:9.5px;font-weight:700;color:#05080F;background:var(--m);padding:3px 6px;border-radius:3px;white-space:nowrap}

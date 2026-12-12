@@ -4,7 +4,8 @@ Chạy:  python dong_goi.py
  2) ghép vỏ ứng dụng (menu, phiếu trực tuyến) -> ma-nguon/vo-ung-dung/dist/Ung_dung_Cuc2.html
  3) chép thành index.html (trang web GitHub Pages) và bản dự phòng cho phần mềm cài máy
  4) chép cầu nối (bg.js, manifest.json) của tiện ích sang phần mềm cài máy
-Sau đó: git add, commit, push -> web tự cập nhật sau 1-2 phút; phần mềm cài máy cũng tự lấy bản web mới."""
+Sau đó: git add, commit, push -> web tự cập nhật sau 1-2 phút.
+Phần mềm cài máy dùng giao diện kèm theo: tăng version, npm run dist, sửa phien-ban.json."""
 import pathlib, shutil, subprocess, sys
 G = pathlib.Path(__file__).resolve().parent
 M = G / "ma-nguon"

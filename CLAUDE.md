@@ -18,7 +18,8 @@ Trao đổi bằng tiếng Việt, gọi người dùng là "anh".
 1. Sửa trong `ma-nguon/...`
 2. `python dong_goi.py`
 3. Mở `index.html` bằng trình duyệt để xem.
-4. `git add -A && git commit -m "..." && git push` → web tự cập nhật sau 1-2 phút (phần mềm cài máy cũng lấy bản web mới).
+4. `git add -A && git commit -m "..." && git push` → web tự cập nhật sau 1-2 phút.
+   Phần mềm cài máy chạy giao diện kèm theo (`app/offline/index.html`), KHÔNG tự lấy bản web: muốn máy người dùng có bản mới thì tăng `version` trong `ma-nguon/phan-mem-may/package.json`, `npm run dist`, đưa bản cài lên, rồi sửa `phien-ban.json` (phienBan, tai, ghiChu) để phần mềm báo "Có bản mới".
 Sửa `bg.js` của tiện ích thì người dùng phải cài lại tiện ích / đóng gói lại phần mềm máy, nên ưu tiên sửa cách đọc ở `cau2.js` (web).
 
 ## Quy tắc bắt buộc
@@ -28,4 +29,4 @@ Sửa `bg.js` của tiện ích thì người dùng phải cài lại tiện íc
 - AI ngoài (Claude/GPT) là tùy chọn, mặc định tắt; hiện đúng đoạn chữ sẽ gửi, bấm Gửi mới đi. Khóa API chỉ ở localStorage `c2_aiKhoa`, KHÔNG BAO GIỜ đưa khóa vào mã (repo công khai).
 - Thể thức văn bản theo Nghị định 30/2020/NĐ-CP.
 - Không bịa số liệu; số liệu mẫu phải ghi "(mẫu)".
-- Đầu phần mềm luôn ghi "Quách Đình Thắng - P.CNTT".
+- Ghi "Quách Đình Thắng - P.CNTT" ở màn khởi động, Giúp › Thông tin và thẻ author; không đặt trên thanh menu (anh Thắng yêu cầu 12/12/2026).

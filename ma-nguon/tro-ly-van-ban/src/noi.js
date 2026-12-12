@@ -1,15 +1,24 @@
 /* ===== NỐI VỚI QLVB, QLCV QUA TIỆN ÍCH CHROME "Cục 2" =====
    Phần mềm gửi yêu cầu lên trang ngoài cùng; tiện ích (cau.js) nhận, chạy trên tab QLVB/QLCV đã đăng nhập của anh, trả kết quả.
    Không có tiện ích (ví dụ xem thử trên Xưởng) thì chạy bằng dữ liệu mẫu, ghi rõ "mô phỏng". */
-const NOI={co:false,phienBan:"",seq:0,cho:{}};
+const NOI={co:false,phienBan:"",seq:0,cho:{},tt:{}};
+/* Phần mềm cài máy: biết ngay từ đầu (preload đặt window.top.C2APP), nên không bao giờ dùng dữ liệu mẫu. */
+const C2APP=(()=>{try{return window.top.C2APP||null;}catch(e){return null;}})();
+if(C2APP){NOI.co=true;NOI.ungDung=C2APP.ungDung||"";NOI.phienBan=C2APP.phienBan||"";}
+/* trạng thái kết nối QLVB/QLCV theo lần gọi gần nhất: {ok, loi, at} */
+function ghiTT(he,ok,loi){const cu=NOI.tt[he];NOI.tt[he]={ok,canDN:!ok&&/đăng nhập/i.test(loi||""),loi:ok?"":String(loi||""),at:Date.now()};
+  if((!cu||cu.ok!==ok)&&typeof TRANG!=="undefined"&&TRANG==="homnay"&&typeof veHomNay==="function")veHomNay();}
+function dangNhapQL(loai){if(C2APP&&C2APP.moDangNhap)C2APP.moDangNhap(loai);}
 window.addEventListener("message",e=>{const r=e.data&&e.data.c2bRes;if(!r||!NOI.cho[r.id])return;const c=NOI.cho[r.id];delete NOI.cho[r.id];clearTimeout(c.hen);r.ok?c.ok(r.data):c.loi(new Error(r.loi||"lỗi không rõ"));});
-function goiNoi(op,args,thoiGian){return new Promise((ok,loi)=>{const id="q"+(++NOI.seq)+Date.now();
+function goiNoi(op,args,thoiGian){if(NOI.nen)args=Object.assign({__nen:1},args||{});return new Promise((ok,loi)=>{const id="q"+(++NOI.seq)+Date.now();
   NOI.cho[id]={ok,loi,hen:setTimeout(()=>{delete NOI.cho[id];loi(new Error("HET_GIO"));},thoiGian||90000)};
   try{window.top.postMessage({c2b:{id,op,args:args||{}}},"*");}catch(e){loi(e);}});}
-async function thuNoi(){try{const r=await goiNoi("ping",{},1500);NOI.co=true;NOI.phienBan=r.phienBan||"";NOI.ungDung=r.ungDung||"";if(!NOI.daDB){NOI.daDB=1;setTimeout(()=>{if(typeof tuDongBo==="function")tuDongBo();},1500);}}catch(e){NOI.co=false;}if(TRANG==="ngoai")veNgoai();}
+async function thuNoi(){try{const r=await goiNoi("ping",{},1500);NOI.co=true;NOI.phienBan=r.phienBan||"";NOI.ungDung=r.ungDung||"";if(!NOI.daDB){NOI.daDB=1;setTimeout(()=>{if(typeof tuDongBo==="function")tuDongBo();},1500);}}catch(e){NOI.co=!!C2APP;}if(TRANG==="ngoai")veNgoai();}
 
 /* gọi một thao tác: có tiện ích thì chạy thật, không thì mô phỏng */
-async function thaoTac0(op,args,thoiGian){if(NOI.co){const r=await thaoTacCau(op,args,thoiGian);if(r)return r;return goiNoi(op,args,thoiGian);}await new Promise(r=>setTimeout(r,450));return MOPHONG[op](args||{});}
+async function thaoTac0(op,args,thoiGian){if(NOI.co){const he=/^qlvb/.test(op)?"qlvb":/^qlcv/.test(op)?"qlcv":"";
+    try{let r=await thaoTacCau(op,args,thoiGian);if(!r)r=await goiNoi(op,args,thoiGian);if(he)ghiTT(he,true);return r;}
+    catch(e){if(he)ghiTT(he,false,e&&e.message);throw e;}}await new Promise(r=>setTimeout(r,450));return MOPHONG[op](args||{});}
 /* Dòng trạng thái góc dưới màn hình: đếm thời gian khi đang lấy, xong thì thành nút "Đã lấy được" */
 const TT_OP={qlvb_ds:["Đang lấy danh sách văn bản QLVB","Đã lấy danh sách văn bản"],qlvb_doc:["Đang lấy văn bản","Đã lấy văn bản"],qlvb_luong:["Đang lấy luồng xử lý","Đã lấy luồng xử lý"],
   qlvb_dangmo:["Đang lấy văn bản đang mở","Đã lấy văn bản đang mở"],qlcv_ds:["Đang lấy công việc QLCV","Đã lấy công việc QLCV"],qlcv_thongke:["Đang lấy số liệu QLCV","Đã lấy số liệu QLCV"],qlcv_tonghop:["Đang tổng hợp các phòng (KPI, trọng tâm)","Đã tổng hợp các phòng"],qlcv_kpi:["Đang lấy danh mục KPI","Đã lấy danh mục KPI"]};

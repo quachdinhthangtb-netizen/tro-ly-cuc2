@@ -178,7 +178,8 @@ async function layVB(nen){if(DANGLAY){if(!nen)bao("Đang lấy văn bản ở n�
   }finally{DANGLAY=false;veTTDB();}}
 function veTTDB(){const e=document.getElementById("ttDB");if(e)e.textContent=DANGLAY?"⟳ đang đồng bộ QLVB…":"";}
 /* tự đồng bộ: sau khi nối được tiện ích, và mỗi 15 phút */
-function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false)return;layVB(true);}
+/* tự đồng bộ ở nền: không bật cửa sổ đăng nhập lên (NOI.nen), cần đăng nhập thì trang Hôm nay hiện nút */
+async function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false)return;NOI.nen=true;try{await layVB(true);}finally{NOI.nen=false;}}
 setInterval(tuDongBo,15*60000);
 async function layCV(){const r=await chay("Đang lấy công việc từ QLCV",()=>thaoTac("qlcv_ds",{},90000));if(!r)return;
   const n=NG();n.qlcv={at:Date.now(),rows:r.rows,bang:r.bang||[]};const dem={};r.rows.forEach(c=>{if(c.nguoiGiao)dem[c.nguoiGiao]=(dem[c.nguoiGiao]||0)+1;});

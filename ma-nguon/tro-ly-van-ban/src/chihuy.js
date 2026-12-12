@@ -1,6 +1,7 @@
 /* ===== TRUNG TÂM CHỈ HUY: màn điều phối trợ lý kiểu bảng điều hành =====
    Khung dựng một lần (giữ canvas khối hạt chạy liên tục), các ô số liệu cập nhật theo nhịp. */
-const CH_MAU={DB:"#F5B841",DH:"#4CC9F0",PL:"#A78BFA",DX:"#FF8A5B",GV:"#3DDC97",KH:"#9FB3C8",DP:"#5EEAD4",TP:"#FFD166"};
+const CH_MAU={DB:"#F5B841",DH:"#4CC9F0",PL:"#A78BFA",DX:"#FF8A5B",GV:"#3DDC97",KH:"#9FB3C8",DP:"#5EEAD4",TP:"#FFD166",
+  /* tác vụ trang Hôm nay */CV:"#4CC9F0",HN:"#FF5C7A",PD:"#A78BFA",PH:"#FF8A5B",BC:"#FFD166"};
 function chSpark(a,mau,w,h){a=(a&&a.length>1)?a:[0,0];w=w||120;h=h||26;const mx=Math.max(...a,1),mn=Math.min(...a,0);
   const p=a.map((v,i)=>(i/(a.length-1)*w).toFixed(1)+","+(h-2-(v-mn)/(mx-mn||1)*(h-4)).toFixed(1)).join(" ");
   return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" class="chSp"><polyline points="'+p+'" fill="none" stroke="'+mau+'" stroke-width="1.4"/></svg>';}
@@ -85,6 +86,6 @@ function chBatDau(){const cv=$("chHat");if(!cv)return;const N=2800,P=[];
     document.querySelectorAll("#chPhai .chVB").forEach((e,i,all)=>{const b=e.getBoundingClientRect();const x1=b.left-r.left,y1=b.top+b.height/2-r.top;
       const u=Math.PI*(1.75+0.5*i/Math.max(1,all.length-1));const [x0,y0]=chieu(u,0);day(x0,y0,x1,y1,getComputedStyle(e).getPropertyValue("--m").trim()||"#4CC9F0",i<2,1);});
     /* lõi */
-    g.fillStyle="rgba(94,234,212,.9)";g.font="600 11px Consolas,\"DejaVu Sans Mono\",monospace";g.textAlign="center";g.fillText("ĐIỀU PHỐI",cx,cy+3);
+    g.fillStyle="rgba(94,234,212,.9)";g.font="600 11px Consolas,\"DejaVu Sans Mono\",monospace";g.textAlign="center";g.fillText(cv.dataset.nhan||"ĐIỀU PHỐI",cx,cy+3);
     requestAnimationFrame(khung);}
   requestAnimationFrame(khung);}

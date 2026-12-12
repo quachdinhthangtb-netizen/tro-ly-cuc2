@@ -1,9 +1,10 @@
 /* Trợ lý Cục 2 - phần mềm cài máy (Quách Đình Thắng - P.CNTT)
-   Cửa sổ chính mở giao diện Trợ lý Cục 2 (bản trên web, tự cập nhật; mất mạng thì dùng bản kèm theo).
+   Cửa sổ chính chạy giao diện KÈM THEO phần mềm (app/offline/index.html), phục vụ dưới đúng địa chỉ web cũ
+   để giữ dữ liệu đã lưu; không tải mã giao diện từ Internet. Có bản mới thì báo người dùng tải bản cài.
    Cầu nối QLVB/QLCV dùng lại đúng mã của tiện ích Chrome (bg.js) qua một lớp "chrome" giả lập:
    mỗi phần mềm một cửa sổ ẩn, đăng nhập bằng tài khoản của người dùng ngay trong phần mềm.
    Giữ nguyên quy tắc: bỏ qua văn bản mật; chỉ ghi lên QLCV khi người dùng bấm nút. */
-const {app,BrowserWindow,ipcMain,shell,Menu,dialog,session}=require("electron");
+const {app,BrowserWindow,ipcMain,shell,Menu,dialog,session,net,screen}=require("electron");
 const path=require("path"),fs=require("fs"),vm=require("vm");
 
 const WEB="https://quachdinhthangtb-netizen.github.io/tro-ly-cuc2/";
@@ -12,7 +13,7 @@ const PHAN_VUNG="persist:cuc2-qlvb-qlcv";
 const BG=fs.readFileSync(path.join(__dirname,"bg.js"),"utf8");
 const PB_CAU=JSON.parse(fs.readFileSync(path.join(__dirname,"manifest.json"),"utf8")).version;
 const ICON=path.join(__dirname,"icon.png");
-let chinh=null,dangThoat=false;
+let chinh=null,dangThoat=false,NEN=0;/* NEN: số yêu cầu đồng bộ ở nền đang chạy */
 
 if(!app.requestSingleInstanceLock()){app.quit();}
 app.on("second-instance",()=>{if(chinh){if(chinh.isMinimized())chinh.restore();chinh.show();chinh.focus();}});
@@ -45,7 +46,7 @@ const chrome={
     async get(id){const t=thongTin(id);if(!t)throw new Error("Không có cửa sổ "+id);return t;},
     async update(id,o){const w=TAB.get(id);if(!w||w.isDestroyed())throw new Error("Không có cửa sổ "+id);
       if(o&&o.url){w.__cho=o.url;w.loadURL(o.url).catch(()=>{});}
-      if(o&&o.active){w.show();if(w.isMinimized())w.restore();w.focus();}return thongTin(id);},
+      if(o&&o.active&&!NEN){w.show();if(w.isMinimized())w.restore();w.focus();}return thongTin(id);},/* đồng bộ ở nền: không bật cửa sổ lên */
     async reload(id){const w=TAB.get(id);if(w&&!w.isDestroyed())w.webContents.reload();},
     async query(q){const mau=(q&&q.url||"").replace(/\*$/,"");return [...TAB.keys()].map(thongTin).filter(t=>t&&(!mau||t.url.startsWith(mau)));},
     onUpdated:{addListener:f=>NGHE_TAB.add(f),removeListener:f=>NGHE_TAB.delete(f)}},
@@ -65,9 +66,12 @@ ipcMain.handle("c2",(e,m)=>new Promise(ok=>{
   if(!chinh||e.sender!==chinh.webContents)return ok({ok:false,loi:"Không được phép"});
   const u=e.senderFrame&&e.senderFrame.url||"";if(!(u.startsWith(WEB)||u.startsWith("file:")))return ok({ok:false,loi:"Không được phép"});
   if(!ngheTin||!m||!m.c2)return ok({ok:false,loi:"Cầu nối chưa sẵn sàng"});
-  let xong=false;const tra=x=>{if(!xong){xong=true;ok(x);}};
+  const nen=!!(m.args&&m.args.__nen);if(nen){NEN++;delete m.args.__nen;}
+  let xong=false;const tra=x=>{if(!xong){xong=true;if(nen)NEN--;ok(x);}};
   try{const r=ngheTin({c2:m.c2,args:m.args||{}},{},tra);if(r!==true&&!xong)tra({ok:false,loi:"không có phản hồi"});}catch(err){tra({ok:false,loi:String(err&&err.message||err)});}}));
 ipcMain.on("c2pb",e=>{e.returnValue={phienBan:PB_CAU,ungDung:app.getVersion()};});
+/* nút "Đăng nhập QLVB/QLCV" trên trang Hôm nay */
+ipcMain.handle("c2mo",(e,loai)=>{if(!chinh||e.sender!==chinh.webContents||!["qlvb","qlcv"].includes(loai))return false;hienQL(loai);return true;});
 
 /* ---------- cửa sổ chính ---------- */
 async function hienQL(loai){const host=loai==="qlvb"?HOST_DUOC[0]:HOST_DUOC[1];
@@ -91,13 +95,51 @@ function taoMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([
     {type:"separator"},{label:"Đăng xuất QLVB, QLCV khỏi phần mềm",click:async()=>{const r=await dialog.showMessageBox(chinh,{type:"question",buttons:["Đăng xuất","Thôi"],cancelId:1,message:"Xóa phiên đăng nhập QLVB, QLCV đã lưu trong phần mềm?"});
       if(r.response===0){await session.fromPartition(PHAN_VUNG).clearStorageData();for(const w of TAB.values()){w.__giu=false;if(!w.isDestroyed())w.destroy();}TAB.clear();}}}]},
   {label:"Giúp",submenu:[{label:"Thông tin",click:()=>dialog.showMessageBox(chinh,{type:"info",title:"Trợ lý Cục 2",
-      message:"Trợ lý Cục 2",detail:"Quách Đình Thắng - P.CNTT\nPhần mềm "+app.getVersion()+" · cầu nối "+PB_CAU+"\nGiao diện tải từ: "+WEB+"\n\nKhông đọc văn bản mật. Chỉ ghi lên QLCV khi anh/chị bấm nút."})},
+      message:"Trợ lý Cục 2",detail:"Quách Đình Thắng - P.CNTT\nPhần mềm "+app.getVersion()+" · cầu nối "+PB_CAU+"\nGiao diện kèm theo phần mềm\n\nKhông đọc văn bản mật. Chỉ ghi lên QLCV khi anh/chị bấm nút."})},
+    {label:"Kiểm tra bản mới",click:()=>kiemBanMoi(true)},
     {label:"Công cụ kiểm tra",accelerator:"Ctrl+Shift+I",click:()=>chinh.webContents.toggleDevTools()}]}]));}
-function moTrang(){chinh.__offline=false;chinh.loadURL(WEB+"?app=1&t="+Date.now()).catch(()=>{});}
-function taoChinh(){
-  chinh=new BrowserWindow({width:1440,height:900,minWidth:1000,minHeight:640,icon:ICON,title:"Trợ lý Cục 2",show:false,backgroundColor:"#0f172a",
+function moTrang(){chinh.__offline=false;chinh.loadURL(WEB+"?app=1").catch(()=>{});}
+
+/* ---------- giao diện kèm theo: trả app/offline/index.html cho địa chỉ WEB (cùng nguồn gốc nên giữ dữ liệu cũ) ---------- */
+function phucVuKemTheo(){session.defaultSession.protocol.handle("https",req=>{const u=new URL(req.url);
+  if(req.url.startsWith(WEB)&&(u.pathname===new URL(WEB).pathname||u.pathname.endsWith("/index.html")))
+    return new Response(fs.readFileSync(path.join(__dirname,"offline","index.html")),{headers:{"content-type":"text/html; charset=utf-8"}});
+  return net.fetch(req,{bypassCustomProtocolHandlers:true});});}
+
+/* ---------- báo bản mới: đọc phien-ban.json trên web (không gửi dữ liệu gì của người dùng) ---------- */
+const soSanh=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;};
+async function kiemBanMoi(hoi){let pb=null;
+  try{const ac=new AbortController();setTimeout(()=>ac.abort(),6000);
+    const r=await net.fetch(WEB+"phien-ban.json?t="+Date.now(),{signal:ac.signal,bypassCustomProtocolHandlers:true});if(r.ok)pb=await r.json();}catch(e){}
+  if(!chinh)return;
+  if(!pb||!pb.phienBan){if(hoi)dialog.showMessageBox(chinh,{type:"warning",message:"Chưa kiểm tra được bản mới",detail:"Không đọc được thông tin phiên bản (mạng hoặc máy chủ). Anh/chị thử lại sau."});return;}
+  if(soSanh(pb.phienBan,app.getVersion())<=0){if(hoi)dialog.showMessageBox(chinh,{type:"info",message:"Đang dùng bản mới nhất",detail:"Phiên bản "+app.getVersion()});return;}
+  const r=await dialog.showMessageBox(chinh,{type:"info",buttons:["Tải bản mới","Để sau"],cancelId:1,message:"Có bản mới "+pb.phienBan,
+    detail:"Đang dùng "+app.getVersion()+"."+(pb.ghiChu?"\n\n"+pb.ghiChu:"")+"\n\nTải bản cài, tắt phần mềm rồi chạy bản cài để cập nhật. Dữ liệu vẫn giữ nguyên."});
+  if(r.response===0&&/^https:\/\//.test(pb.tai||""))shell.openExternal(pb.tai);}
+
+/* ---------- màn khởi động ---------- */
+let manKD=null;
+function taoManKD(){manKD=new BrowserWindow({width:440,height:300,frame:false,resizable:false,movable:true,show:false,center:true,skipTaskbar:false,
+    icon:ICON,title:"Trợ lý Cục 2",backgroundColor:"#0f172a",webPreferences:{contextIsolation:true,sandbox:true,javascript:false}});
+  manKD.once("ready-to-show",()=>manKD&&manKD.show());
+  manKD.loadFile(path.join(__dirname,"khoi-dong.html")).catch(()=>{});
+  manKD.on("closed",()=>{manKD=null;});}
+function dongManKD(){if(manKD&&!manKD.isDestroyed())manKD.close();}
+
+/* ---------- nhớ kích thước, vị trí cửa sổ ---------- */
+const TEP_CS=()=>path.join(app.getPath("userData"),"cua-so.json");
+function docCuaSo(){try{const c=JSON.parse(fs.readFileSync(TEP_CS(),"utf8"));
+  const tren=screen.getAllDisplays().some(d=>{const a=d.workArea;return c.x<a.x+a.width-80&&c.x+c.width>a.x+80&&c.y>=a.y-10&&c.y<a.y+a.height-80;});
+  return tren?c:null;}catch(e){return null;}}
+function ghiCuaSo(){try{if(!chinh||chinh.isDestroyed())return;const b=chinh.getNormalBounds();
+  fs.writeFileSync(TEP_CS(),JSON.stringify({x:b.x,y:b.y,width:b.width,height:b.height,phongTo:chinh.isMaximized()}));}catch(e){}}
+
+function taoChinh(){const cs=docCuaSo();
+  chinh=new BrowserWindow({width:cs?cs.width:1440,height:cs?cs.height:900,x:cs?cs.x:undefined,y:cs?cs.y:undefined,minWidth:1000,minHeight:640,icon:ICON,title:"Trợ lý Cục 2",show:false,backgroundColor:"#0f172a",
     webPreferences:{preload:path.join(__dirname,"preload.js"),contextIsolation:true,sandbox:true,spellcheck:false}});
-  chinh.once("ready-to-show",()=>{chinh.maximize();chinh.show();});
+  chinh.once("ready-to-show",()=>{if(!cs||cs.phongTo)chinh.maximize();chinh.show();dongManKD();setTimeout(()=>kiemBanMoi(false),8000);});
+  chinh.on("close",ghiCuaSo);
   const wc=chinh.webContents;
   wc.on("did-fail-load",(e,ma,mo,url,chinhKhung)=>{if(!chinhKhung||ma===-3||chinh.__offline)return;chinh.__offline=true;
     chinh.loadFile(path.join(__dirname,"offline","index.html")).catch(()=>{});});
@@ -117,5 +159,5 @@ function giuPhien(){const ck=session.fromPartition(PHAN_VUNG).cookies;
       secure:c.secure,httpOnly:c.httpOnly,sameSite:c.sameSite,expirationDate:Math.floor(Date.now()/1000)+30*86400}).then(()=>ck.flushStore()).catch(()=>{});});
   app.on("before-quit",()=>{ck.flushStore().catch(()=>{});});}
 app.on("before-quit",()=>{dangThoat=true;});
-app.whenReady().then(()=>{giuPhien();taoMenu();taoChinh();});
+app.whenReady().then(()=>{taoManKD();phucVuKemTheo();giuPhien();taoMenu();taoChinh();});
 app.on("window-all-closed",()=>app.quit());

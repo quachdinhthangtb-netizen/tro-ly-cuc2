@@ -33,7 +33,20 @@ function hnNhiet(dem,tuan){const hn=new Date(homNay()+"T00:00"),dau=new Date(hn)
   return '<div><div class="hnThang" style="grid-template-columns:repeat('+tuan+',1fr)">'+thang.map(([w,t])=>'<span style="grid-column:'+(w+1)+'">'+t+'</span>').join("")+'</div>'+o+'</div></div></div>';}
 
 /* ---------- trang ---------- */
-function veHomNay(){const vb=dsVB().filter(v=>!(v.doMat&&v.doMat!=="Thường")),cv=dsCV(),hn=homNay(),moc=hnCong(hn,2),ph=hnPhieu();
+/* Thẻ trạng thái đầu trang: đăng nhập QLVB/QLCV (phần mềm máy), báo cáo đến kỳ, dữ liệu mẫu. */
+function hnTrangThai(){const the=[],gio=t=>new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+  if(C2APP)[["qlvb","QLVB"],["qlcv","QLCV"]].forEach(([k,ten])=>{const s=NOI.tt[k];
+    if(!s)the.push('<div class="hnTT"><i style="--c:#94a3b8"></i><span><b>'+ten+'</b> chưa kiểm tra</span><button class="btn" onclick="dangNhapQL(\''+k+'\')">Mở '+ten+'</button></div>');
+    else if(s.ok)the.push('<div class="hnTT"><i style="--c:#22c55e"></i><span><b>'+ten+'</b> đã kết nối · lấy lúc '+gio(s.at)+'</span></div>');
+    else the.push('<div class="hnTT"><i style="--c:'+(s.canDN?"#f59e0b":"#ef4444")+'"></i><span><b>'+ten+'</b> '+(s.canDN?"cần đăng nhập":"chưa lấy được: "+es(s.loi.slice(0,90)))+'</span><button class="btn pri" onclick="dangNhapQL(\''+k+'\')">Đăng nhập '+ten+'</button></div>');});
+  else if(NG().hnMau&&!NOI.co)the.push('<div class="hnTT"><i style="--c:#f59e0b"></i><span>Đang hiện <b>dữ liệu (mẫu)</b>, chưa kết nối QLVB/QLCV</span></div>');
+  (typeof BC_CHO!=="undefined"?BC_CHO:[]).forEach(c=>the.push('<div class="hnTT"><i style="--c:#60a5fa"></i><span>Đến kỳ <b>'+es(c.ten.toLowerCase())+'</b></span><button class="btn pri" onclick="taoBCDenKy(\''+c.loai+'\')">Tạo báo cáo</button></div>'));
+  return the.length?'<div class="hnTTs">'+the.join("")+'</div>':"";}
+function veHomNay(){if(C2APP&&NG().hnMau){/* phần mềm máy: bỏ dữ liệu mẫu bản cũ đã lưu (chỉ khi danh sách đúng là toàn văn bản mẫu) */
+    const n=NG(),mau=new Set(MAU_DS.map(x=>x.id)),r=(n.qlvb||{}).rows||[];
+    if(r.length&&r.every(x=>mau.has(x.id))){if(n.qlcv&&n.qlvb&&Math.abs((n.qlcv.at||0)-(n.qlvb.at||0))<2000)delete n.qlcv;delete n.qlvb;}
+    delete n.hnMau;luu();}
+  const vb=dsVB().filter(v=>!(v.doMat&&v.doMat!=="Thường")),cv=dsCV(),hn=homNay(),moc=hnCong(hn,2),ph=hnPhieu();
   if(!vb.length&&!cv.length&&!NOI.co&&!NG().hnMau){NG().hnMau=1;Promise.all([MOPHONG.qlvb_ds(),MOPHONG.qlcv_ds()]).then(([a,b])=>{NG().qlvb={at:Date.now(),rows:a.rows};NG().qlcv={at:Date.now(),rows:b.rows};luu();if(TRANG==="homnay")veHomNay();});}
   const chua=vb.filter(chuaXL),qua=vb.filter(quaHan),sap=chua.filter(v=>{const h=hanCua(v);return h&&h>=hn&&h<=moc;}),viec=hnViec(),canLam=hnCanLam();
   const ten=(CFG.toi&&CFG.toi.ten)||"bạn",t=new Date(),thu=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"][t.getDay()];
@@ -76,28 +89,41 @@ function veHomNay(){const vb=dsVB().filter(v=>!(v.doMat&&v.doMat!=="Thường"))
   const pct=n=>Math.round(n/tongVai*100);
   const vongVai=(()=>{let g=0;const R=46,C=2*Math.PI*R;return '<svg viewBox="0 0 120 120" class="hhDonut">'+[["XLC","#4EA8F0"],["PH","#F59331"],["DB","#E8453C"]].map(([k,m])=>{const l=vaiDem[k]/tongVai*C;const s='<circle cx="60" cy="60" r="'+R+'" stroke="'+m+'" stroke-dasharray="'+Math.max(0,l-2).toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-g).toFixed(1)+'" transform="rotate(-90 60 60)"/>';g+=l;return s;}).join("")+'<circle cx="60" cy="60" r="30" class="tr"/></svg>';})();
   const bc=(ok,nhan)=>'<div class="hhTT"><span>'+nhan+'</span><i><b style="width:'+(ok?100:18)+'%"></b></i><em class="'+(ok?"":"x")+'">'+(ok?"SẴN SÀNG":"CHƯA")+'</em></div>';
-  $("trang").innerHTML='<div class="hhNen">'+
-   '<div class="hhH1"><section class="hh hhHero"><div class="hhRail">'+icRail.map(x=>'<button onclick="'+x[2]+'"><i>'+x[0]+'</i><span>'+x[1]+'</span></button>').join("")+'</div>'+
-     '<div class="hhGiua"><div class="hhTen"><h2>TRỢ LÝ CỤC 2</h2><p>ĐỌC · NHẮC HẠN · PHÚC ĐÁP · KÊ KHAI</p></div><canvas id="hhNao"></canvas>'+
-       '<div class="hhChao">'+thu.toUpperCase()+' · '+ngayVN(hn)+' · CHÀO '+es(ten).toUpperCase()+(CFG.daCaiDat?'':' · <a class="hnKhai" onclick="caiDatDau(1)">KHAI BÁO THÔNG TIN</a>')+'<br><b>'+canLam.length+'</b> việc cần làm trước · '+sap.length+' công văn sắp hạn · '+viec.length+' việc QLCV sắp hạn · '+(ph.soCan||0)+' phiếu chờ bạn</div>'+
-       '<div class="hhNut"><button onclick="hnDongBo()">⟳ ĐỒNG BỘ QLVB, QLCV</button><button class="v" onclick="hnNhacBat()">'+(nhacBat?"🔔 NHẮC HẠN: BẬT":"🔕 BẬT NHẮC HẠN")+'</button></div></div></section>'+
-     '<div class="hhPhai">'+
-       khung("CÔNG VĂN CHƯA XỬ LÝ",'<div class="hhSo"><b>'+chua.length+'</b><small>+'+homNayDen+' đến hôm nay</small></div>'+hnVach(d30),"bam",'')+
-       khung("VIỆC QLCV ĐANG LÀM",'<div class="hhSo"><b>'+cvDang.length+'</b><small>'+viec.length+' việc hạn trong 3 ngày LV</small></div>'+hnVach(c30),"",'')+
-       khung("PHIẾU CHỜ BẠN XỬ LÝ",'<div class="hhSo"><b>'+(ph.soCan||0)+'</b><small>'+(ph.soQua||0)+' phiếu quá hạn</small></div>'+hnVach(x30),"",'')+'</div></div>'+
-   '<div class="hhH3">'+khung("TỈ LỆ XỬ LÝ THÁNG",'<div class="hhSo giua"><b>'+tlXL(vbThang)+'%</b></div>'+hnVach(x30.slice(-20)))+
-     khung("SẮP HẠN · 2 NGÀY LV",'<div class="hhCanh">'+mang+'<b>'+sap.length+'</b></div>')+
-     khung("QUÁ HẠN PHÚC ĐÁP",'<div class="hhSo giua '+(qua.length?"do":"")+'"><b>'+qua.length+'</b></div>'+hnVach(hanTuan.map(x=>x.v)),qua.length?"do":"")+'</div>'+
-   '<div class="hhH2">'+khung("VĂN BẢN THEO ĐƠN VỊ GỬI",'<div class="hhDV">'+dv.map(([t,n])=>'<div><span>'+es(t)+'</span><i><b style="width:'+(n/mxDv*100)+'%"></b></i><em>'+n+'</em></div>').join("")+'</div><div class="hhCT"><span>ÍT</span><span>TRUNG BÌNH</span><span>NHIỀU</span></div>',"luoiCham")+
-     khung("PHÂN THEO VAI TRÒ",'<div class="hhVai">'+vongVai+'<div>'+[["XLC","XỬ LÝ CHÍNH","#4EA8F0"],["PH","PHỐI HỢP","#F59331"],["DB","ĐỂ BIẾT","#E8453C"]].map(([k,t,m])=>'<p><i style="background:'+m+'"></i>'+t+'<b>'+pct(vaiDem[k])+'%</b></p>').join("")+'<p class="nho">'+vb.length+' văn bản không mật</p></div></div>')+'</div>'+
-   '<div class="hhH4">'+khung("NHỊP VĂN BẢN ĐẾN · 8 TUẦN",hnSong(d56))+
-     khung("TIỆN ÍCH CỤC 2",'<div class="hhNho">'+vong(NOI.co?100:35)+'<b>'+(NOI.co?"ĐÃ NỐI":"MÔ PHỎNG")+'</b></div>',"nho")+
-     khung("BỘ QUY TẮC",'<div class="hhNho">'+mang+'<b>ỔN ĐỊNH</b></div>',"nho")+
-     '<section class="hh nho bam" onclick="hnNhacBat()"><div class="hhTD"><span>NHẮC HẠN</span></div><div class="hhNho"><svg viewBox="0 0 64 64" class="chuong '+(nhacBat?"on":"")+'"><path d="M32 8c-9 0-15 7-15 16v10l-6 9h42l-6-9V24c0-9-6-16-15-16z"/><path d="M26 47a6 6 0 0 0 12 0"/>'+(nhacBat?'<path class="s" d="M8 22c1-6 4-10 8-13M56 22c-1-6-4-10-8-13"/>':'<path class="s" d="M10 54L54 10"/>')+'</svg><b>'+(nhacBat?"ĐANG BẬT":"ĐANG TẮT")+'</b></div></section></div>'+
-   '<div class="hhH2 b">'+khung("CẦN LÀM TRƯỚC",'<div class="hhFeed">'+(canLam.slice(0,6).map(x=>'<button onclick="'+x.mo+'"><i></i><code>'+(x.h?ngayVN(x.h).slice(0,5):"--/--")+'</code><span>'+es(x.tieu)+'</span><em class="'+(x.h&&x.h<hn?"qua":"")+'">'+hnHan(x.h)+' '+(x.h&&x.h<hn?"▼":"▲")+'</em></button>').join("")||'<p class="trong">Không có việc nào sắp hạn trong 2 ngày làm việc tới.</p>')+'</div>','','<span>'+canLam.length+' VIỆC</span>')+
-     khung("TRẠNG THÁI DỮ LIỆU",'<div class="hhTram">'+mang+'<div>'+bc(!!(NG().qlvb||{}).at,"QLVB")+bc(!!(NG().qlcv||{}).at,"QLCV")+bc(!!(DB.kpiQLCV&&DB.kpiQLCV.ds),"KPI")+bc(coBC(kT),"BÁO CÁO TUẦN")+bc(coBC(kM),"BÁO CÁO THÁNG")+'</div></div><button class="hhOK" onclick="hnDongBo()">'+(NOI.co?"TẤT CẢ ĐÃ NỐI · ĐỒNG BỘ LẠI":"ĐANG DÙNG DỮ LIỆU MÔ PHỎNG")+'</button>')+'</div>'+
-   '<div class="hnChan">TRỢ LÝ CỤC 2 · VĂN BẢN MẬT KHÔNG ĐƯỢC ĐỌC, KHÔNG ĐƯỢC XỬ LÝ TRÊN PHẦN MỀM</div></div>';
-  hnNao();}
+  /* ----- bàn làm việc: lõi điều phối (khối hạt) nối tác vụ bên trái và văn bản gần đây bên phải ----- */
+  const ttQ=NOI.tt.qlvb,dbOn=!!(C2APP&&(!ttQ||!ttQ.ok)),denKy=(typeof BC_CHO!=="undefined"?BC_CHO:[]);
+  const canYK=xlc.length-coDT.length,quaSap=qua.length+sap.length;
+  /* tác vụ theo thứ tự xử lý một công văn: lấy về → đọc → hạn → phúc đáp → giao việc; rồi phiếu, báo cáo */
+  const TV=[
+    ["DB","ĐỒNG BỘ QLVB, QLCV",vb.length,d30,(NG().qlvb||{}).at?"lấy lúc "+gio((NG().qlvb||{}).at).slice(0,5)+" · bấm để lấy lại":"chưa lấy · bấm để đồng bộ","hnDongBo()",dbOn],
+    ["CV","CÔNG VĂN CHƯA XỬ LÝ",chua.length,x30,"+"+homNayDen+" đến hôm nay","moTrang('ngoai')",chua.length>0],
+    ["HN","SẮP HẠN, QUÁ HẠN",quaSap,hanTuan.map(x=>x.v),qua.length+" quá hạn · "+sap.length+" sắp hạn (2 ngày LV)","hnMoGap()",quaSap>0],
+    ["PD","PHÚC ĐÁP, DỰ THẢO",canYK,null,canYK?canYK+" văn bản cần ý kiến, dự thảo":"không có văn bản chờ ý kiến","moTrang('ngoai')",canYK>0],
+    ["GV","VIỆC QLCV",cvDang.length,c30,viec.length+" việc hạn trong 3 ngày LV","moTrang('ngoai')",viec.length>0],
+    ["PH","PHIẾU CHỜ BẠN",ph.soCan||0,null,(ph.soQua||0)+" phiếu quá hạn · bấm để mở","hnMoPhieu()",(ph.soCan||0)>0],
+    ["BC","BÁO CÁO TUẦN, THÁNG",soBC+"/2",null,denKy.length?"đến kỳ "+denKy.map(c=>c.ten.toLowerCase()).join(", ")+" · bấm để tạo":"đã đủ báo cáo kỳ này","moTrang('baocao')",denKy.length>0]];
+  const theTV=([ma,ten,so,ls,phu,mo,on])=>'<div class="chThe bam '+(on?"on":"")+'" data-ma="'+ma+'" style="--m:'+CH_MAU[ma]+'" onclick="'+mo+'" title="'+es(ten)+'"><div class="d"><b>'+ma+'</b><span>'+ten+'</span><em>'+so+'</em></div>'+
+    chSpark(ls&&ls.some(x=>x)?ls:[0,0],CH_MAU[ma],150,20)+'<small>'+es(phu)+'</small></div>';
+  /* văn bản gần đây: theo ngày đến, mới nhất trước */
+  const gan=vb.slice().sort((a,b)=>(ngayISO(b.ngayDen)||"").localeCompare(ngayISO(a.ngayDen)||"")).slice(0,9);
+  const nhanVB=v=>{const h=hanCua(v);if(!chuaXL(v))return ["XONG","#3DDC97"];if(h&&h<hn)return ["QUÁ HẠN","#FF5C7A"];if(h&&h<=moc)return ["SẮP HẠN","#FFD166"];return ["CHƯA XL","#4CC9F0"];};
+  const chip=(k,v,cls)=>'<span class="'+(cls||"")+'"><i>'+k+'</i><b>'+v+'</b></span>';
+  $("trang").innerHTML='<div class="ch hnBan">'+
+   '<div class="chBang"><span class="ten">◢ TRỢ LÝ CỤC 2 <em>//</em> '+thu.toUpperCase()+' '+ngayVN(hn)+'</span>'+
+     chip("CHÀO",es(ten).toUpperCase()+(CFG.daCaiDat?'':' · <a class="hnKhai" onclick="caiDatDau(1)">KHAI BÁO</a>'))+chip("ĐẾN HÔM NAY",homNayDen)+chip("CHƯA XỬ LÝ",chua.length,chua.length?"x":"")+
+     chip("SẮP HẠN",sap.length,sap.length?"v":"")+chip("QUÁ HẠN",qua.length,qua.length?"d":"")+chip("VIỆC QLCV",cvDang.length)+chip("PHIẾU",ph.soCan||0)+
+     '<span class="gio">'+(nhacBat?'<a class="hnKhai" onclick="hnNhacBat()">🔔 NHẮC HẠN BẬT</a>':'<a class="hnKhai" onclick="hnNhacBat()">🔕 BẬT NHẮC HẠN</a>')+'</span></div>'+
+   hnTrangThai()+
+   '<section class="chO chSan"><div class="chTD"><span>◆ BÀN LÀM VIỆC · '+TV.length+' TÁC VỤ · BẤM ĐỂ MỞ</span><span>'+(canLam.length?'<span class="v">● '+canLam.length+' VIỆC CẦN LÀM TRƯỚC</span>':'<span>○ KHÔNG CÓ VIỆC GẤP</span>')+'</span></div>'+
+     '<div class="chSanTrong" id="chSanTrong"><div class="chTrai" id="chTrai">'+TV.map(theTV).join("")+'</div><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2"></canvas>'+
+     '<div class="chPhai" id="chPhai"><div class="chTD"><span>VĂN BẢN GẦN ĐÂY</span><span>'+vb.length+'</span></div>'+
+       (gan.map(v=>{const [n,m]=nhanVB(v);return '<div class="chVB" style="--m:'+m+'" onclick="hnMoCV(\''+v.id+'\')" title="'+es(v.trichYeu||"")+'"><div><b>'+es(v.soKH||v.soDen||"")+'</b><small>'+es(String(v.trichYeu||v.donVi||"").replace(/^CV gửi Cục 2\s*/i,"")).slice(0,60)+'</small></div><em>'+n+'</em></div>';}).join("")||
+        '<div class="hnTrong">Chưa có văn bản.<br><a class="hnKhai" onclick="hnDongBo()">Đồng bộ QLVB</a> để lấy văn bản đến.</div>')+'</div></div></section>'+
+   '<section class="chO"><div class="chTD"><span>◆ CẦN LÀM TRƯỚC · HẠN TRONG 2 NGÀY LÀM VIỆC</span><span>'+canLam.length+' VIỆC</span></div><div class="hnFeed">'+
+     (canLam.slice(0,8).map(x=>'<button onclick="'+x.mo+'"><code>'+(x.h?ngayVN(x.h).slice(0,5):"--/--")+'</code><span>'+es(x.tieu)+'</span><em class="'+(x.h&&x.h<hn?"qua":"")+'">'+hnHan(x.h)+'</em></button>').join("")||'<p class="hnTrong">Không có việc nào sắp hạn trong 2 ngày làm việc tới.</p>')+'</div></section>'+
+   '<div class="hnChan">VĂN BẢN MẬT KHÔNG ĐƯỢC ĐỌC, KHÔNG ĐƯỢC XỬ LÝ TRÊN PHẦN MỀM</div></div>';
+  chBatDau();}
+/* thẻ "Sắp hạn, quá hạn": mở việc gấp nhất, không có thì mở Công văn đến */
+function hnMoGap(){const x=hnCanLam()[0];if(x)new Function(x.mo)();else moTrang("ngoai");}
 function hnVach(a){const mx=Math.max(1,...a),w=4,g=2;return '<svg viewBox="0 0 '+(a.length*(w+g))+' 30" preserveAspectRatio="none" class="hhVach">'+a.map((v,i)=>'<rect x="'+i*(w+g)+'" y="'+(30-Math.max(1.5,v/mx*28))+'" width="'+w+'" height="'+Math.max(1.5,v/mx*28)+'"/>').join("")+'</svg>';}
 function hnSong(a){const mx=Math.max(1,...a),W=600,H=110;const p=a.map((v,i)=>(i/(a.length-1)*W).toFixed(1)+","+(H-6-v/mx*(H-16)).toFixed(1)).join(" ");
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="hhSong">'+[0,1,2,3].map(i=>'<line x1="0" x2="'+W+'" y1="'+(10+i*30)+'" y2="'+(10+i*30)+'"/>').join("")+'<polygon points="0,'+H+' '+p+' '+W+','+H+'" class="v"/><polyline points="'+p+'"/></svg>';}
