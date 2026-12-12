@@ -5,7 +5,9 @@
   "main": "app/main.js",
   "scripts": {
     "start": "electron . --no-sandbox",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win --x64",
+    "predist": "python ../../dong_goi.py",
+    "prestart": "python ../../dong_goi.py"
   },
   "keywords": [],
   "author": "Quách Đình Thắng - P.CNTT",
