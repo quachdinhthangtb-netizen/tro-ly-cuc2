@@ -29,8 +29,7 @@
         "nsis",
         "portable"
       ],
-      "icon": "icon.ico",
-      "signAndEditExecutable": false
+      "icon": "icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -44,6 +43,7 @@
     },
     "portable": {
       "artifactName": "Tro_ly_Cuc2_Chay_ngay_${version}.exe"
-    }
+    },
+    "copyright": "Quách Đình Thắng - P.CNTT"
   }
 }
