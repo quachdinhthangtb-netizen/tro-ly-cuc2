@@ -2,7 +2,8 @@
    C2APP: cho trang biết đang chạy trong phần mềm máy ngay từ đầu (không dùng dữ liệu mẫu) và mở cửa sổ đăng nhập QLVB/QLCV. */
 const {ipcRenderer,contextBridge}=require("electron");
 const PB=ipcRenderer.sendSync("c2pb");
-contextBridge.exposeInMainWorld("C2APP",{phienBan:PB.phienBan,ungDung:PB.ungDung,moDangNhap:loai=>ipcRenderer.invoke("c2mo",loai)});
+contextBridge.exposeInMainWorld("C2APP",{phienBan:PB.phienBan,ungDung:PB.ungDung,moDangNhap:loai=>ipcRenderer.invoke("c2mo",loai),
+  khiDaDangNhap:f=>{ipcRenderer.removeAllListeners("c2daDN");ipcRenderer.on("c2daDN",(e,loai)=>{if(loai==="qlvb"||loai==="qlcv")f(loai);});}});
 window.addEventListener("message",e=>{const q=e.data&&e.data.c2b;if(!q||!q.id||!q.op)return;
   const tra=x=>{try{(e.source||window).postMessage({c2bRes:Object.assign({id:q.id},x)},"*");}catch(_){}};
   if(q.op==="ping"){tra({ok:true,data:{phienBan:PB.phienBan,ungDung:PB.ungDung}});return;}

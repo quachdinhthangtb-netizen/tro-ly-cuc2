@@ -9,6 +9,10 @@ if(C2APP){NOI.co=true;NOI.ungDung=C2APP.ungDung||"";NOI.phienBan=C2APP.phienBan|
 function ghiTT(he,ok,loi){const cu=NOI.tt[he];NOI.tt[he]={ok,canDN:!ok&&/đăng nhập/i.test(loi||""),loi:ok?"":String(loi||""),at:Date.now()};
   if((!cu||cu.ok!==ok)&&typeof TRANG!=="undefined"&&TRANG==="homnay"&&typeof veHomNay==="function")veHomNay();}
 function dangNhapQL(loai){if(C2APP&&C2APP.moDangNhap)C2APP.moDangNhap(loai);}
+/* phần mềm máy báo vừa đăng nhập xong QLVB/QLCV (cửa sổ đăng nhập đã tự ẩn): lấy dữ liệu về luôn */
+if(C2APP&&C2APP.khiDaDangNhap)C2APP.khiDaDangNhap(async loai=>{ghiTT(loai,true);bao("Đã đăng nhập "+loai.toUpperCase()+", đang lấy dữ liệu về");
+  try{if(loai==="qlvb")await layVB();else await layCV();}catch(e){}
+  if(typeof TRANG!=="undefined"&&TRANG==="homnay")veHomNay();});
 window.addEventListener("message",e=>{const r=e.data&&e.data.c2bRes;if(!r||!NOI.cho[r.id])return;const c=NOI.cho[r.id];delete NOI.cho[r.id];clearTimeout(c.hen);r.ok?c.ok(r.data):c.loi(new Error(r.loi||"lỗi không rõ"));});
 function goiNoi(op,args,thoiGian){if(NOI.nen)args=Object.assign({__nen:1},args||{});return new Promise((ok,loi)=>{const id="q"+(++NOI.seq)+Date.now();
   NOI.cho[id]={ok,loi,hen:setTimeout(()=>{delete NOI.cho[id];loi(new Error("HET_GIO"));},thoiGian||90000)};

@@ -29,13 +29,22 @@ function moCuaQL(url,hien){const id=soTab++;
     webPreferences:{partition:PHAN_VUNG,backgroundThrottling:false,contextIsolation:true,sandbox:true,spellcheck:false}});
   w.__id=id;TAB.set(id,w);const wc=w.webContents;
   wc.on("did-start-loading",()=>baoTab(id,{status:"loading"}));
-  wc.on("did-stop-loading",()=>{w.__cho="";baoTab(id,{status:"complete"});});
+  wc.on("did-stop-loading",()=>{w.__cho="";baoTab(id,{status:"complete"});if(w.isVisible())theoDoiDN(w);});
   wc.setWindowOpenHandler(({url})=>{const h=hostCua(url);if(HOST_DUOC.includes(h)){moCuaQL(url,true);return {action:"deny"};}
     if(/^https?:/.test(url))shell.openExternal(url);return {action:"deny"};});
   w.on("focus",()=>{w.__dung=Date.now();});
   w.on("close",e=>{if(!dangThoat&&w.__giu){e.preventDefault();w.hide();}});/* cửa sổ cầu nối: đóng thì ẩn, giữ phiên */
   w.on("closed",()=>TAB.delete(id));
   w.__cho=url;w.loadURL(url).catch(()=>{});return w;}
+/* Đăng nhập xong thì tự ẩn cửa sổ QLVB/QLCV và báo trang chính lấy dữ liệu về.
+   Chỉ xét cửa sổ đang hiện, phải thấy ô mật khẩu trước rồi mới thấy trang đã đăng nhập. Chỉ hỏi có ô mật khẩu hay không, không đọc nội dung ô nhập. */
+async function theoDoiDN(w){if(w.isDestroyed())return;let can;
+  try{can=await w.webContents.executeJavaScript("!!document.querySelector('input[type=password]')&&!document.querySelector('#dt_basic,tr.task-row,.kanban-column,#create-task-form')",true);}catch(e){return;}
+  if(w.isDestroyed())return;if(can){w.__canDN=true;return;}
+  const h=hostCua(w.webContents.getURL());if(!w.__canDN||!HOST_DUOC.includes(h))return;
+  w.__canDN=false;const loai=h===HOST_DUOC[0]?"qlvb":"qlcv";
+  if(w.__giu)w.hide();else w.close();
+  if(chinh&&!chinh.isDestroyed()){chinh.webContents.send("c2daDN",loai);if(chinh.isMinimized())chinh.restore();chinh.show();chinh.focus();}}
 const chrome={
   runtime:{getManifest:()=>({version:PB_CAU}),onMessage:{addListener:f=>{ngheTin=f;}}},
   storage:{local:{async get(k){const d=docKho();const o={};[].concat(k||[]).forEach(x=>{if(x in d)o[x]=d[x];});return o;},
