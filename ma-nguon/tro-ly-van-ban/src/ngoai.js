@@ -179,11 +179,11 @@ async function layVB(nen){if(DANGLAY){if(!nen)bao("Đang lấy văn bản ở n�
 function veTTDB(){const e=document.getElementById("ttDB");if(e)e.textContent=DANGLAY?"⟳ đang đồng bộ QLVB…":"";}
 /* tự đồng bộ: sau khi nối được tiện ích, và mỗi 15 phút */
 /* tự đồng bộ ở nền: không bật cửa sổ đăng nhập lên (NOI.nen), cần đăng nhập thì trang Hôm nay hiện nút */
-async function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false)return;NOI.nen=true;try{await layVB(true);}finally{NOI.nen=false;}}
+async function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false)return;NOI.nen=true;try{await layVB(true);await layCV(true);}finally{NOI.nen=false;}if(TRANG==="homnay")veHomNay();}
 setInterval(tuDongBo,15*60000);
-async function layCV(){const r=await chay("Đang lấy công việc từ QLCV",()=>thaoTac("qlcv_ds",{},90000));if(!r)return;
+async function layCV(nen){const r=nen?await thaoTac("qlcv_ds",{},90000).catch(()=>null):await chay("Đang lấy công việc từ QLCV",()=>thaoTac("qlcv_ds",{},90000));if(!r||!r.rows)return;
   const n=NG();n.qlcv={at:Date.now(),rows:r.rows,bang:r.bang||[]};const dem={};r.rows.forEach(c=>{if(c.nguoiGiao)dem[c.nguoiGiao]=(dem[c.nguoiGiao]||0)+1;});
-  n.nguoiGiaoHay=(Object.entries(dem).sort((a,b)=>b[1]-a[1])[0]||[""])[0];luu();veNgoai();bao("Đã lấy "+r.rows.length+" công việc trên QLCV"+(NOI.co?"":" (mô phỏng)"));}
+  n.nguoiGiaoHay=(Object.entries(dem).sort((a,b)=>b[1]-a[1])[0]||[""])[0];luu();if(TRANG==="ngoai")veNgoai();if(!nen)bao("Đã lấy "+r.rows.length+" công việc trên QLCV"+(NOI.co?"":" (mô phỏng)"));}
 async function layKPI(){const bang=((NG().qlcv||{}).bang||[])[0];const r=await chay("Đang đọc danh mục KPI trên QLCV (khoảng nửa phút)",()=>thaoTac("qlcv_kpi",{bangId:bang&&bang.id},180000));if(!r)return;
   DB.kpiQLCV=Object.assign(r,{at:Date.now()});luu();Object.values(NG().hs).forEach(h=>{if(h.kq)h.goiY=goiYKPI(h.kq);});veNgoai();bao("Đã lấy "+r.ds.length+" mục KPI");}
 function moiPhieu(id,text,ten){const v=dsVB().find(x=>x.id===id),hs=NG().hs[id]=NG().hs[id]||{};

@@ -86,7 +86,7 @@ function hnNhiet(dem,tuan){const hn=new Date(homNay()+"T00:00"),dau=new Date(hn)
 /* Thẻ trạng thái đầu trang: đăng nhập QLVB/QLCV (phần mềm máy), báo cáo đến kỳ, dữ liệu mẫu. */
 function hnTrangThai(){const the=[],gio=t=>new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
   if(C2APP)[["qlvb","QLVB"],["qlcv","QLCV"]].forEach(([k,ten])=>{const s=NOI.tt[k];
-    if(!s)the.push('<div class="hnTT"><i style="--c:#94a3b8"></i><span><b>'+ten+'</b> chưa kiểm tra</span><button class="btn" onclick="dangNhapQL(\''+k+'\')">Mở '+ten+'</button></div>');
+    if(!s)the.push('<div class="hnTT"><i style="--c:#94a3b8"></i><span><b>'+ten+'</b> chưa kiểm tra</span><button class="btn" onclick="hnKiemQL(\''+k+'\')">Kiểm tra '+ten+'</button></div>');
     else if(s.ok)the.push('<div class="hnTT"><i style="--c:#22c55e"></i><span><b>'+ten+'</b> đã kết nối · lấy lúc '+gio(s.at)+'</span></div>');
     else the.push('<div class="hnTT"><i style="--c:'+(s.canDN?"#f59e0b":"#ef4444")+'"></i><span><b>'+ten+'</b> '+(s.canDN?"cần đăng nhập":"chưa lấy được: "+es(s.loi.slice(0,90)))+'</span><button class="btn pri" onclick="dangNhapQL(\''+k+'\')">Đăng nhập '+ten+'</button></div>');});
   else if(NG().hnMau&&!NOI.co)the.push('<div class="hnTT"><i style="--c:#f59e0b"></i><span>Đang hiện <b>dữ liệu (mẫu)</b>, chưa kết nối QLVB/QLCV</span></div>');
@@ -198,6 +198,8 @@ function hnNao(){const cv=$("hhNao");if(!cv)return;const P=[];let r=11;const ng=
     Q.forEach((q,i)=>{const al=Math.max(.25,1-q[2]*.5);g.fillStyle="rgba(255,176,102,"+al.toFixed(2)+")";g.beginPath();g.arc(q[0],q[1],i%11?1.1:2.2,0,7);g.fill();});
     g.shadowBlur=0;requestAnimationFrame(ve);}
   requestAnimationFrame(ve);}
+/* kiểm tra kết nối bằng một lần lấy dữ liệu: cần đăng nhập thì cửa sổ QLVB/QLCV tự hiện, đăng nhập xong tự ẩn và lấy về */
+async function hnKiemQL(k){try{if(k==="qlvb")await layVB();else await layCV();}catch(e){}if(TRANG==="homnay")veHomNay();}
 async function hnDongBo(){await layVB();await layCV();if(TRANG==="homnay")veHomNay();}
 
 /* ---------- nhắc hạn ---------- */
