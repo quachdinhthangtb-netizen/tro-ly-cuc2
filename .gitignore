@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-*/
 ma-nguon/phan-mem-may/app/offline/
 ma-nguon/phan-mem-may/app/bg.js
 ma-nguon/phan-mem-may/app/manifest.json
