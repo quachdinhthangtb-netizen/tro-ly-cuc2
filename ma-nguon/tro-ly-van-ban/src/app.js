@@ -63,12 +63,12 @@ function chiSo(){const h=homNay(),vb=DB.vbs,tg=vb.filter(x=>x.t.choduyet).map(x=
 function batTat(){clearInterval(HEN);HEN=null;if($("tuChay").checked)HEN=setInterval(()=>nhip(),+$("tocDo").value);}
 
 /* ================= KHUNG ================= */
-const TIEU={aitk:["Trợ lý AI Thống kê","Kiểm tra số liệu thống kê tội phạm, phân tích, dự thảo nhận định và hỏi đáp số liệu; AI chạy trên máy chủ nội bộ"],homnay:["Hôm nay","Việc cần làm trước, hạn công văn, việc QLCV, phiếu chờ bạn và báo cáo kỳ này"],dieukhien:["Bảng điều khiển","Văn bản đến chạy qua các trợ lý: đồng bộ, đọc hiểu, phân loại, đề xuất, Trưởng phòng duyệt, giao việc, lưu kho"],
+const TIEU={aitk:["Trợ lý AI Thống kê","Kiểm tra số liệu thống kê tội phạm, phân tích, dự thảo nhận định và hỏi đáp số liệu; AI chạy trên máy chủ nội bộ"],homnay:["Trang chủ","Việc cần làm trước, hạn công văn, việc QLCV, phiếu chờ bạn và báo cáo kỳ này"],dieukhien:["Bảng điều khiển","Văn bản đến chạy qua các trợ lý: đồng bộ, đọc hiểu, phân loại, đề xuất, Trưởng phòng duyệt, giao việc, lưu kho"],
   duyet:["Trưởng phòng duyệt","Trợ lý chỉ làm đến bước đề xuất. Trưởng phòng duyệt thì mới chuyển trên QLVB và giao việc trên QLCV"],
   vanban:["Văn bản đến","Toàn bộ văn bản đã lấy từ QLVB và bước đang xử lý"],qlcv:["Công việc đã giao","Bảng công việc trên QLCV: cột, chủ trì, hạn, điểm KPI, tệp đính kèm"],
-  ngoai:["Công văn đến","QLVB và QLCV trong một màn: đọc công văn, ý chính phúc đáp, kê khai việc có KPI, nạp tài liệu chứng minh"],
+  ngoai:["Xử lý công văn","QLVB và QLCV trong một màn: đọc công văn, ý chính phúc đáp, kê khai việc có KPI, nạp tài liệu chứng minh"],
   tracuu:["Tra cứu văn bản","Gõ vài chữ: tìm trong trích yếu, số ký hiệu, cơ quan ban hành trên QLVB và trong nội dung văn bản đã nạp"],
-  baocao:["Báo cáo tự động","Theo mẫu báo cáo tuần, tháng của Cục 2: phần mềm lấy số liệu QLCV, QLVB điền sẵn từng mục; sửa trực tiếp, xuất Word đúng mẫu, trình ký"],
+  baocao:["Tổng hợp báo cáo","Theo mẫu báo cáo tuần, tháng của Cục 2: phần mềm lấy số liệu QLCV, QLVB điền sẵn từng mục; sửa trực tiếp, xuất Word đúng mẫu, trình ký"],
   kho:["Kho và thống kê","Hồ sơ đã lưu, thống kê theo mảng, vai trò, cán bộ"],caidat:["Cấu hình, kết nối","Đơn vị, cán bộ, mảng công tác, KPI; kết nối QLVB, QLCV, AI nội bộ"]};
 document.querySelectorAll(".mn").forEach(b=>b.onclick=()=>moTrang(b.dataset.t));
 function moTrang(t){TRANG=t;if(typeof CV_TAP!=="undefined")CV_TAP=false;document.querySelectorAll(".mn").forEach(b=>b.classList.toggle("on",b.dataset.t===t));ve();window.scrollTo(0,0);}

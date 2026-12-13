@@ -657,3 +657,24 @@ body.nenToi:has(.tk) .chinh,body.nenToi:has(.tk),body.nenToi:has(.tk) .dau{backg
 .hnBan .chVB{background:#FFFFFF;border-color:#E3E8EF}.hnBan .chVB b{color:#0B2E59}.hnBan .chVB small{color:#6B7A90;max-width:190px}.hnBan .chVB em{color:#FFFFFF}
 .hnBan .hnChan{color:#8A96A8;border-top-color:#E3E8EF}
 .hnBan .hnKhai{color:#0B4FA0}
+/* ===== hộp hỏi đáp ===== */
+#ttBar{right:170px}
+.chatNut{position:fixed;right:16px;bottom:14px;z-index:70;display:flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:11px 18px;background:#0B4FA0;color:#fff;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(11,79,160,.35)}
+.chatNut:hover{background:#093F80}.chatNut.on{background:#B3261E}
+.chatKhung{display:none;position:fixed;right:16px;bottom:70px;z-index:70;width:min(440px,calc(100vw - 32px));height:min(620px,calc(100vh - 100px));background:#fff;border:1px solid #DCE3EC;border-top:3px solid #B3261E;border-radius:12px;box-shadow:0 18px 48px rgba(16,24,40,.25);flex-direction:column;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;color:#13233A}
+.chatKhung.mo{display:flex}
+.chatDau{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #E3E8EF;background:#F7F9FC}.chatDau b{color:#0B2E59;font-size:14.5px}.chatDau small{flex:1;color:#6B7A90;font-size:11.5px}
+.chatDau button{border:0;background:none;font-size:16px;cursor:pointer;color:#5B6B82}
+.chatDs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#FBFCFE}
+.chatM{max-width:92%;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.5}
+.chatM.toi{align-self:flex-end;background:#0B4FA0;color:#fff;border-bottom-right-radius:4px}
+.chatM.ai{align-self:flex-start;background:#fff;border:1px solid #E3E8EF;border-bottom-left-radius:4px}.chatM.ai b{color:#0B2E59}.chatM.dang{color:#6B7A90;font-style:italic}
+.chatM small{display:block;color:#6B7A90;margin-top:4px}
+.chatDsV{display:grid;gap:5px;margin-top:6px}
+.chatViec{display:block;text-align:left;border:1px solid #E3E8EF;border-left:3px solid var(--m);background:#fff;border-radius:6px;padding:6px 8px;font:inherit;font-size:12.5px;color:#13233A;cursor:pointer}
+.chatViec:hover{background:#F2F6FB}.chatViec b{color:#0B2E59}.chatViec small{display:block;margin-top:2px;font-size:11px;color:#6B7A90}
+.chatGoi{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0;border-top:1px solid #E3E8EF}
+.chatGoi button{border:1px solid #C9D3E0;background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;color:#0B4FA0;cursor:pointer}.chatGoi button:hover{background:#E8F0FA}
+.chatNhap{display:flex;gap:8px;padding:8px 12px 12px}.chatNhap .inp{flex:1}
+.chatAI{display:flex;flex-direction:column;gap:3px;margin-top:8px}.chatAI .btn{align-self:flex-start}.chatGhi{display:block;margin-top:6px;color:#6B7A90}
+@media(max-width:700px){.chatNut span{display:none}}

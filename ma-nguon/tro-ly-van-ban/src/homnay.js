@@ -87,8 +87,8 @@ function hnDanh(t,w){const a=Array.from(String(t||"")),n=Array.from(tcChuan(t).t
   w.forEach(k=>{let i=s.indexOf(k);while(i>=0&&k){const st=Array.from(s.slice(0,i)).length,dd=Array.from(k).length;for(let j=st;j<st+dd;j++)on[j]=1;i=s.indexOf(k,i+k.length);}});
   let o="",m=0;a.forEach((c,i)=>{if(on[i]&&!m){o+="<mark>";m=1;}if(!on[i]&&m){o+="</mark>";m=0;}o+=es(c);});return o+(m?"</mark>":"");}
 function hnTrich(text,n,w){const i=n.indexOf(w[0]);if(i<0)return "";const a=Math.max(0,i-60);return (a?"…":"")+String(text).slice(a,i+140)+"…";}
-function hnTim(q){HN_Q=q;const kq=$("hnTimKQ");if(!kq)return;const w=boDau(q).split(/\s+/).filter(Boolean);if(!w.length){kq.innerHTML="";return;}
-  if(typeof KHO_ND!=="undefined"&&!KHO_ND._ds)KHO_ND.tatCa().then(()=>{if(HN_Q===q)hnTim(q);});
+/* danh sách kết quả tìm trên máy (dùng cho ô tìm và hộp hỏi đáp): [{diem,ngay,so,ty,phu,trich,mo}] */
+function hnTimDS(q){const w=boDau(q).split(/\s+/).filter(Boolean);if(!w.length)return [];
   const kho={};((typeof KHO_ND!=="undefined"&&KHO_ND._ds)||[]).forEach(x=>{kho[x.id]=x;});const co=(s,k)=>s.includes(k),L=[];
   dsVB().filter(v=>!(v.doMat&&v.doMat!=="Thường")).forEach(v=>{const hs=NG().hs[v.id]||{},kq2=hs.kq||{};
     const so=boDau([v.soKH,v.soDen].join(" ")),ty=boDau([v.trichYeu,v.donVi,v.xlc].join(" ")),them=boDau(Object.values(kq2).filter(x=>typeof x==="string").join(" ")),nd=kho[v.id]?kho[v.id].n||"":"";
@@ -100,7 +100,10 @@ function hnTim(q){HN_Q=q;const kq=$("hnTimKQ");if(!kq)return;const w=boDau(q).sp
     L.push({diem:w.reduce((s,k)=>s+(co(dau,k)?3:1),0),ngay:ngayISO(x.ngayDen)||"",so:x.soKH||"",ty:x.trichYeu||"",phu:"Đã đọc, lưu trên máy"+(x.donVi?" · "+x.donVi:""),trich:!w.every(k=>co(dau,k))?hnTrich(x.text,x.n||"",w.filter(k=>!co(dau,k))):"",mo:"TC.q.tk=HN_Q;moTrang('tracuu');tcXem('"+x.id+"')"});});
   dsCV().forEach(c=>{const tat=boDau([c.title,c.bang,c.khongGian,c.description].join(" "));if(!w.every(k=>co(tat,k)))return;
     L.push({diem:w.length*2,ngay:ngayISO(c.han)||"",so:"QLCV",ty:c.title||"",phu:"Việc QLCV"+(c.bang?" · "+c.bang:"")+(c.han?" · hạn "+c.han:"")+" · "+(c.trangThai||""),trich:"",mo:"hnMoViec('"+c.id+"')"});});
-  L.sort((a,b)=>b.diem-a.diem||b.ngay.localeCompare(a.ngay));
+  return L.sort((a,b)=>b.diem-a.diem||b.ngay.localeCompare(a.ngay));}
+function hnTim(q){HN_Q=q;const kq=$("hnTimKQ");if(!kq)return;const w=boDau(q).split(/\s+/).filter(Boolean);if(!w.length){kq.innerHTML="";return;}
+  if(typeof KHO_ND!=="undefined"&&!KHO_ND._ds)KHO_ND.tatCa().then(()=>{if(HN_Q===q)hnTim(q);});
+  const L=hnTimDS(q);
   kq.innerHTML='<div class="hnTimDs"><div class="dau"><b>'+L.length+'</b> kết quả trên máy'+(L.length>20?" · hiện 20 kết quả khớp nhất":"")+' · <a class="hnKhai" onclick="hnTimQLVB(HN_Q)">Tìm cả trên QLVB ↵</a> · <a class="hnKhai" onclick="hnTimXoa()">Xóa ✕</a></div>'+
     (L.slice(0,20).map(x=>'<button onclick="'+x.mo+'"><b>'+hnDanh(x.so,w)+'</b><span class="ty">'+hnDanh(x.ty,w)+'</span><small>'+es(x.phu)+'</small>'+(x.trich?'<i>'+hnDanh(x.trich,w)+'</i>':"")+'</button>').join("")||'<p class="hnTrong">Không thấy trên máy. Bấm Enter để tìm trên QLVB.</p>')+'</div>';}
 function hnTimQLVB(q){q=String(q||"").trim();if(!q){bao("Anh gõ từ khóa cần tìm");return;}TC.q.tk=q;moTrang("tracuu");tcTim();}
@@ -208,7 +211,7 @@ function veHomNay(){const dangGo=document.activeElement&&document.activeElement.
    hnOTim()+'<div class="hnTV">'+TV.map(theTV).join("")+'</div>'+
    hnTrangThai()+hnHangDoi()+
    '<section class="chO chSan"><div class="chTD"><span>◆ TỔNG QUAN · VĂN BẢN GẦN ĐÂY</span><span>'+vb.length+' VĂN BẢN</span></div>'+
-     '<div class="chSanTrong" id="chSanTrong"><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2" data-trai="0" data-phai="310" data-nen="sang"></canvas>'+
+     '<div class="chSanTrong" id="chSanTrong"><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2" data-phu="'+act.length+' VIỆC CẦN XỬ LÝ" data-trai="0" data-phai="310" data-nen="sang"></canvas>'+
      '<div class="chPhai" id="chPhai">'+
        (gan.map(v=>{const [n,m]=nhanVB(v);return '<div class="chVB" style="--m:'+m+'" onclick="hnMoCV(\''+v.id+'\')" title="'+es(v.trichYeu||"")+'"><div><b>'+es(v.soKH||v.soDen||"")+'</b><small>'+es(String(v.trichYeu||v.donVi||"").replace(/^CV gửi Cục 2\s*/i,"")).slice(0,60)+'</small></div><em>'+n+'</em></div>';}).join("")||
         '<div class="hnTrong">Chưa có văn bản.<br><a class="hnKhai" onclick="hnDongBo()">Đồng bộ QLVB</a> để lấy văn bản đến.</div>')+'</div></div></section>'+

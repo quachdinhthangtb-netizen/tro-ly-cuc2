@@ -65,7 +65,7 @@ main{position:relative;min-width:0;min-height:0}iframe{position:absolute;inset:0
 <main><iframe id="vb" title="Công văn, trợ lý"></iframe><iframe id="phieu" class="an" title="Phiếu trực tuyến"></iframe></main></div>
 <script>
 const NGUON={vb:''' + j(vb) + ''',phieu:''' + j(ph) + '''};
-const MENU=[["Làm việc",[["vb","homnay","◎","Hôm nay"],["vb","ngoai","📥","Công văn đến"],["vb","aitk","✦","Trợ lý AI"],["vb","baocao","📊","Báo cáo"]]],
+const MENU=[["Làm việc",[["vb","homnay","◎","Trang chủ"],["vb","ngoai","📥","Xử lý công văn"],["vb","baocao","📊","Tổng hợp báo cáo"]]],
  ["Phiếu trực tuyến",[["phieu","tongquan","◧","Tổng quan phiếu"],["phieu","phieu","▤","Danh sách phiếu"],["phieu","tao","＋","Tạo phiếu: xe, nghỉ phép…"],["phieu","lich","▦","Lịch xe, phòng họp"],["phieu","phep","◔","Theo dõi nghỉ phép"]]],
  ["Quản trị",[["vb","caidat","⚙","Cấu hình, kết nối"],["phieu","mau","✎","Khai báo loại phiếu",1]]]];
 /* Chủ đề màu: Công vụ (mặc định: trắng, xanh đậm, viền đỏ), Coban, Than chì, Đêm, Đêm xanh */
@@ -85,7 +85,7 @@ let QT=false;try{QT=localStorage.getItem("c2-quantri")==="1";}catch(e){}
 function doiQT(){QT=!QT;try{localStorage.setItem("c2-quantri",QT?"1":"0");}catch(e){}if(!QT&&CHON[1]==="mau")mo("vb","homnay");veMenu();}
 addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==="Q"||e.key==="q")){e.preventDefault();doiQT();}});
 let CD="congvu",CHON=["vb","homnay"];try{CD=localStorage.getItem("c2-chude2")||CD;CHON=JSON.parse(localStorage.getItem("c2-chon")||"null")||CHON;}catch(e){}
-if(CHON[1]==="dieukhien")CHON=["vb","homnay"];/* trang trình diễn đã bỏ khỏi menu */
+if(CHON[1]==="dieukhien"||CHON[1]==="aitk")CHON=["vb","homnay"];/* trang AI thống kê tạm ẩn, thay bằng hộp hỏi đáp *//* trang trình diễn đã bỏ khỏi menu */
 const cssApp=k=>{const a=CHU_DE[k].a;return ":root{"+Object.entries(a).map(([x,y])=>"--"+x+":"+y).join(";")+"}.btn.pri{background:var(--brand);border-color:var(--brand)}.dau{background:color-mix(in srgb,var(--paper) 92%,transparent)!important}";};
 function apChuDe(k){CD=CHU_DE[k]?k:"coban";const c=CHU_DE[CD],r=document.documentElement.style;Object.entries(c.s).forEach(([x,y])=>r.setProperty("--s-"+x,y));r.setProperty("--paper",c.a.paper);
   ["vb","phieu"].forEach(x=>{const f=document.getElementById(x);try{f.contentWindow.postMessage({chuDe:cssApp(CD)},"*");}catch(e){}});
