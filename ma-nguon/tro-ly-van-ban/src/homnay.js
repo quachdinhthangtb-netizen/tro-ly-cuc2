@@ -23,8 +23,8 @@ const hnHan=h=>{if(!h)return "không ghi hạn";const hn=homNay();if(h<hn)return
    gom vào "Tồn cũ" để rà riêng, không lẫn với việc hiện tại. Văn bản để biết thu gọn một dòng.
    Thanh ngày bấm được: lọc các cột theo ngày hạn. */
 const HN_TON=20;
-const HN_COT=[["xlc","ANH XỬ LÝ CHÍNH","#A78BFA"],["ph","PHỐI HỢP","#4CC9F0"],["qlcv","VIỆC QLCV, PHIẾU · LÊN LỊCH","#3DDC97"]];
-const HN_MUC={qua:"#FF5C7A",nay:"#FF8A5B",gan:"#FFD166",xa:"#8FA3BF",khong:"#64748B"};
+const HN_COT=[["xlc","XỬ LÝ CHÍNH · GIAO CHO TÔI","#0B4FA0"],["ph","PHỐI HỢP","#0E7C86"],["qlcv","VIỆC QLCV, PHIẾU · LÊN LỊCH","#2E7D32"]];
+const HN_MUC={qua:"#C62828",nay:"#E65100",gan:"#B7791F",xa:"#6B7A90",khong:"#94A3B8"};
 let HN_LOC=null,HN_MO=null;const HN_DU={};
 function hnKhanMuc(s){s=String(s||"").toLowerCase();return /hỏa|hoả/.test(s)?3:/thượng/.test(s)?2:/khẩn/.test(s)?1:0;}
 const hnMuc=(h,hn,moc)=>!h?"khong":h<hn?"qua":h===hn?"nay":h<=moc?"gan":"xa";
@@ -33,7 +33,7 @@ function hnUuTien(){const hn=homNay(),moc=hnCong(hn,2),xa=hnCong(hn,10),L=[];
     const h=hanCua(v)||"",hs=NG().hs[v.id],km=Math.max(hnKhanMuc(v.doKhan),hnKhanMuc(hs&&hs.kq&&hs.kq.khan)),vai=v.vai==="XLC"?"XLC":v.vai==="PH"?"PH":"DB";
     const den=ngayISO(v.ngayDen),tuoi=den&&den<hn?demLVcv(den,hn):0,tre=h&&h<hn?demLVcv(h,hn):0;
     const cot=vai==="DB"?"biet":(tre>HN_TON||(!h&&!km&&tuoi>HN_TON))?"ton":vai==="XLC"?"xlc":"ph";
-    L.push({cot,muc:hnMuc(h,hn,moc),ly:h?hnHan(h):"Chưa ghi hạn"+(tuoi?" · đến "+tuoi+" ngày LV":""),h,km,vai,tuoi,
+    L.push({id:v.id,cot,muc:hnMuc(h,hn,moc),ly:h?hnHan(h):"Chưa ghi hạn"+(tuoi?" · đến "+tuoi+" ngày LV":""),h,km,vai,tuoi,
       so:v.soKH||v.soDen||"",tieu:String(v.trichYeu||"").replace(/^CV gửi Cục 2\s*/i,""),
       phu:(vai==="PH"&&v.xlc?"Xử lý chính: "+v.xlc+" · ":"")+(v.donVi?"Gửi từ: "+v.donVi:""),mo:"hnMoCV('"+v.id+"')"});});
   dsCV().filter(c=>!/Hoàn thành/.test(c.trangThai||"")).forEach(c=>{const h=ngayISO(c.han);if(!h||h>xa)return;
@@ -183,36 +183,40 @@ function veHomNay(){const dangGo=document.activeElement&&document.activeElement.
   /* ----- bàn làm việc: lõi điều phối (khối hạt) nối tác vụ bên trái và văn bản gần đây bên phải ----- */
   const ttQ=NOI.tt.qlvb,dbOn=!!(C2APP&&(!ttQ||!ttQ.ok)),denKy=(typeof BC_CHO!=="undefined"?BC_CHO:[]);
   const canYK=xlc.length-coDT.length,quaSap=qua.length+sap.length;
-  /* tác vụ theo thứ tự xử lý một công văn: lấy về → đọc → hạn → phúc đáp → giao việc; rồi phiếu, báo cáo */
+  /* tác vụ: đếm theo đúng cách chia của "Việc của tôi" (xử lý chính, phối hợp; tồn cũ, để biết tính riêng) */
+  const ut=hnUuTien(),act=ut.filter(x=>x.cot==="xlc"||x.cot==="ph"),soXL=act.filter(x=>x.cot==="xlc").length,soPH=act.length-soXL,soTon=ut.filter(x=>x.cot==="ton").length;
+  const aQua=act.filter(x=>x.muc==="qua").length,aSap=act.filter(x=>x.muc==="nay"||x.muc==="gan").length;
+  const chuaDT=ut.filter(x=>x.cot==="xlc"&&!((NG().hs[x.id]||{}).duThaoSua||(NG().hs[x.id]||{}).daChep)).length;
   const TV=[
-    ["DB","ĐỒNG BỘ QLVB, QLCV",vb.length,d30,(NG().qlvb||{}).at?"lấy lúc "+gio((NG().qlvb||{}).at).slice(0,5)+" · bấm để lấy lại":"chưa lấy · bấm để đồng bộ","hnDongBo()",dbOn],
-    ["CV","CÔNG VĂN CHƯA XỬ LÝ",chua.length,x30,"+"+homNayDen+" đến hôm nay","moTrang('ngoai')",chua.length>0],
-    ["HN","SẮP HẠN, QUÁ HẠN",quaSap,hanTuan.map(x=>x.v),qua.length+" quá hạn · "+sap.length+" sắp hạn (2 ngày LV)","hnMoGap()",quaSap>0],
-    ["PD","PHÚC ĐÁP, DỰ THẢO",canYK,null,canYK?canYK+" văn bản cần ý kiến, dự thảo":"không có văn bản chờ ý kiến","moTrang('ngoai')",canYK>0],
-    ["GV","VIỆC QLCV",cvDang.length,c30,viec.length+" việc hạn trong 3 ngày LV","moTrang('ngoai')",viec.length>0],
-    ["PH","PHIẾU CHỜ BẠN",ph.soCan||0,null,(ph.soQua||0)+" phiếu quá hạn · bấm để mở","hnMoPhieu()",(ph.soCan||0)>0],
-    ["BC","BÁO CÁO TUẦN, THÁNG",soBC+"/2",null,denKy.length?"đến kỳ "+denKy.map(c=>c.ten.toLowerCase()).join(", ")+" · bấm để tạo":"đã đủ báo cáo kỳ này","moTrang('baocao')",denKy.length>0]];
-  const theTV=([ma,ten,so,ls,phu,mo,on])=>'<div class="chThe bam '+(on?"on":"")+'" data-ma="'+ma+'" style="--m:'+CH_MAU[ma]+'" onclick="'+mo+'" title="'+es(ten)+'"><div class="d"><b>'+ma+'</b><span>'+ten+'</span><em>'+so+'</em></div>'+
-    chSpark(ls&&ls.some(x=>x)?ls:[0,0],CH_MAU[ma],150,20)+'<small>'+es(phu)+'</small></div>';
+    ["DB","Đồng bộ QLVB, QLCV",vb.length,(NG().qlvb||{}).at?"lấy lúc "+gio((NG().qlvb||{}).at).slice(0,5)+" · bấm để lấy lại":"chưa lấy · bấm để đồng bộ","hnDongBo()",dbOn],
+    ["CV","Công văn cần xử lý",act.length,soXL+" xử lý chính · "+soPH+" phối hợp"+(soTon?" · "+soTon+" tồn cũ":""),"moTrang('ngoai')",act.length>0],
+    ["HN","Quá hạn, sắp hạn",aQua+aSap,aQua+" quá hạn · "+aSap+" sắp hạn (2 ngày LV)","hnMoGap()",aQua+aSap>0],
+    ["PD","Cần dự thảo phúc đáp",chuaDT,chuaDT?"công văn xử lý chính chưa có dự thảo":"đã có dự thảo cho mọi công văn xử lý chính","moTrang('ngoai')",chuaDT>0],
+    ["GV","Việc QLCV",cvDang.length,viec.length+" việc hạn trong 3 ngày LV","hnCuonViec()",viec.length>0],
+    ["PH","Phiếu chờ bạn",ph.soCan||0,(ph.soQua||0)+" phiếu quá hạn · bấm để mở","hnMoPhieu()",(ph.soCan||0)>0],
+    ["BC","Báo cáo tuần, tháng",soBC+"/2",denKy.length?"đến kỳ "+denKy.map(c=>c.ten.toLowerCase()).join(", ")+" · bấm để tạo":"đã đủ báo cáo kỳ này","moTrang('baocao')",denKy.length>0]];
+  const theTV=([ma,ten,so,phu,mo,on])=>'<button class="hnTVThe'+(on?" on":"")+'" style="--m:'+HN_TVMAU[ma]+'" onclick="'+mo+'" title="'+es(ten+": "+phu)+'"><span class="tn">'+es(ten)+'</span><b>'+so+'</b><small>'+es(phu)+'</small></button>';
   /* văn bản gần đây: theo ngày đến, mới nhất trước */
   const gan=vb.slice().sort((a,b)=>(ngayISO(b.ngayDen)||"").localeCompare(ngayISO(a.ngayDen)||"")).slice(0,9);
-  const nhanVB=v=>{const h=hanCua(v);if(!chuaXL(v))return ["XONG","#3DDC97"];if(h&&h<hn)return ["QUÁ HẠN","#FF5C7A"];if(h&&h<=moc)return ["SẮP HẠN","#FFD166"];return ["CHƯA XL","#4CC9F0"];};
+  const nhanVB=v=>{const h=hanCua(v);if(!chuaXL(v))return ["XONG","#2E7D32"];if(h&&h<hn)return ["QUÁ HẠN","#C62828"];if(h&&h<=moc)return ["SẮP HẠN","#B7791F"];return ["CHƯA XL","#0B4FA0"];};
   const chip=(k,v,cls)=>'<span class="'+(cls||"")+'"><i>'+k+'</i><b>'+v+'</b></span>';
   $("trang").innerHTML='<div class="ch hnBan">'+
    '<div class="chBang"><span class="ten">◢ TRỢ LÝ CỤC 2 <em>//</em> '+thu.toUpperCase()+' '+ngayVN(hn)+'</span>'+
-     chip("CHÀO",es(ten).toUpperCase()+(CFG.daCaiDat?'':' · <a class="hnKhai" onclick="caiDatDau(1)">KHAI BÁO</a>'))+chip("ĐẾN HÔM NAY",homNayDen)+chip("CHƯA XỬ LÝ",chua.length,chua.length?"x":"")+
-     chip("SẮP HẠN",sap.length,sap.length?"v":"")+chip("QUÁ HẠN",qua.length,qua.length?"d":"")+chip("VIỆC QLCV",cvDang.length)+chip("PHIẾU",ph.soCan||0)+
+     chip("CHÀO",es(ten).toUpperCase()+(CFG.daCaiDat?'':' · <a class="hnKhai" onclick="caiDatDau(1)">KHAI BÁO</a>'))+chip("ĐẾN HÔM NAY",homNayDen)+chip("CẦN XỬ LÝ",act.length,act.length?"x":"")+
+     chip("SẮP HẠN",aSap,aSap?"v":"")+chip("QUÁ HẠN",aQua,aQua?"d":"")+chip("TỒN CŨ",soTon)+chip("VIỆC QLCV",cvDang.length)+chip("PHIẾU",ph.soCan||0)+
      '<span class="gio">'+(nhacBat?'<a class="hnKhai" onclick="hnNhacBat()">🔔 NHẮC HẠN BẬT</a>':'<a class="hnKhai" onclick="hnNhacBat()">🔕 BẬT NHẮC HẠN</a>')+'</span></div>'+
-   hnOTim()+
+   hnOTim()+'<div class="hnTV">'+TV.map(theTV).join("")+'</div>'+
    hnTrangThai()+hnHangDoi()+
-   '<section class="chO chSan"><div class="chTD"><span>◆ BÀN LÀM VIỆC · '+TV.length+' TÁC VỤ · BẤM ĐỂ MỞ</span><span>'+(canLam.length?'<span class="v">● '+canLam.length+' VIỆC CẦN LÀM TRƯỚC</span>':'<span>○ KHÔNG CÓ VIỆC GẤP</span>')+'</span></div>'+
-     '<div class="chSanTrong" id="chSanTrong"><div class="chTrai" id="chTrai">'+TV.map(theTV).join("")+'</div><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2"></canvas>'+
-     '<div class="chPhai" id="chPhai"><div class="chTD"><span>VĂN BẢN GẦN ĐÂY</span><span>'+vb.length+'</span></div>'+
+   '<section class="chO chSan"><div class="chTD"><span>◆ TỔNG QUAN · VĂN BẢN GẦN ĐÂY</span><span>'+vb.length+' VĂN BẢN</span></div>'+
+     '<div class="chSanTrong" id="chSanTrong"><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2" data-trai="0" data-phai="310" data-nen="sang"></canvas>'+
+     '<div class="chPhai" id="chPhai">'+
        (gan.map(v=>{const [n,m]=nhanVB(v);return '<div class="chVB" style="--m:'+m+'" onclick="hnMoCV(\''+v.id+'\')" title="'+es(v.trichYeu||"")+'"><div><b>'+es(v.soKH||v.soDen||"")+'</b><small>'+es(String(v.trichYeu||v.donVi||"").replace(/^CV gửi Cục 2\s*/i,"")).slice(0,60)+'</small></div><em>'+n+'</em></div>';}).join("")||
         '<div class="hnTrong">Chưa có văn bản.<br><a class="hnKhai" onclick="hnDongBo()">Đồng bộ QLVB</a> để lấy văn bản đến.</div>')+'</div></div></section>'+
    '<div class="hnChan">VĂN BẢN MẬT KHÔNG ĐƯỢC ĐỌC, KHÔNG ĐƯỢC XỬ LÝ TRÊN PHẦN MỀM</div></div>';
   if(HN_Q)hnTim(HN_Q);if(dangGo){const o=$("hnTimO");if(o){o.focus();o.setSelectionRange(o.value.length,o.value.length);}}
   chBatDau();}
+const HN_TVMAU={DB:"#8A6D00",CV:"#0B4FA0",HN:"#C62828",PD:"#6A3FB5",GV:"#2E7D32",PH:"#E65100",BC:"#5B6B82"};
+function hnCuonViec(){const e=document.querySelector(".hnUT .hnNhom:nth-child(3)");if(e)e.scrollIntoView({behavior:"smooth",block:"center"});else moTrang("ngoai");}
 /* thẻ "Sắp hạn, quá hạn": mở việc gấp nhất, không có thì mở Công văn đến */
 function hnMoGap(){const x=hnUuTien().find(y=>y.h&&HN_COT.some(c=>c[0]===y.cot))||hnCanLam()[0];if(x)new Function(x.mo)();else moTrang("ngoai");}
 function hnVach(a){const mx=Math.max(1,...a),w=4,g=2;return '<svg viewBox="0 0 '+(a.length*(w+g))+' 30" preserveAspectRatio="none" class="hhVach">'+a.map((v,i)=>'<rect x="'+i*(w+g)+'" y="'+(30-Math.max(1.5,v/mx*28))+'" width="'+w+'" height="'+Math.max(1.5,v/mx*28)+'"/>').join("")+'</svg>';}

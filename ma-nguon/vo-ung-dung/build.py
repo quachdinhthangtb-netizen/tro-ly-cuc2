@@ -35,7 +35,7 @@ html = r'''<!DOCTYPE html>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--paper);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 .khung{display:grid;grid-template-rows:auto 1fr;height:100%}
 /* thanh menu trên đầu: 4 mục dùng hằng ngày, "Phiếu trực tuyến" thả xuống, ⚙ gom cấu hình, màu, sao lưu */
-nav{display:flex;align-items:center;gap:8px;height:56px;padding:0 14px;background:var(--s-bg);border-bottom:1px solid var(--s-line);color:var(--s-ink);position:relative;z-index:10}
+nav{display:flex;align-items:center;gap:8px;height:58px;padding:0 14px;background:var(--s-bg);border-top:3px solid #B3261E;border-bottom:1px solid var(--s-line);box-shadow:0 1px 3px rgba(16,24,40,.06);color:var(--s-ink);position:relative;z-index:10}
 .hieu{display:flex;gap:10px;align-items:center;padding-right:14px;margin-right:4px;border-right:1px solid var(--s-line);flex:none}
 .hieu .o{flex:none;width:36px;height:36px;object-fit:contain;display:block}
 .hieu b{display:block;font-size:14.5px;line-height:1.2;white-space:nowrap}.hieu small{display:block;font-size:11px;color:var(--s-ink4);margin-top:1px;white-space:nowrap}
@@ -68,8 +68,9 @@ const NGUON={vb:''' + j(vb) + ''',phieu:''' + j(ph) + '''};
 const MENU=[["Làm việc",[["vb","homnay","◎","Hôm nay"],["vb","ngoai","📥","Công văn đến"],["vb","aitk","✦","Trợ lý AI"],["vb","baocao","📊","Báo cáo"]]],
  ["Phiếu trực tuyến",[["phieu","tongquan","◧","Tổng quan phiếu"],["phieu","phieu","▤","Danh sách phiếu"],["phieu","tao","＋","Tạo phiếu: xe, nghỉ phép…"],["phieu","lich","▦","Lịch xe, phòng họp"],["phieu","phep","◔","Theo dõi nghỉ phép"]]],
  ["Quản trị",[["vb","caidat","⚙","Cấu hình, kết nối"],["phieu","mau","✎","Khai báo loại phiếu",1]]]];
-/* Chủ đề màu: tham khảo Linear (Coban), Notion (Than chì), Atlassian/Azure (Đêm xanh) */
+/* Chủ đề màu: Công vụ (mặc định: trắng, xanh đậm, viền đỏ), Coban, Than chì, Đêm, Đêm xanh */
 const CHU_DE={
+ congvu:{ten:"Công vụ",mau:"#0B4FA0",s:{bg:"#FFFFFF",ink:"#0B2E59",ink4:"#6B7A90",line:"#DCE3EC",on:"#E8F0FA",onInk:"#0B4FA0",hover:"#F2F6FB"},a:{paper:"#F3F5F8",card:"#FFFFFF",ink:"#13233A",ink6:"#44546B",ink4:"#7A889C",line:"#DCE3EC",brand:"#0B4FA0",brand50:"#E8F0FA"}},
  coban:{ten:"Coban",mau:"#3355D1",s:{bg:"#FFFFFF",ink:"#2A2F3A",ink4:"#8A91A3",line:"#E3E6EC",on:"#EBEFFC",onInk:"#2440A8",hover:"#F3F5F9"},a:{paper:"#F6F7F9",card:"#FFFFFF",ink:"#161A23",ink6:"#4E5566",ink4:"#8A91A3",line:"#E3E6EC",brand:"#3355D1",brand50:"#EBEFFC"}},
  thanchi:{ten:"Than chì",mau:"#2F2F2C",s:{bg:"#F4F3F0",ink:"#2F2E2B",ink4:"#8E8C86",line:"#E6E4DF",on:"#E7E5E0",onInk:"#1C1C1A",hover:"#ECEAE6"},a:{paper:"#FBFBFA",card:"#FFFFFF",ink:"#1C1C1A",ink6:"#55534E",ink4:"#91908A",line:"#E9E8E4",brand:"#2F2F2C",brand50:"#F0EFEC"}},
  chanh:{ten:"Đêm",mau:"#4EA8F0",s:{bg:"#12171E",ink:"#D5DEEA",ink4:"#7B889B",line:"#222B38",on:"#1E2A3A",onInk:"#F59331",hover:"#19202B"},a:{paper:"#F4F6F9",card:"#FFFFFF",ink:"#141A23",ink6:"#4A5566",ink4:"#8590A2",line:"#E1E6ED",brand:"#2F6FB8",brand50:"#E8F1FB"}},
@@ -83,13 +84,13 @@ function khoiPhucDL(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{c
 let QT=false;try{QT=localStorage.getItem("c2-quantri")==="1";}catch(e){}
 function doiQT(){QT=!QT;try{localStorage.setItem("c2-quantri",QT?"1":"0");}catch(e){}if(!QT&&CHON[1]==="mau")mo("vb","homnay");veMenu();}
 addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&(e.key==="Q"||e.key==="q")){e.preventDefault();doiQT();}});
-let CD="chanh",CHON=["vb","homnay"];try{CD=localStorage.getItem("c2-chude")||CD;CHON=JSON.parse(localStorage.getItem("c2-chon")||"null")||CHON;}catch(e){}
+let CD="congvu",CHON=["vb","homnay"];try{CD=localStorage.getItem("c2-chude2")||CD;CHON=JSON.parse(localStorage.getItem("c2-chon")||"null")||CHON;}catch(e){}
 if(CHON[1]==="dieukhien")CHON=["vb","homnay"];/* trang trình diễn đã bỏ khỏi menu */
 const cssApp=k=>{const a=CHU_DE[k].a;return ":root{"+Object.entries(a).map(([x,y])=>"--"+x+":"+y).join(";")+"}.btn.pri{background:var(--brand);border-color:var(--brand)}.dau{background:color-mix(in srgb,var(--paper) 92%,transparent)!important}";};
 function apChuDe(k){CD=CHU_DE[k]?k:"coban";const c=CHU_DE[CD],r=document.documentElement.style;Object.entries(c.s).forEach(([x,y])=>r.setProperty("--s-"+x,y));r.setProperty("--paper",c.a.paper);
   ["vb","phieu"].forEach(x=>{const f=document.getElementById(x);try{f.contentWindow.postMessage({chuDe:cssApp(CD)},"*");}catch(e){}});
   document.getElementById("mau").innerHTML=Object.entries(CHU_DE).map(([x,y])=>'<button title="'+y.ten+'" aria-label="Màu '+y.ten+'" class="'+(x===CD?"on":"")+'" style="background:'+y.mau+'" data-cd="'+x+'"></button>').join("");
-  try{localStorage.setItem("c2-chude",CD);}catch(e){}}
+  try{localStorage.setItem("c2-chude2",CD);}catch(e){}}
 document.getElementById("mau").onclick=e=>{const b=e.target.closest("[data-cd]");if(b)apChuDe(b.dataset.cd);};
 const nutMN=([a,t,i,ten])=>'<button data-a="'+a+'" data-t="'+t+'" title="'+ten+'" class="'+(CHON[0]===a&&CHON[1]===t?"on":"")+'"><i>'+i+'</i><span class="nhan">'+ten+'</span></button>';
 const veMenu=()=>{const [lam,phieu,qt]=MENU.map(x=>x[1].filter(y=>!y[4]||QT)),coP=phieu.some(x=>CHON[0]===x[0]&&CHON[1]===x[1]);

@@ -73,7 +73,7 @@ const TIEU={aitk:["Trợ lý AI Thống kê","Kiểm tra số liệu thống kê
 document.querySelectorAll(".mn").forEach(b=>b.onclick=()=>moTrang(b.dataset.t));
 function moTrang(t){TRANG=t;if(typeof CV_TAP!=="undefined")CV_TAP=false;document.querySelectorAll(".mn").forEach(b=>b.classList.toggle("on",b.dataset.t===t));ve();window.scrollTo(0,0);}
 function ve(){{const d=$("dauNut");if(d){d.innerHTML="";d.classList.remove("tap");}}$("tieuDe").textContent=TIEU[TRANG][0];$("moTa").textContent=TIEU[TRANG][1];
-  document.body.classList.toggle("nenToi",TRANG==="homnay"||TRANG==="dieukhien"||TRANG==="aitk");({aitk:veAITK,homnay:veHomNay,dieukhien:veDieuKhien,duyet:veDuyet,vanban:veVanBan,ngoai:veNgoai,tracuu:veTraCuu,baocao:veBaoCao,qlcv:veQLCV,kho:veKho,caidat:veCaiDat})[TRANG]();veChung();}
+  document.body.classList.toggle("nenToi",TRANG==="dieukhien"||TRANG==="aitk");({aitk:veAITK,homnay:veHomNay,dieukhien:veDieuKhien,duyet:veDuyet,vanban:veVanBan,ngoai:veNgoai,tracuu:veTraCuu,baocao:veBaoCao,qlcv:veQLCV,kho:veKho,caidat:veCaiDat})[TRANG]();veChung();}
 function veChung(){const c=DB.vbs.filter(x=>x.buoc==="choduyet").length;$("soDuyet").textContent=c||"";
   $("tenDV").textContent=CFG.donVi.toUpperCase()+" · CỤC 2";
   {const co=typeof NOI!=="undefined"&&NOI.co,e=$("dongHo");e.innerHTML=($("tuChay").checked?"<b>●</b> ":"○ ")+"QLVB "+(co?"đã nối":CFG.ketNoi.qlvb?"đã cấu hình":"mô phỏng")+" · "+gio(Date.now()).slice(0,5);e.title=($("tuChay").checked?"Đang chạy":"Tạm dừng")+(co?" · tiện ích Cục 2 bản "+NOI.phienBan:"");}}
