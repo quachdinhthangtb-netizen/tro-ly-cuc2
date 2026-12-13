@@ -110,7 +110,7 @@ function veTraCuu(){const q=TC.q,k=TC.kq;
         '<span class="tcKhop">'+x.khop.map(c=>'<i>'+es(c)+'</i>').join("")+'</span></div>'+
         '<div class="ty">'+tcTo(x.trichYeu||"",k.tk)+'</div><div class="cq">'+tcTo(x.donVi||"",k.tk)+(x.xlc?' · XLC: '+es(x.xlc):'')+'</div>'+
         (x.trich?'<div class="tr">'+x.trich+'</div>':'')+
-        '<div class="nut"><button class="btn sm" onclick="tcXem(\''+x.id+'\')">📄 Xem nội dung</button>'+(trongDS?'<button class="btn sm" onclick="moTrang(\'ngoai\');chonCV(\''+x.id+'\')">Xử lý ở Công văn đến →</button>':'')+'</div></div>';}).join("")+
+        '<div class="nut"><button class="btn sm" onclick="tcXem(\''+x.id+'\')">📄 Xem nội dung</button>'+(trongDS?'<button class="btn sm" onclick="moTrang(\'ngoai\');chonCV(\''+x.id+'\',\'tracuu\')">Xử lý ở Công văn đến →</button>':'')+'</div></div>';}).join("")+
       (k&&!ds.length?'<p class="tcRong">Không thấy văn bản nào. Anh thử bỏ bớt chữ, hoặc nạp nội dung để tìm cả trong toàn văn.</p>':'')+'</div>';
   KHO_ND.tatCa().then(a=>{const e=$("tcSoND");if(e)e.textContent=a.length;});
   if(!k&&!TC.dang){const e=$("tcTK");if(e)e.focus();}}

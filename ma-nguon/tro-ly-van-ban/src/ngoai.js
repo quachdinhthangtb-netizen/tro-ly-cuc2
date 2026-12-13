@@ -4,6 +4,8 @@
    Văn bản có độ mật không được lấy, không được đọc. */
 const ngayISO=s=>{const m=String(s||"").match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+"-"+m[2]+"-"+m[1]:"";};
 let LOCNG="tong",CHICHUA=true,CHONCV=null,XEPVB="moi";
+/* màn xử lý một công văn: bấm vào công văn thì chỉ hiện phiếu xử lý, có nút quay lại trang trước và chuyển công văn trước/sau */
+let CV_TAP=false,CV_VE="ngoai";
 const laXLC=v=>/^XLC$|xử lý chính/i.test(String(v.vai||"").trim());
 const sapHan=v=>{const h=hanCua(v);return !!h&&chuaXL(v)&&(h<homNay()||demLVcv(homNay(),h)<=2);};
 const NHOM_VB={tong:{ten:"Tổng văn bản đến",f:v=>true},xlc:{ten:"Giao trực tiếp cho tôi · XLC",f:laXLC},han:{ten:"Sắp đến hạn / quá hạn",f:sapHan}};const NAP={};
@@ -30,7 +32,12 @@ function veNgoai(){const n=NG(),vb=dsVB(),cv=dsCV();
   if(!CHONCV&&xep.length)CHONCV=xep[0].id;
   const loc=xep.filter(NHOM_VB[LOCNG].f).filter(v=>!CHICHUA||LOCNG==="han"||chuaXL(v));
   const tg=x=>x?gio(x).slice(0,5)+(khoa(new Date(x))===homNay()?"":" "+ngayVN(khoa(new Date(x))).slice(0,5)):"chưa lấy";
-  {const d=$("dauNut");if(d)d.innerHTML='<span class="dauTim"><input class="inp" placeholder="🔎 Tra cứu: gõ vài chữ, Enter" onkeydown="if(event.key===\'Enter\'&&this.value.trim()){TC.q.tk=this.value.trim();moTrang(\'tracuu\');tcTim();}"><button class="btn sm" onclick="moTrang(\'tracuu\')">Tra cứu</button></span>'+
+  if(CV_TAP&&CHONCV){const i=loc.findIndex(v=>v.id===CHONCV),truoc=i>0?loc[i-1]:null,sau=i>=0&&i<loc.length-1?loc[i+1]:null,v=vb.find(x=>x.id===CHONCV)||{};
+    $("tieuDe").textContent="Xử lý công văn";$("moTa").textContent=(v.soKH||"")+(i>=0?" · "+(i+1)+" / "+loc.length+" trong "+NHOM_VB[LOCNG].ten.toLowerCase():"");
+    {const d=$("dauNut");if(d)d.classList.add("tap");if(d)d.innerHTML='<button class="btn sm" onclick="cvThoat()">← Quay lại '+({homnay:"Hôm nay",tracuu:"Tra cứu"}[CV_VE]||"danh sách")+'</button>'+
+      '<button class="btn sm" '+(truoc?'onclick="chonCV(\''+truoc.id+'\',CV_VE)"':"disabled")+'>‹ Trước</button><button class="btn sm" '+(sau?'onclick="chonCV(\''+sau.id+'\',CV_VE)"':"disabled")+'>Sau ›</button>';}
+    $("trang").innerHTML='<div class="cvTap"><div class="cvPhieu mo" id="cvPhieu">'+phieuCV(CHONCV)+'</div></div>';ganDT();return;}
+  {const d=$("dauNut");if(d)d.classList.remove("tap");if(d)d.innerHTML='<span class="dauTim"><input class="inp" placeholder="🔎 Tra cứu: gõ vài chữ, Enter" onkeydown="if(event.key===\'Enter\'&&this.value.trim()){TC.q.tk=this.value.trim();moTrang(\'tracuu\');tcTim();}"><button class="btn sm" onclick="moTrang(\'tracuu\')">Tra cứu</button></span>'+
       '<button class="btn sm" onclick="layVB()" title="'+'Lấy lúc '+tg((n.qlvb||{}).at)+'">↻ Văn bản đến <small>'+tg((n.qlvb||{}).at)+'</small></button><small id="ttDB" class="ttDB">'+(DANGLAY?"⟳ đang đồng bộ QLVB…":"")+'</small>'+
       '<button class="btn sm" onclick="layCV()" title="'+'Lấy lúc '+tg((n.qlcv||{}).at)+'">↻ Công việc QLCV <small>'+tg((n.qlcv||{}).at)+'</small></button>'+
       '<button class="btn sm" onclick="layKPI()">↻ Danh mục KPI <small>'+((DB.kpiQLCV&&DB.kpiQLCV.ds)?DB.kpiQLCV.ds.length+" mục":"có sẵn "+KPI_SAN.length+" mục")+'</small></button>'+
@@ -42,7 +49,8 @@ function veNgoai(){const n=NG(),vb=dsVB(),cv=dsCV();
         '<div class="ty">'+es(String(v.trichYeu||"").replace(/^CV gửi Cục 2\s*/i,""))+'</div><div class="d3"><span>'+es(v.donVi)+'</span><span class="cham">'+["Đọc","Phúc đáp","QLCV","Nạp"].map((t,i)=>'<i class="'+(b[i]?"x":"")+'" title="'+t+'"></i>').join("")+'</span></div></button>';}).join("")
         :'<div class="khong">'+(vb.length?"Không có văn bản nào ở mục này.":"Bấm “↻ Văn bản đến” để lấy danh sách từ QLVB.")+'</div>')+
     '</div><div class="cvPhieu'+(CHONCV?" mo":"")+'" id="cvPhieu"><button class="btn sm cvDong" onclick="CHONCV=null;veNgoai()">✕ Đóng</button>'+phieuCV(CHONCV)+'</div></div>';ganDT();}
-function chonCV(id){CHONCV=id;veNgoai();try{const p=document.getElementById("cvPhieu");if(p){p.scrollTop=0;const r=p.getBoundingClientRect();if(getComputedStyle(p).position!=="fixed"&&(r.top<0||r.top>140))window.scrollBy({top:r.top-110,behavior:"smooth"});}}catch(_){}const hs=NG().hs[id],v=dsVB().find(x=>x.id===id);if(!v||(v.doMat&&v.doMat!=="Thường"))return;
+function cvThoat(){CV_TAP=false;if(CV_VE&&CV_VE!=="ngoai")moTrang(CV_VE);else{veNgoai();window.scrollTo(0,0);}}
+function chonCV(id,ve){CHONCV=id;CV_TAP=true;CV_VE=ve||"ngoai";veNgoai();window.scrollTo(0,0);try{const p=document.getElementById("cvPhieu");if(p){p.scrollTop=0;const r=p.getBoundingClientRect();if(getComputedStyle(p).position!=="fixed"&&(r.top<0||r.top>140))window.scrollBy({top:r.top-110,behavior:"smooth"});}}catch(_){}const hs=NG().hs[id],v=dsVB().find(x=>x.id===id);if(!v||(v.doMat&&v.doMat!=="Thường"))return;
   layLuong(id);if(!(hs&&hs.kq))docVB(id,true);}
 /* ----- Tóm lược khi bấm vào văn bản: ai gửi, luồng trên QLVB, tóm tắt, góp ý của trợ lý ----- */
 async function layLuong(id,ep){const v=dsVB().find(x=>x.id===id);if(!v||(v.doMat&&v.doMat!=="Thường"))return;const hs=NG().hs[id]=NG().hs[id]||{};

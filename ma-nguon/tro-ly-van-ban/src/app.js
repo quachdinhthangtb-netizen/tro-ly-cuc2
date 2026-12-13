@@ -71,8 +71,8 @@ const TIEU={aitk:["Trợ lý AI Thống kê","Kiểm tra số liệu thống kê
   baocao:["Báo cáo tự động","Theo mẫu báo cáo tuần, tháng của Cục 2: phần mềm lấy số liệu QLCV, QLVB điền sẵn từng mục; sửa trực tiếp, xuất Word đúng mẫu, trình ký"],
   kho:["Kho và thống kê","Hồ sơ đã lưu, thống kê theo mảng, vai trò, cán bộ"],caidat:["Cấu hình, kết nối","Đơn vị, cán bộ, mảng công tác, KPI; kết nối QLVB, QLCV, AI nội bộ"]};
 document.querySelectorAll(".mn").forEach(b=>b.onclick=()=>moTrang(b.dataset.t));
-function moTrang(t){TRANG=t;document.querySelectorAll(".mn").forEach(b=>b.classList.toggle("on",b.dataset.t===t));ve();window.scrollTo(0,0);}
-function ve(){{const d=$("dauNut");if(d)d.innerHTML="";}$("tieuDe").textContent=TIEU[TRANG][0];$("moTa").textContent=TIEU[TRANG][1];
+function moTrang(t){TRANG=t;if(typeof CV_TAP!=="undefined")CV_TAP=false;document.querySelectorAll(".mn").forEach(b=>b.classList.toggle("on",b.dataset.t===t));ve();window.scrollTo(0,0);}
+function ve(){{const d=$("dauNut");if(d){d.innerHTML="";d.classList.remove("tap");}}$("tieuDe").textContent=TIEU[TRANG][0];$("moTa").textContent=TIEU[TRANG][1];
   document.body.classList.toggle("nenToi",TRANG==="homnay"||TRANG==="dieukhien"||TRANG==="aitk");({aitk:veAITK,homnay:veHomNay,dieukhien:veDieuKhien,duyet:veDuyet,vanban:veVanBan,ngoai:veNgoai,tracuu:veTraCuu,baocao:veBaoCao,qlcv:veQLCV,kho:veKho,caidat:veCaiDat})[TRANG]();veChung();}
 function veChung(){const c=DB.vbs.filter(x=>x.buoc==="choduyet").length;$("soDuyet").textContent=c||"";
   $("tenDV").textContent=CFG.donVi.toUpperCase()+" · CỤC 2";
