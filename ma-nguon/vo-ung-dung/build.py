@@ -33,31 +33,39 @@ html = r'''<!DOCTYPE html>
 <style>
 :root{--s-bg:#FFFFFF;--s-ink:#2A2F3A;--s-ink4:#8A91A3;--s-line:#E3E6EC;--s-on:#EBEFFC;--s-onInk:#2440A8;--s-hover:#F3F5F9;--paper:#F6F7F9;--dau:#B3261E}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--paper);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-.khung{display:grid;grid-template-columns:252px 1fr;height:100%}
-nav{background:var(--s-bg);border-right:1px solid var(--s-line);display:flex;flex-direction:column;min-height:0;color:var(--s-ink)}
-.hieu{display:flex;gap:11px;align-items:center;padding:16px 16px 14px;border-bottom:1px solid var(--s-line)}
-.hieu .o{flex:none;width:40px;height:40px;object-fit:contain;display:block}
-.hieu b{display:block;font-size:14.5px;line-height:1.25}.hieu small{display:block;font-size:11.5px;color:var(--s-ink4);margin-top:2px}
-.tacGia{margin:10px 12px 2px;padding:8px 10px;border-radius:9px;background:var(--s-hover);font-size:12px;line-height:1.35}.tacGia span{display:block;font-size:10px;letter-spacing:.7px;color:var(--s-ink4);font-weight:700}.tacGia b{font-size:13px}
-.menu{flex:1;overflow:auto;padding:6px 10px 10px}
-.nhom{font-size:10.5px;letter-spacing:1px;color:var(--s-ink4);font-weight:700;margin:14px 8px 5px;text-transform:uppercase}
-.menu button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;color:var(--s-ink);font:500 13.5px/1.3 inherit;font-family:inherit;padding:7px 9px;border-radius:8px;cursor:pointer}
-.menu button i{font-style:normal;width:18px;text-align:center;opacity:.8}.menu button:hover{background:var(--s-hover)}.menu button.on{background:var(--s-on);color:var(--s-onInk);font-weight:650}
-.menu button small{margin-left:auto;font-size:10.5px;color:var(--s-ink4);border:1px solid var(--s-line);border-radius:6px;padding:0 5px}
-.menu button:focus-visible{outline:2px solid var(--s-onInk);outline-offset:1px}
-.chan{border-top:1px solid var(--s-line);padding:10px 14px 14px;font-size:11.5px;color:var(--s-ink4)}
-.slDL{display:flex;gap:6px;margin-top:10px}.slDL button,.slDL label{flex:1;font:inherit;font-size:11px;font-weight:600;color:var(--s-ink);background:var(--s-hover);border:1px solid var(--s-line);border-radius:7px;padding:5px 4px;cursor:pointer;text-align:center}.slDL button:hover,.slDL label:hover{border-color:var(--s-onInk)}
+.khung{display:grid;grid-template-rows:auto 1fr;height:100%}
+/* thanh menu trên đầu: 4 mục dùng hằng ngày, "Phiếu trực tuyến" thả xuống, ⚙ gom cấu hình, màu, sao lưu */
+nav{display:flex;align-items:center;gap:8px;height:56px;padding:0 14px;background:var(--s-bg);border-bottom:1px solid var(--s-line);color:var(--s-ink);position:relative;z-index:10}
+.hieu{display:flex;gap:10px;align-items:center;padding-right:14px;margin-right:4px;border-right:1px solid var(--s-line);flex:none}
+.hieu .o{flex:none;width:36px;height:36px;object-fit:contain;display:block}
+.hieu b{display:block;font-size:14.5px;line-height:1.2;white-space:nowrap}.hieu small{display:block;font-size:11px;color:var(--s-ink4);margin-top:1px;white-space:nowrap}
+.menu{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
+.menu>button,.thaNut{display:flex;align-items:center;gap:7px;border:0;background:none;color:var(--s-ink);font:500 13.5px/1.3 inherit;font-family:inherit;padding:8px 11px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.menu>button i,.thaNut i,.thaDs button i{font-style:normal;width:18px;text-align:center;opacity:.85}
+.menu>button:hover,.thaNut:hover{background:var(--s-hover)}
+.menu>button.on,.thaNut.on{background:var(--s-on);color:var(--s-onInk);font-weight:650;box-shadow:inset 0 -2px 0 var(--s-onInk)}
+.menu button:focus-visible,.thaNut:focus-visible{outline:2px solid var(--s-onInk);outline-offset:1px}
+.tha{position:relative;flex:none}.thaNut .mui{font-size:10px;opacity:.7}
+.thaDs{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:250px;background:var(--s-bg);border:1px solid var(--s-line);border-radius:10px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.28);z-index:20}
+.tha.mo .thaDs{display:block}#thaCD .thaDs{left:auto;right:0;min-width:270px}
+.thaDs button[data-a]{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;color:var(--s-ink);font:500 13.5px/1.3 inherit;font-family:inherit;padding:8px 9px;border-radius:7px;cursor:pointer}
+.thaDs button[data-a]:hover{background:var(--s-hover)}.thaDs button[data-a].on{background:var(--s-on);color:var(--s-onInk);font-weight:650}
+.nhom{font-size:10.5px;letter-spacing:1px;color:var(--s-ink4);font-weight:700;margin:10px 8px 5px;text-transform:uppercase}
+.chan{border-top:1px solid var(--s-line);margin-top:6px;padding:4px 8px 6px;font-size:11.5px;color:var(--s-ink4)}
+.slDL{display:flex;gap:6px;margin-top:10px}.slDL button,.slDL label{flex:1;font:inherit;font-size:11.5px;font-weight:600;color:var(--s-ink);background:var(--s-hover);border:1px solid var(--s-line);border-radius:7px;padding:6px 4px;cursor:pointer;text-align:center}.slDL button:hover,.slDL label:hover{border-color:var(--s-onInk)}
 .mau{display:flex;gap:6px;margin-top:6px}.mau button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.mau button.on{border-color:var(--s-ink)}
-main{position:relative;min-width:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper)}.an{visibility:hidden}
-@media(max-width:820px){.khung{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{max-height:46vh;overflow:auto}.menu{flex:none;overflow:visible}}
+main{position:relative;min-width:0;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper)}.an{visibility:hidden}
+@media(max-width:1180px){.hieu small{display:none}}
+@media(max-width:980px){.menu>button .nhan,.thaNut .nhan{display:none}.hieu b{display:none}}
 </style></head><body><div class="khung">
 <nav><div class="hieu"><img class="o" src="__LOGO__" alt="Phù hiệu Viện kiểm sát nhân dân"><div><b>Trợ lý Cục 2</b><small>VKSND tối cao · bản chạy thử</small></div></div>
 <div class="menu" id="menu"></div>
-<div class="chan">Màu giao diện<div class="mau" id="mau"></div><div class="slDL"><button onclick="saoLuuDL()" title="Tải toàn bộ dữ liệu trên máy này về một tệp .json">⤓ Sao lưu dữ liệu</button><label title="Nạp lại dữ liệu từ tệp sao lưu">⤒ Khôi phục<input type="file" accept=".json" hidden onchange="khoiPhucDL(this.files[0]);this.value=''"></label></div></div></nav>
+<div class="tha" id="thaCD"><button class="thaNut" id="nutCD" title="Cấu hình, màu giao diện, sao lưu dữ liệu"><i>⚙</i><span class="mui">▾</span></button><div class="thaDs"><div id="menuQT"></div>
+<div class="chan">Màu giao diện<div class="mau" id="mau"></div><div class="slDL"><button onclick="saoLuuDL()" title="Tải toàn bộ dữ liệu trên máy này về một tệp .json">⤓ Sao lưu dữ liệu</button><label title="Nạp lại dữ liệu từ tệp sao lưu">⤒ Khôi phục<input type="file" accept=".json" hidden onchange="khoiPhucDL(this.files[0]);this.value=''"></label></div></div></div></div></nav>
 <main><iframe id="vb" title="Công văn, trợ lý"></iframe><iframe id="phieu" class="an" title="Phiếu trực tuyến"></iframe></main></div>
 <script>
 const NGUON={vb:''' + j(vb) + ''',phieu:''' + j(ph) + '''};
-const MENU=[["Làm việc",[["vb","homnay","◎","Hôm nay"],["vb","ngoai","📥","Công văn đến · QLVB, QLCV"],["vb","aitk","✦","Trợ lý AI Thống kê"],["vb","baocao","📊","Báo cáo tự động tuần, tháng"]]],
+const MENU=[["Làm việc",[["vb","homnay","◎","Hôm nay"],["vb","ngoai","📥","Công văn đến"],["vb","aitk","✦","Trợ lý AI"],["vb","baocao","📊","Báo cáo"]]],
  ["Phiếu trực tuyến",[["phieu","tongquan","◧","Tổng quan phiếu"],["phieu","phieu","▤","Danh sách phiếu"],["phieu","tao","＋","Tạo phiếu: xe, nghỉ phép…"],["phieu","lich","▦","Lịch xe, phòng họp"],["phieu","phep","◔","Theo dõi nghỉ phép"]]],
  ["Quản trị",[["vb","caidat","⚙","Cấu hình, kết nối"],["phieu","mau","✎","Khai báo loại phiếu",1]]]];
 /* Chủ đề màu: tham khảo Linear (Coban), Notion (Than chì), Atlassian/Azure (Đêm xanh) */
@@ -83,8 +91,18 @@ function apChuDe(k){CD=CHU_DE[k]?k:"coban";const c=CHU_DE[CD],r=document.documen
   document.getElementById("mau").innerHTML=Object.entries(CHU_DE).map(([x,y])=>'<button title="'+y.ten+'" aria-label="Màu '+y.ten+'" class="'+(x===CD?"on":"")+'" style="background:'+y.mau+'" data-cd="'+x+'"></button>').join("");
   try{localStorage.setItem("c2-chude",CD);}catch(e){}}
 document.getElementById("mau").onclick=e=>{const b=e.target.closest("[data-cd]");if(b)apChuDe(b.dataset.cd);};
-const veMenu=()=>{document.getElementById("menu").innerHTML=MENU.map(([n,ds])=>'<div class="nhom">'+n+'</div>'+ds.filter(x=>!x[4]||QT).map(([a,t,i,ten])=>'<button data-a="'+a+'" data-t="'+t+'" class="'+(CHON[0]===a&&CHON[1]===t?"on":"")+'"><i>'+i+'</i>'+ten+'</button>').join("")).join("");};
-document.getElementById("menu").onclick=e=>{const b=e.target.closest("button[data-a]");if(b)mo(b.dataset.a,b.dataset.t);};
+const nutMN=([a,t,i,ten])=>'<button data-a="'+a+'" data-t="'+t+'" title="'+ten+'" class="'+(CHON[0]===a&&CHON[1]===t?"on":"")+'"><i>'+i+'</i><span class="nhan">'+ten+'</span></button>';
+const veMenu=()=>{const [lam,phieu,qt]=MENU.map(x=>x[1].filter(y=>!y[4]||QT)),coP=phieu.some(x=>CHON[0]===x[0]&&CHON[1]===x[1]);
+  document.getElementById("menu").innerHTML=lam.map(nutMN).join("")+
+    '<div class="tha" id="thaP"><button class="thaNut'+(coP?" on":"")+'" title="Phiếu trực tuyến"><i>▤</i><span class="nhan">Phiếu trực tuyến</span><span class="mui">▾</span></button><div class="thaDs">'+phieu.map(nutMN).join("")+'</div></div>';
+  document.getElementById("menuQT").innerHTML='<div class="nhom">Quản trị</div>'+qt.map(nutMN).join("");
+  document.getElementById("nutCD").classList.toggle("on",qt.some(x=>CHON[0]===x[0]&&CHON[1]===x[1]));};
+const dongTha=()=>document.querySelectorAll(".tha.mo").forEach(x=>x.classList.remove("mo"));
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(b){dongTha();mo(b.dataset.a,b.dataset.t);return;}
+  const n=e.target.closest(".thaNut");if(n){const t=n.parentElement,dang=t.classList.contains("mo");dongTha();if(!dang)t.classList.add("mo");}});
+document.addEventListener("click",e=>{if(!e.target.closest(".tha"))dongTha();});
+addEventListener("blur",dongTha);/* bấm vào nội dung (iframe) thì đóng menu thả xuống */
+addEventListener("keydown",e=>{if(e.key==="Escape")dongTha();});
 const SAN={};
 function mo(a,t){CHON=[a,t];["vb","phieu"].forEach(x=>{const f=document.getElementById(x);if(x===a&&!f.srcdoc)f.srcdoc=NGUON[x];f.classList.toggle("an",x!==a);});
   if(SAN[a])document.getElementById(a).contentWindow.postMessage({trang:t},"*");veMenu();try{localStorage.setItem("c2-chon",JSON.stringify(CHON));}catch(e){}}
