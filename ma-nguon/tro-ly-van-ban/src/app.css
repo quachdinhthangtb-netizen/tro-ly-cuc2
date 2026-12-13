@@ -322,17 +322,22 @@ body.nenToi:has(.ch),body.nenToi:has(.ch) .chinh{background:#04070D!important}bo
 .hnTin{font:400 13px system-ui,'Segoe UI',sans-serif;line-height:1.7;color:var(--c);padding:2px 2px 10px}.hnTin b{color:#fff}.hnTin .d{color:#FF5C7A;font-weight:700}.hnTin .v{color:#FFD166;font-weight:700}.hnTin em{color:var(--m)}
 .hnLich{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;height:92px;margin-bottom:10px}
 .hnLich div{display:grid;grid-template-rows:14px 1fr 14px 12px;align-items:end;justify-items:center;background:#070C16;border:1px solid var(--v);border-radius:5px;padding:4px 2px}
-.hnLich i{width:60%;background:#4CC9F0;border-radius:2px 2px 0 0;align-self:end}.hnLich em{font:700 11px var(--mono);font-style:normal;color:#fff}
+.hnLich div{cursor:pointer}.hnLich div:hover{border-color:var(--h)}.hnLich .chon{border-color:#fff!important;box-shadow:0 0 0 1px #fff inset;opacity:1}
+.hnLich .cg{display:flex;flex-direction:column;justify-content:flex-end;width:60%;height:100%}.hnLich .cg i{display:block;width:100%;min-height:3px}.hnLich .cg i:first-child{border-radius:2px 2px 0 0}.hnLich .cg i.ko{height:3px;background:#4CC9F055}.hnLich em{font:700 11px var(--mono);font-style:normal;color:#fff}
 .hnLich b{font:600 9.5px var(--mono);color:var(--h)}.hnLich small{font:10px var(--mono);color:var(--m)}
-.hnLich .d i{background:#FF5C7A}.hnLich .v i{background:#FFD166}.hnLich .v{border-color:#FFD16688}.hnLich .rong{opacity:.55}
-.hnCot4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hnLich .d{border-color:#FF5C7A88}.hnLich .d b{color:#FF5C7A}.hnLich .v{border-color:#FFD16688}.hnLich .rong{opacity:.55}
+.hnCot4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hnNhom{background:#070C16;border:1px solid var(--v);border-top:3px solid var(--m);border-radius:5px;padding:8px;display:grid;gap:5px;align-content:start}
 .hnNhom .t{display:flex;justify-content:space-between;font:700 11px var(--mono);letter-spacing:.06em;color:var(--m)}.hnNhom .t em{font-style:normal;color:#fff}
 .hnNhom button{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;text-align:left;background:#0B1220;border:1px solid var(--v);border-left:3px solid var(--m);border-radius:4px;padding:6px 8px;color:var(--c);font:inherit;font-size:12px;cursor:pointer}
 .hnNhom button:hover{border-color:var(--m)}.hnNhom .ly{grid-column:1/3;font:700 10px var(--mono);color:var(--m)}
 .hnNhom button b{font:700 11px var(--mono);align-self:center;white-space:nowrap}.hnNhom .tt{font:400 12px var(--sans,system-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hnNhom small{grid-column:1/3;font-size:10.5px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hnNhom .them{font-size:11px;text-align:center}
-@media(max-width:900px){.hnCot4{grid-template-columns:repeat(2,minmax(0,1fr))}.hnLich{grid-template-columns:repeat(6,1fr);height:auto}.hnLich div{min-height:80px}}
+.hnNhom small{grid-column:1/3;font-size:10.5px;color:#8FA3BF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hnNhom .them{font-size:11px;text-align:center}
+.hnNhom .khanP{background:#FF5C7A;color:#0A101C;border-radius:3px;padding:0 5px;margin-left:4px;font-size:9.5px}
+.hnTon{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.hnTon button{flex:1;min-width:260px;text-align:left;background:#070C16;border:1px dashed var(--v);border-radius:5px;padding:8px 10px;color:var(--m);font:inherit;font-size:12px;cursor:pointer}
+.hnTon button:hover,.hnTon button.on{border-color:var(--h);color:var(--c)}.hnTon b{color:#FFD166;margin-right:4px}
+.hnTonDs{margin-top:8px}.hnTonDs p{font-size:12px;color:var(--m);margin:0 0 6px}.hnNhom.l{border-top-color:#64748B;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));max-height:480px;overflow:auto}
+@media(max-width:900px){.hnCot4{grid-template-columns:repeat(1,minmax(0,1fr))}.hnLich{grid-template-columns:repeat(6,1fr);height:auto}.hnLich div{min-height:80px}}
 .chVB{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(8,13,23,.92);border:1px solid var(--v);border-radius:4px;padding:5px 8px;cursor:pointer}
 .chVB b{display:block;font-size:10.5px;color:#E8F0FB}.chVB small{display:block;font-size:9px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .chVB em{font-style:normal;font-size:9.5px;font-weight:700;color:#05080F;background:var(--m);padding:3px 6px;border-radius:3px;white-space:nowrap}
