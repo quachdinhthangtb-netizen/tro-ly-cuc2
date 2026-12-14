@@ -5,7 +5,7 @@ const pad=n=>String(n).padStart(2,"0");
 const khoa=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const ngayVN=s=>{if(!s)return"—";const [y,m,d]=s.slice(0,10).split("-");return d+"/"+m+"/"+y;};
 const gio=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());};
-function bao(t){document.querySelectorAll("body>.toast").forEach(x=>x.remove());const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800);}
+function bao(t,ms,kieu){document.querySelectorAll("body>.toast").forEach(x=>x.remove());const e=document.createElement("div");e.className="toast"+(kieu?" "+kieu:"");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),ms||2800);}
 const NGHI=new Set(["2026-01-01","2026-04-27","2026-04-30","2026-05-01","2026-09-02","2027-01-01","2027-04-16","2027-04-30","2027-05-03","2027-09-02"]);
 for(let d=new Date(2026,1,14);d<=new Date(2026,1,22);d.setDate(d.getDate()+1))NGHI.add(khoa(d));
 const laNgayLV=d=>d.getDay()%6!==0&&!NGHI.has(khoa(d));

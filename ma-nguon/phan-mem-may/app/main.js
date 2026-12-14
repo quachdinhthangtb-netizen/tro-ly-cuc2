@@ -30,21 +30,34 @@ function moCuaQL(url,hien){const id=soTab++;
   w.__id=id;TAB.set(id,w);const wc=w.webContents;
   wc.on("did-start-loading",()=>baoTab(id,{status:"loading"}));
   wc.on("did-stop-loading",()=>{w.__cho="";baoTab(id,{status:"complete"});if(w.isVisible())theoDoiDN(w);});
+  wc.on("dom-ready",()=>{if(w.isVisible())theoDoiDN(w);});
+  /* trang QLVB nặng, nhiều khung: không chờ tải xong hết; khi cửa sổ đang hiện thì xem lại mỗi 0,7 giây (chỉ xem trong máy, không gọi lên máy chủ) */
+  const nhip=setInterval(()=>{if(!w.isDestroyed()&&w.isVisible())theoDoiDN(w);},700);
   wc.setWindowOpenHandler(({url})=>{const h=hostCua(url);if(HOST_DUOC.includes(h)){moCuaQL(url,true);return {action:"deny"};}
     if(/^https?:/.test(url))shell.openExternal(url);return {action:"deny"};});
   w.on("focus",()=>{w.__dung=Date.now();});
   w.on("close",e=>{if(!dangThoat&&w.__giu){e.preventDefault();w.hide();}});/* cửa sổ cầu nối: đóng thì ẩn, giữ phiên */
-  w.on("closed",()=>TAB.delete(id));
+  w.on("closed",()=>{clearInterval(nhip);TAB.delete(id);});
   w.__cho=url;w.loadURL(url).catch(()=>{});return w;}
 /* Đăng nhập xong thì tự ẩn cửa sổ QLVB/QLCV và báo trang chính lấy dữ liệu về.
-   Chỉ xét cửa sổ đang hiện, phải thấy ô mật khẩu trước rồi mới thấy trang đã đăng nhập. Chỉ hỏi có ô mật khẩu hay không, không đọc nội dung ô nhập. */
-async function theoDoiDN(w){if(w.isDestroyed())return;let can;
-  try{can=await w.webContents.executeJavaScript("!!document.querySelector('input[type=password]')&&!document.querySelector('#dt_basic,tr.task-row,.kanban-column,#create-task-form')",true);}catch(e){return;}
-  if(w.isDestroyed())return;if(can){w.__canDN=true;return;}
-  const h=hostCua(w.webContents.getURL());if(!w.__canDN||!HOST_DUOC.includes(h))return;
-  w.__canDN=false;const loai=h===HOST_DUOC[0]?"qlvb":"qlcv";
-  if(w.__giu)w.hide();else w.close();
-  if(chinh&&!chinh.isDestroyed()){chinh.webContents.send("c2daDN",loai);if(chinh.isMinimized())chinh.restore();chinh.show();chinh.focus();}}
+   Chỉ xét cửa sổ đang hiện: phải thấy ô mật khẩu trước, rồi 2 lần liền (cách 0,7 giây) không còn ô mật khẩu nào hiện ra, trang đã dựng xong (không chờ ảnh, khung phụ).
+   Xét mọi khung (frame) của trang. Chỉ hỏi có ô mật khẩu đang hiện hay không, không đọc nội dung ô nhập. */
+const KIEM_DN="(()=>{const hien=e=>!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length);"+
+  "return {mk:[...document.querySelectorAll('input[type=password]')].some(hien),dl:!!document.querySelector('#dt_basic,tr.task-row,.kanban-column,#create-task-form'),"+
+  "san:document.readyState!=='loading'&&!!document.body&&document.body.children.length>0};})()";
+async function theoDoiDN(w){if(w.isDestroyed()||w.__dangXet)return;w.__dangXet=true;
+  try{const wc=w.webContents;const goc=wc.mainFrame;if(!goc)return;
+    const kq=await Promise.all(goc.framesInSubtree.map(f=>f.executeJavaScript(KIEM_DN).catch(()=>null)));
+    if(w.isDestroyed())return;const dau=kq[0];
+    const mk=kq.some(x=>x&&x.mk),dl=kq.some(x=>x&&x.dl);
+    if(mk&&!dl){w.__canDN=true;w.__khongMK=0;return;}
+    const h=hostCua(wc.getURL());
+    if(!w.__canDN||!HOST_DUOC.includes(h)||wc.isWaitingForResponse()||!dau||!dau.san){w.__khongMK=0;return;}
+    if(!dl&&(w.__khongMK=(w.__khongMK||0)+1)<2)return;/* có bảng dữ liệu thì chắc chắn đã vào; không thì đợi thêm một nhịp cho khỏi nhầm lúc trang đang chuyển */
+    w.__canDN=false;w.__khongMK=0;const loai=h===HOST_DUOC[0]?"qlvb":"qlcv";
+    if(w.__giu)w.hide();else w.close();
+    if(chinh&&!chinh.isDestroyed()){chinh.webContents.send("c2daDN",loai);if(chinh.isMinimized())chinh.restore();chinh.show();chinh.focus();}}
+  finally{if(!w.isDestroyed())w.__dangXet=false;}}
 const chrome={
   runtime:{getManifest:()=>({version:PB_CAU}),onMessage:{addListener:f=>{ngheTin=f;}}},
   storage:{local:{async get(k){const d=docKho();const o={};[].concat(k||[]).forEach(x=>{if(x in d)o[x]=d[x];});return o;},

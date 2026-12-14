@@ -10,9 +10,16 @@ function ghiTT(he,ok,loi){const cu=NOI.tt[he];NOI.tt[he]={ok,canDN:!ok&&/đăng 
   if((!cu||cu.ok!==ok)&&typeof TRANG!=="undefined"&&TRANG==="homnay"&&typeof veHomNay==="function")veHomNay();}
 function dangNhapQL(loai){if(C2APP&&C2APP.moDangNhap)C2APP.moDangNhap(loai);}
 /* phần mềm máy báo vừa đăng nhập xong QLVB/QLCV (cửa sổ đăng nhập đã tự ẩn): lấy dữ liệu về luôn */
-if(C2APP&&C2APP.khiDaDangNhap)C2APP.khiDaDangNhap(async loai=>{ghiTT(loai,true);bao("Đã đăng nhập "+loai.toUpperCase()+", đang lấy dữ liệu về");
-  try{if(loai==="qlvb")await layVB();else await layCV();}catch(e){}
-  if(typeof TRANG!=="undefined"&&TRANG==="homnay")veHomNay();});
+/* Có thể vừa đổi sang tài khoản khác: lấy lại toàn bộ, thay danh sách cũ, và báo rõ kết quả */
+if(C2APP&&C2APP.khiDaDangNhap)C2APP.khiDaDangNhap(async loai=>{const ten=loai.toUpperCase();ghiTT(loai,true);
+  const nho=bao;let kq=null,loi="";bao("✓ Đã đăng nhập "+ten+". Đang lấy dữ liệu về…",600000,"xanh");
+  try{for(let i=0;i<240&&loai==="qlvb"&&DANGLAY;i++)await new Promise(r=>setTimeout(r,500));/* chờ lượt đồng bộ ngầm đang chạy xong */
+    bao=(t)=>{if(/^(Bước|Đang|Có \d+ văn bản chờ)/.test(t))return;loi=t;};/* giữ thông báo đang lấy, ghi lại lỗi nếu có */
+    kq=loai==="qlvb"?await layVB(false,true):await layCV(false);}catch(e){loi=e.message;}finally{bao=nho;}
+  if(typeof TRANG!=="undefined"&&TRANG==="homnay")veHomNay();
+  if(kq!=null){let them="";if(loai==="qlvb"&&typeof hnUuTien==="function"){try{const u=hnUuTien().filter(x=>x.cot==="xlc"||x.cot==="ph");const qua=u.filter(x=>x.muc==="qua").length;them=", "+u.length+" cần xử lý"+(qua?" ("+qua+" quá hạn)":"");}catch(e){}}
+    bao("✓ Đã lấy xong dữ liệu "+ten+": "+kq+(loai==="qlvb"?" văn bản đến":" công việc")+them+".",9000,"xanh");}
+  else bao("✗ Chưa lấy được dữ liệu "+ten+(loi&&!/^Xong/.test(loi)?": "+loi:"")+". Anh bấm \"Kiểm tra "+ten+"\" trên Trang chủ để thử lại.",12000,"do");});
 window.addEventListener("message",e=>{const r=e.data&&e.data.c2bRes;if(!r||!NOI.cho[r.id])return;const c=NOI.cho[r.id];delete NOI.cho[r.id];clearTimeout(c.hen);r.ok?c.ok(r.data):c.loi(new Error(r.loi||"lỗi không rõ"));});
 function goiNoi(op,args,thoiGian){if(NOI.nen)args=Object.assign({__nen:1},args||{});return new Promise((ok,loi)=>{const id="q"+(++NOI.seq)+Date.now();
   NOI.cho[id]={ok,loi,hen:setTimeout(()=>{delete NOI.cho[id];loi(new Error("HET_GIO"));},thoiGian||90000)};

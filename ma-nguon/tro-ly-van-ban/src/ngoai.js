@@ -168,21 +168,23 @@ let DANGLAY=false;
 const giay=ms=>(ms/1000).toFixed(1).replace(".",",")+" giây";
 function ghiCD(r,buoc){if(!r||!r.tg)return;const n=NG();n.chanDoan=n.chanDoan||{};const t=r.tg.trangMs||[];
   n.chanDoan[buoc]={luc:Date.now(),tong:r.tg.tongMs,loc:r.tg.locMs||0,soTrang:t.length,tbTrang:t.length?Math.round(t.reduce((a,b)=>a+b,0)/t.length):0,cach:r.cach||"lat-trang",soVB:(r.rows||[]).length,dwr:(r.dwr||[]).map(x=>x.s+"."+x.m+"("+x.n+")")};}
-function gopVB(rows){const n=NG(),cu=new Map(dsVB().map(x=>[x.id,x]));let moi=0;rows.forEach(x=>{if(!cu.has(x.id))moi++;cu.set(x.id,Object.assign(cu.get(x.id)||{},x));});n.qlvb={at:Date.now(),rows:[...cu.values()]};return moi;}
+function gopVB(rows,thay){const n=NG(),cu=new Map(thay?[]:dsVB().map(x=>[x.id,x]));let moi=0;rows.forEach(x=>{if(!cu.has(x.id))moi++;cu.set(x.id,Object.assign(cu.get(x.id)||{},x));});n.qlvb={at:Date.now(),rows:[...cu.values()]};return moi;}
 /* nen=true: tự đồng bộ ngầm (khi mở phần mềm và mỗi 15 phút), không hiện thông báo trừ khi có văn bản mới */
-async function layVB(nen){if(DANGLAY){if(!nen)bao("Đang lấy văn bản ở nền, danh sách sẽ tự cập nhật");return;}DANGLAY=true;const t0=Date.now();veTTDB();
+/* thay=true: vừa đăng nhập (có thể là tài khoản khác) nên thay hẳn danh sách cũ, không trộn. Trả về số văn bản lấy được, null nếu không lấy được */
+async function layVB(nen,thay){if(DANGLAY){if(!nen)bao("Đang lấy văn bản ở nền, danh sách sẽ tự cập nhật");return;}DANGLAY=true;const t0=Date.now();veTTDB();
   try{const r=nen?await thaoTac("qlvb_ds",{tatCa:false,toiDa:500,coTrang:200},120000).catch(()=>null):await chay("Bước 1: lấy văn bản chờ xử lý",()=>thaoTac("qlvb_ds",{tatCa:false,toiDa:500,coTrang:200},120000));if(!r||!r.rows)return;
     ghiCD(r,"b1");const cho=new Set(r.rows.map(x=>x.id));
     if(NOI.co&&r.loc==="Chờ xử lý")dsVB().forEach(v=>{if(chuaXL(v)&&!cho.has(v.id))v.trangThai="Đã xử lý";});
-    const moi1=gopVB(r.rows);luu();if(TRANG==="ngoai")veNgoai();
+    const moi1=gopVB(r.rows,thay);luu();if(TRANG==="ngoai")veNgoai();
     if(r.cach==="goi-thang"){/* tiện ích 1.4.0 gọi thẳng QLVB: đã lấy đủ danh sách trong một lần, không cần bước 2 */
-      if(!nen)bao("Xong: "+r.rows.length+" văn bản đến trong "+giay(Date.now()-t0)+(r.boMat?" (bỏ qua "+r.boMat+" văn bản mật)":""));else if(moi1>0){bao("Có "+moi1+" văn bản đến mới từ QLVB");if(TRANG==="homnay")veHomNay();}return;}
+      if(!nen)bao("Xong: "+r.rows.length+" văn bản đến trong "+giay(Date.now()-t0)+(r.boMat?" (bỏ qua "+r.boMat+" văn bản mật)":""));else if(moi1>0){bao("Có "+moi1+" văn bản đến mới từ QLVB");if(TRANG==="homnay")veHomNay();}return dsVB().length;}
     if(!nen)bao("Có "+r.rows.length+" văn bản chờ xử lý ("+giay(Date.now()-t0)+"). Đang lấy thêm văn bản đã xử lý ở nền…");
     const biet=dsVB().map(x=>x.id);
     const r2=await thaoTac("qlvb_ds",{tatCa:true,toiDa:300,biet,coTrang:100},240000).catch(e=>({loi:e.message}));
     let moi2=0;if(r2&&r2.rows){ghiCD(r2,"b2");moi2=gopVB(r2.rows);luu();if(TRANG==="ngoai")veNgoai();}
     if(!nen)bao("Xong: "+dsVB().length+" văn bản đến, "+giay(Date.now()-t0)+(r2&&r2.conNua?". Còn văn bản cũ hơn chưa lấy (giới hạn 300)":"")+(NOI.co?"":" (mô phỏng)"));
     else if(moi1+moi2>0){bao("Có "+(moi1+moi2)+" văn bản đến mới từ QLVB");if(TRANG==="homnay")veHomNay();}
+    return dsVB().length;
   }finally{DANGLAY=false;veTTDB();}}
 function veTTDB(){const e=document.getElementById("ttDB");if(e)e.textContent=DANGLAY?"⟳ đang đồng bộ QLVB…":"";}
 /* tự đồng bộ: sau khi nối được tiện ích, và mỗi 15 phút */
@@ -191,7 +193,7 @@ async function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false)return;NOI.nen=true;t
 setInterval(tuDongBo,15*60000);
 async function layCV(nen){const r=nen?await thaoTac("qlcv_ds",{},90000).catch(()=>null):await chay("Đang lấy công việc từ QLCV",()=>thaoTac("qlcv_ds",{},90000));if(!r||!r.rows)return;
   const n=NG();n.qlcv={at:Date.now(),rows:r.rows,bang:r.bang||[]};const dem={};r.rows.forEach(c=>{if(c.nguoiGiao)dem[c.nguoiGiao]=(dem[c.nguoiGiao]||0)+1;});
-  n.nguoiGiaoHay=(Object.entries(dem).sort((a,b)=>b[1]-a[1])[0]||[""])[0];luu();if(TRANG==="ngoai")veNgoai();if(!nen)bao("Đã lấy "+r.rows.length+" công việc trên QLCV"+(NOI.co?"":" (mô phỏng)"));}
+  n.nguoiGiaoHay=(Object.entries(dem).sort((a,b)=>b[1]-a[1])[0]||[""])[0];luu();if(TRANG==="ngoai")veNgoai();if(!nen)bao("Đã lấy "+r.rows.length+" công việc trên QLCV"+(NOI.co?"":" (mô phỏng)"));return r.rows.length;}
 async function layKPI(){const bang=((NG().qlcv||{}).bang||[])[0];const r=await chay("Đang đọc danh mục KPI trên QLCV (khoảng nửa phút)",()=>thaoTac("qlcv_kpi",{bangId:bang&&bang.id},180000));if(!r)return;
   DB.kpiQLCV=Object.assign(r,{at:Date.now()});luu();Object.values(NG().hs).forEach(h=>{if(h.kq)h.goiY=goiYKPI(h.kq);});veNgoai();bao("Đã lấy "+r.ds.length+" mục KPI");}
 function moiPhieu(id,text,ten){const v=dsVB().find(x=>x.id===id),hs=NG().hs[id]=NG().hs[id]||{};
