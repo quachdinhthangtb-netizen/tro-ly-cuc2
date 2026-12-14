@@ -19,7 +19,9 @@ Trao đổi bằng tiếng Việt, gọi người dùng là "anh".
 2. `python dong_goi.py`
 3. Mở `index.html` bằng trình duyệt để xem.
 4. `git add -A && git commit -m "..." && git push` → web tự cập nhật sau 1-2 phút.
-   Phần mềm cài máy chạy giao diện kèm theo (`app/offline/index.html`), KHÔNG tự lấy bản web: muốn máy người dùng có bản mới thì tăng `version` trong `ma-nguon/phan-mem-may/package.json`, `npm run dist`, đưa bản cài lên, rồi sửa `phien-ban.json` (phienBan, tai, ghiChu) để phần mềm báo "Có bản mới".
+   Phần mềm cài máy (từ 1.2.0) mỗi lần mở / F5 tải giao diện mới nhất từ web (GitHub Pages), mất mạng thì chạy bản kèm theo (`app/offline/index.html`):
+   sửa giao diện chỉ cần push, người dùng tắt bật lại là có. Sửa phần lõi (`app/main.js`, `preload.js`, `bg.js`) thì phải tăng `version` trong
+   `ma-nguon/phan-mem-may/package.json`, `npm run dist`, gửi bản cài mới; giao diện mới phải chạy được với lõi cũ (kiểm tra `C2APP.xxx` có rồi mới gọi).
 Sửa `bg.js` của tiện ích thì người dùng phải cài lại tiện ích / đóng gói lại phần mềm máy, nên ưu tiên sửa cách đọc ở `cau2.js` (web).
 
 ## Quy tắc bắt buộc

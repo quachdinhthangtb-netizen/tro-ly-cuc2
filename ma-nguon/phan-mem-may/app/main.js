@@ -1,6 +1,7 @@
 /* Trợ lý Cục 2 - phần mềm cài máy (Quách Đình Thắng - P.CNTT)
-   Cửa sổ chính chạy giao diện KÈM THEO phần mềm (app/offline/index.html), phục vụ dưới đúng địa chỉ web cũ
-   để giữ dữ liệu đã lưu; không tải mã giao diện từ Internet. Có bản mới thì báo người dùng tải bản cài.
+   Cửa sổ chính chạy giao diện MỚI NHẤT trên web (GitHub Pages) mỗi lần mở / F5, để sửa giao diện không phải cài lại;
+   mất mạng hoặc web lỗi thì chạy giao diện KÈM THEO phần mềm (app/offline/index.html). Cả hai phục vụ dưới đúng địa chỉ web
+   nên giữ dữ liệu đã lưu. Sửa phần lõi (main.js, preload.js, bg.js) thì vẫn phải cài bản mới.
    Cầu nối QLVB/QLCV dùng lại đúng mã của tiện ích Chrome (bg.js) qua một lớp "chrome" giả lập:
    mỗi phần mềm một cửa sổ ẩn, đăng nhập bằng tài khoản của người dùng ngay trong phần mềm.
    Giữ nguyên quy tắc: bỏ qua văn bản mật; chỉ ghi lên QLCV khi người dùng bấm nút. */
@@ -117,15 +118,22 @@ function taoMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([
     {type:"separator"},{label:"Đăng xuất QLVB, QLCV khỏi phần mềm",click:async()=>{const r=await dialog.showMessageBox(chinh,{type:"question",buttons:["Đăng xuất","Thôi"],cancelId:1,message:"Xóa phiên đăng nhập QLVB, QLCV đã lưu trong phần mềm?"});
       if(r.response===0){await session.fromPartition(PHAN_VUNG).clearStorageData();for(const w of TAB.values()){w.__giu=false;if(!w.isDestroyed())w.destroy();}TAB.clear();}}}]},
   {label:"Giúp",submenu:[{label:"Thông tin",click:()=>dialog.showMessageBox(chinh,{type:"info",title:"Trợ lý Cục 2",
-      message:"Trợ lý Cục 2",detail:"Quách Đình Thắng - P.CNTT\nPhần mềm "+app.getVersion()+" · cầu nối "+PB_CAU+"\nGiao diện kèm theo phần mềm\n\nKhông đọc văn bản mật. Chỉ ghi lên QLCV khi anh/chị bấm nút."})},
+      message:"Trợ lý Cục 2",detail:"Quách Đình Thắng - P.CNTT\nPhần mềm "+app.getVersion()+" · cầu nối "+PB_CAU+"\nGiao diện "+NGUON_GD+"\n\nKhông đọc văn bản mật. Chỉ ghi lên QLCV khi anh/chị bấm nút."})},
     {label:"Kiểm tra bản mới",click:()=>kiemBanMoi(true)},
     {label:"Công cụ kiểm tra",accelerator:"Ctrl+Shift+I",click:()=>chinh.webContents.toggleDevTools()}]}]));}
 function moTrang(){chinh.__offline=false;chinh.loadURL(WEB+"?app=1").catch(()=>{});}
 
 /* ---------- giao diện kèm theo: trả app/offline/index.html cho địa chỉ WEB (cùng nguồn gốc nên giữ dữ liệu cũ) ---------- */
-function phucVuKemTheo(){session.defaultSession.protocol.handle("https",req=>{const u=new URL(req.url);
-  if(req.url.startsWith(WEB)&&(u.pathname===new URL(WEB).pathname||u.pathname.endsWith("/index.html")))
-    return new Response(fs.readFileSync(path.join(__dirname,"offline","index.html")),{headers:{"content-type":"text/html; charset=utf-8"}});
+let NGUON_GD="kèm theo phần mềm";
+async function layGDWeb(){/* chỉ tải trang giao diện công khai, không gửi dữ liệu gì của người dùng */
+  try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),7000);
+    const r=await net.fetch(WEB+"index.html?v="+Date.now(),{signal:ac.signal,bypassCustomProtocolHandlers:true,cache:"no-store"});clearTimeout(tm);
+    if(!r.ok)return null;const t=await r.text();
+    return t.length>100000&&t.includes("Trợ lý Cục 2")&&/<\/html>\s*$/i.test(t)?t:null;}catch(e){return null;}}/* kiểm tra đúng trang, đủ, không phải trang lỗi mạng */
+function phucVuKemTheo(){session.defaultSession.protocol.handle("https",async req=>{const u=new URL(req.url);
+  if(req.url.startsWith(WEB)&&(u.pathname===new URL(WEB).pathname||u.pathname.endsWith("/index.html"))){
+    const web=await layGDWeb();NGUON_GD=web?"mới nhất trên web":"kèm theo phần mềm (không tải được bản web)";
+    return new Response(web||fs.readFileSync(path.join(__dirname,"offline","index.html")),{headers:{"content-type":"text/html; charset=utf-8"}});}
   return net.fetch(req,{bypassCustomProtocolHandlers:true});});}
 
 /* ---------- báo bản mới: đọc phien-ban.json trên web (không gửi dữ liệu gì của người dùng) ---------- */
