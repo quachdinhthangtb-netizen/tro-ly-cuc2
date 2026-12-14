@@ -3,7 +3,9 @@
 const {ipcRenderer,contextBridge}=require("electron");
 const PB=ipcRenderer.sendSync("c2pb");
 contextBridge.exposeInMainWorld("C2APP",{phienBan:PB.phienBan,ungDung:PB.ungDung,moDangNhap:loai=>ipcRenderer.invoke("c2mo",loai),
-  khiDaDangNhap:f=>{ipcRenderer.removeAllListeners("c2daDN");ipcRenderer.on("c2daDN",(e,loai)=>{if(loai==="qlvb"||loai==="qlcv")f(loai);});}});
+  khiDaDangNhap:f=>{ipcRenderer.removeAllListeners("c2daDN");ipcRenderer.on("c2daDN",(e,loai,ten,daSan)=>{if(loai==="qlvb"||loai==="qlcv")f(loai,String(ten||"").slice(0,60),!!daSan);});},
+  layTen:()=>ipcRenderer.invoke("c2ten"),doiTaiKhoan:loai=>ipcRenderer.invoke("c2doi",loai),
+  khiDangXuat:f=>{ipcRenderer.removeAllListeners("c2daXuat");ipcRenderer.on("c2daXuat",()=>f());}});
 window.addEventListener("message",e=>{const q=e.data&&e.data.c2b;if(!q||!q.id||!q.op)return;
   const tra=x=>{try{(e.source||window).postMessage({c2bRes:Object.assign({id:q.id},x)},"*");}catch(_){}};
   if(q.op==="ping"){tra({ok:true,data:{phienBan:PB.phienBan,ungDung:PB.ungDung}});return;}

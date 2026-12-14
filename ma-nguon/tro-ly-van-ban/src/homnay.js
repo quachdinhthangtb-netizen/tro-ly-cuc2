@@ -131,7 +131,7 @@ function hnNhiet(dem,tuan){const hn=new Date(homNay()+"T00:00"),dau=new Date(hn)
 function hnTrangThai(){const the=[],gio=t=>new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
   if(C2APP)[["qlvb","QLVB"],["qlcv","QLCV"]].forEach(([k,ten])=>{const s=NOI.tt[k];
     if(!s)the.push('<div class="hnTT"><i style="--c:#94a3b8"></i><span><b>'+ten+'</b> chưa kiểm tra</span><button class="btn" onclick="hnKiemQL(\''+k+'\')">Kiểm tra '+ten+'</button></div>');
-    else if(s.ok)the.push('<div class="hnTT"><i style="--c:#22c55e"></i><span><b>'+ten+'</b> đã kết nối · lấy lúc '+gio(s.at)+'</span></div>');
+    else if(s.ok){const nguoi=(NG().tenDN||{})[k];the.push('<div class="hnTT"><i style="--c:#22c55e"></i><span><b>'+ten+'</b> đã kết nối'+(nguoi?' · <b>'+es(nguoi)+'</b>':'')+' · lấy lúc '+gio(s.at)+'</span>'+(C2APP.doiTaiKhoan?'<button class="btn" onclick="doiTK(\''+k+'\')">Đổi tài khoản</button>':'')+'</div>');}
     else the.push('<div class="hnTT"><i style="--c:'+(s.canDN?"#f59e0b":"#ef4444")+'"></i><span><b>'+ten+'</b> '+(s.canDN?"cần đăng nhập":"chưa lấy được: "+es(s.loi.slice(0,90)))+'</span><button class="btn pri" onclick="dangNhapQL(\''+k+'\')">Đăng nhập '+ten+'</button></div>');});
   else if(NG().hnMau&&!NOI.co)the.push('<div class="hnTT"><i style="--c:#f59e0b"></i><span>Đang hiện <b>dữ liệu (mẫu)</b>, chưa kết nối QLVB/QLCV</span></div>');
   (typeof BC_CHO!=="undefined"?BC_CHO:[]).forEach(c=>the.push('<div class="hnTT"><i style="--c:#60a5fa"></i><span>Đến kỳ <b>'+es(c.ten.toLowerCase())+'</b></span><button class="btn pri" onclick="taoBCDenKy(\''+c.loai+'\')">Tạo báo cáo</button></div>'));
@@ -143,7 +143,7 @@ function veHomNay(){const dangGo=document.activeElement&&document.activeElement.
   const vb=dsVB().filter(v=>!(v.doMat&&v.doMat!=="Thường")),cv=dsCV(),hn=homNay(),moc=hnCong(hn,2),ph=hnPhieu();
   if(!vb.length&&!cv.length&&!NOI.co&&!NG().hnMau){NG().hnMau=1;Promise.all([MOPHONG.qlvb_ds(),MOPHONG.qlcv_ds()]).then(([a,b])=>{NG().qlvb={at:Date.now(),rows:a.rows};NG().qlcv={at:Date.now(),rows:b.rows};luu();if(TRANG==="homnay")veHomNay();});}
   const chua=vb.filter(chuaXL),qua=vb.filter(quaHan),sap=chua.filter(v=>{const h=hanCua(v);return h&&h>=hn&&h<=moc;}),viec=hnViec(),canLam=hnCanLam();
-  const ten=(CFG.toi&&CFG.toi.ten)||"bạn",t=new Date(),thu=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"][t.getDay()];
+  const ten=tenDN()||(CFG.toi&&CFG.toi.ten)||"bạn",t=new Date(),thu=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"][t.getDay()];
   /* 7 ngày gần nhất: văn bản đến và đã xử lý */
   const d7=[...Array(7)].map((_,i)=>{const k=hnNgay(i-6),den=vb.filter(v=>ngayISO(v.ngayDen)===k);return {n:ngayVN(k).slice(0,5),a:den.length,b:den.filter(v=>!chuaXL(v)).length};});
   const tuan7=d7.reduce((s,d)=>s+d.a,0),tuanTruoc=vb.filter(v=>{const k=ngayISO(v.ngayDen);return k>=hnNgay(-13)&&k<=hnNgay(-7);}).length;
@@ -205,7 +205,7 @@ function veHomNay(){const dangGo=document.activeElement&&document.activeElement.
   const chip=(k,v,cls)=>'<span class="'+(cls||"")+'"><i>'+k+'</i><b>'+v+'</b></span>';
   $("trang").innerHTML='<div class="ch hnBan">'+
    '<div class="chBang"><span class="ten">◢ TRỢ LÝ CỤC 2 <em>//</em> '+thu.toUpperCase()+' '+ngayVN(hn)+'</span>'+
-     chip("CHÀO",es(ten).toUpperCase()+(CFG.daCaiDat?'':' · <a class="hnKhai" onclick="caiDatDau(1)">KHAI BÁO</a>'))+chip("ĐẾN HÔM NAY",homNayDen)+chip("CẦN XỬ LÝ",act.length,act.length?"x":"")+
+     chip("CHÀO",es(ten).toUpperCase()+(C2APP&&C2APP.doiTaiKhoan&&tenDN()?' · <a class="hnKhai" onclick="doiTK(\'qlvb\')" title="Đăng xuất tài khoản QLVB, QLCV này để đăng nhập tài khoản khác">ĐỔI TÀI KHOẢN</a>':CFG.daCaiDat||tenDN()?'':' · <a class="hnKhai" onclick="caiDatDau(1)">KHAI BÁO</a>'))+chip("ĐẾN HÔM NAY",homNayDen)+chip("CẦN XỬ LÝ",act.length,act.length?"x":"")+
      chip("SẮP HẠN",aSap,aSap?"v":"")+chip("QUÁ HẠN",aQua,aQua?"d":"")+chip("TỒN CŨ",soTon)+chip("VIỆC QLCV",cvDang.length)+chip("PHIẾU",ph.soCan||0)+
      '<span class="gio">'+(nhacBat?'<a class="hnKhai" onclick="hnNhacBat()">🔔 NHẮC HẠN BẬT</a>':'<a class="hnKhai" onclick="hnNhacBat()">🔕 BẬT NHẮC HẠN</a>')+'</span></div>'+
    hnOTim()+'<div class="hnTV">'+TV.map(theTV).join("")+'</div>'+

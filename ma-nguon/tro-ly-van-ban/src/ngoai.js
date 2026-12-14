@@ -189,7 +189,7 @@ async function layVB(nen,thay){if(DANGLAY){if(!nen)bao("Đang lấy văn bản �
 function veTTDB(){const e=document.getElementById("ttDB");if(e)e.textContent=DANGLAY?"⟳ đang đồng bộ QLVB…":"";}
 /* tự đồng bộ: sau khi nối được tiện ích, và mỗi 15 phút */
 /* tự đồng bộ ở nền: không bật cửa sổ đăng nhập lên (NOI.nen), cần đăng nhập thì trang Hôm nay hiện nút */
-async function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false)return;NOI.nen=true;try{await layVB(true);await layCV(true);}finally{NOI.nen=false;}if(TRANG==="homnay")veHomNay();}
+async function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false)return;NOI.nen=true;try{await layVB(true);await layCV(true);}finally{NOI.nen=false;}capNhatTen();if(TRANG==="homnay")veHomNay();}
 setInterval(tuDongBo,15*60000);
 async function layCV(nen){const r=nen?await thaoTac("qlcv_ds",{},90000).catch(()=>null):await chay("Đang lấy công việc từ QLCV",()=>thaoTac("qlcv_ds",{},90000));if(!r||!r.rows)return;
   const n=NG();n.qlcv={at:Date.now(),rows:r.rows,bang:r.bang||[]};const dem={};r.rows.forEach(c=>{if(c.nguoiGiao)dem[c.nguoiGiao]=(dem[c.nguoiGiao]||0)+1;});
