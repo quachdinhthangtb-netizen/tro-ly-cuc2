@@ -174,18 +174,20 @@ function thPhong(bc,t){const th=bc.duLieu&&bc.duLieu.th;if(!th)return [];const x
 const thCua=bc=>{const th=bc.duLieu&&bc.duLieu.th;return th?th.dv.find(r=>r.donVi===tenQLCV(bc.donVi)):null;};
 /* số công việc của cả phòng (đã gộp việc ở bảng kế hoạch trọng tâm của Cục) */
 function soTH(bc){const x=thCua(bc);if(!x)return null;const ds=x.ds;return {tong:ds.length,xong:ds.filter(c=>c.xong).length,dang:ds.filter(c=>!c.xong&&!c.qua).length,qua:ds.filter(c=>c.qua&&!c.xong).length};}
-function thChiTiet(bc){const x=thCua(bc);if(!x||!x.ds.length)return [];const ds=x.ds,L=[],N=30;
-  const mo=c=>"- "+c.t+(c.ng?" ("+c.ng+")":"")+": "+(c.xong?"hoàn thành":(c.qua?"quá hạn, ":"")+"đạt "+c.td+"%"+(c.han?", hạn "+c.han:""))+".";
-  const ke=(tieu,ds2,dem)=>{if(!ds2.length)return;L.push(tieu+(dem===false?":":" ("+ds2.length+"):"));ds2.slice(0,N).forEach(c=>L.push(mo(c)));if(ds2.length>N)L.push("- … và "+(ds2.length-N)+" công việc khác.");};
-  const nguoi=[...new Set(ds.map(c=>c.ng).filter(Boolean))];
-  L.push((nguoi.length?nguoi.length+" cán bộ trong đơn vị có công việc trong kỳ; ":"")+"tổng điểm KPI của các công việc: "+soVN(x.kpi)+" điểm.");
-  const tam=ds.filter(c=>c.tam);
-  if(tam.length)ke("Nhiệm vụ trọng tâm theo kế hoạch: đã hoàn thành "+tam.filter(c=>c.xong).length+"/"+tam.length+" nhiệm vụ",tam,false);
-  else L.push("Không có công việc thuộc kế hoạch trọng tâm trên phần mềm Quản lý công việc.");
-  ke("Công việc khác đã hoàn thành",ds.filter(c=>!c.tam&&c.xong));
-  ke("Công việc khác đang thực hiện",ds.filter(c=>!c.tam&&!c.xong));
-  const gh=ds.filter(c=>c.gh);if(gh.length)L.push("Đang xin gia hạn "+gh.length+" công việc.");
+function thChiTiet(bc){const x=thCua(bc);if(!x||!x.ds.length)return [];const ds=x.ds,L=[],N=8;
+  /* viết gọn theo kiểu báo cáo tuần: một câu về trọng tâm, vài việc chính (trọng tâm trước, rồi việc đã xong, rồi việc đang làm) */
+  const tam=ds.filter(c=>c.tam);if(tam.length)L.push("Nhiệm vụ trọng tâm theo kế hoạch: đã hoàn thành "+tam.filter(c=>c.xong).length+"/"+tam.length+" nhiệm vụ.");
+  const chon=[...tam,...ds.filter(c=>!c.tam&&c.xong),...ds.filter(c=>!c.tam&&!c.xong)].slice(0,N);
+  if(chon.length){L.push("Một số công việc chính:");chon.forEach(c=>L.push("- "+c.t+" ("+(c.xong?"hoàn thành":c.qua?"quá hạn":"đang thực hiện")+")."));}
   return L;}
+/* Word, Chép của báo cáo một phòng: bỏ mục trống, đánh số lại (trên màn hình vẫn hiện đủ mục để điền) */
+function mucXuat(bc){const ds=mucCua(bc);if(bc.loai==="thang"||canTH(bc))return ds;
+  const cap=m=>m.cap?1:(m.nhan||m.sao)?3:2,co=ds.map(m=>!m.trong&&!!String(ndMuc(bc,m)||"").trim());
+  for(let i=ds.length-1;i>=0;i--)if(ds[i].trong){for(let k=i+1;k<ds.length&&cap(ds[k])>cap(ds[i]);k++)if(co[k]){co[i]=true;break;}}
+  const giu=ds.filter((m,i)=>co[i]);if(!giu.length)return ds;
+  const LA=["I","II","III","IV","V","VI","VII","VIII","IX","X"];let a=0,b=0;
+  return giu.map(m=>{const t=tieuMuc(m,bc);if(cap(m)===1){b=0;return Object.assign({},m,{t:String(t).replace(/^[IVX]+\./,LA[a++]+".")});}
+    if(cap(m)===2&&/^\d+\./.test(t)){return Object.assign({},m,{t:String(t).replace(/^\d+\./,(++b)+".")});}return m;});}
 /* bảng theo từng người của phòng (trên màn hình) */
 function bangNguoi(bc){if(canTH(bc))return "";const x=thCua(bc);
   if(!x)return '<div class="the"><div class="tt">Công việc của từng người trong phòng</div><p class="phu">Chưa có số liệu chi tiết. Bấm “↻ Lấy lại số liệu”.</p></div>';
@@ -205,8 +207,16 @@ function ndTuDong(bc,m){const d=bc.duLieu;if(!d)return "";const ky=bc.loai==="tu
     L.push("Tiếp nhận "+vb.tong+" văn bản đến; đã xử lý "+vb.xong+" văn bản, đang xử lý "+(vb.tong-vb.xong)+" văn bản"+(vb.qua?", quá hạn "+vb.qua+" văn bản":"")+".");
   return L.join("\n");}
 const ndMuc=(bc,m)=>{bc.nd=bc.nd||{};return bc.nd[m.k]!=null?bc.nd[m.k]:ndTuDong(bc,m);};
+/* chuẩn một dòng nội dung trước khi xuất: bỏ khoảng trắng thừa, sửa vài chữ viết tắt kiểu nhắn tin, viết hoa chữ đầu dòng (cả sau dấu "- ", "+ "), dòng kết thúc bằng dấu câu */
+const VIET_TAT=[[/(^|[\s(])(ko|k|kh)(?=[\s,.;:)]|$)/g,"$1không"],[/(^|[\s(])đc(?=[\s,.;:)]|$)/gi,"$1được"],[/(^|[\s(])vs(?=[\s,.;:)]|$)/g,"$1với"],[/(^|[\s(])LĐ(?=\s)/g,"$1Lãnh đạo"],[/(^|[\s(])tg(?=[\s,.;:)]|$)/g,"$1thời gian"]];
+function chuanDong(x){let t=String(x||"").replace(/\s+/g," ").trim();if(!t)return "";
+  VIET_TAT.forEach(([re,v])=>{t=t.replace(re,v);});
+  t=t.replace(/\s+([,.;:!?)])/g,"$1").replace(/\(\s+/g,"(").replace(/([,;:])(?=[^\s\d/])/g,"$1 ").replace(/\.{2,}(?!\.)/g,".").replace(/\s+/g," ");
+  t=t.replace(/^([-+*•]\s*)?(\(?)(\p{Ll})/u,(m,a,b,c)=>(a?a.trim()+" ":"")+b+c.toLocaleUpperCase("vi"));
+  if(!/[.:;!?…]$|\/\.$/.test(t))t+=".";return t;}
+const chuanND=n=>String(n||"").split("\n").map(chuanDong).filter(Boolean).join("\n");
 function vanBC(bc){const M=mauCua(bc),L=["BÁO CÁO",...M.tieu(bc)];if(M.phu)L.push(M.phu(bc));L.push("");
-  mucCua(bc).forEach(m=>{L.push(tieuMuc(m,bc)+(m.nghieng||""));if(!m.trong){const n=ndMuc(bc,m);if(n)L.push(n);}});L.push(M.ket(bc));return L.join("\n");}
+  mucXuat(bc).forEach(m=>{L.push(tieuMuc(m,bc)+(m.nghieng||""));if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)L.push(n);}});L.push(M.ket(bc));return L.join("\n");}
 
 /* ----- xuất Word (.docx) đúng mẫu: Times New Roman 14, lề 20-20-30-15 mm ----- */
 function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
@@ -220,11 +230,11 @@ function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
   b+=p(r("BÁO CÁO",{sz,b:1}),Object.assign({truoc:360,keep:1},c));M.tieu(bc).forEach(t=>b+=p(r(t,{sz,b:1}),Object.assign({keep:1,trai:600,phai:600},c)));
   if(M.phu)b+=p(r(M.phu(bc),{sz,i:1}),Object.assign({keep:1},c));
   b+=ke(RONG,1500)+p("",{sau:120});
-  const po={jc:"both",lui:567,sau:80,dong:276};
-  mucCua(bc).forEach(m=>{const t=tieuMuc(m,bc);
-    if(m.nhan){const n=ndMuc(bc,m);const ds=n?n.split("\n"):[""];b+=p([r(t+" ",{sz}),r(ds[0],{sz})],po);ds.slice(1).forEach(x=>b+=p(r(x,{sz}),po));return;}
+  const po={jc:"both",lui:567,truoc:0,sau:120,dong:276};/* NĐ 30: thụt đầu dòng 1 cm, cách đoạn tối thiểu 6pt, giãn dòng từ 1 dòng */
+  mucXuat(bc).forEach(m=>{const t=tieuMuc(m,bc);
+    if(m.nhan){const n=chuanND(ndMuc(bc,m));const ds=n?n.split("\n"):[""];b+=p([r(t+" ",{sz}),r(ds[0],{sz})],po);ds.slice(1).forEach(x=>b+=p(r(x,{sz}),po));return;}
     b+=p([r(t,{sz,b:1}),m.nghieng?r(m.nghieng,{sz,i:1}):""],Object.assign({keep:1},po));
-    if(!m.trong){const n=ndMuc(bc,m);if(n)n.split("\n").forEach(x=>b+=p(r(x,{sz}),po));}});
+    if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)n.split("\n").forEach(x=>b+=p(r(x,{sz}),po));}});
   b+=p(r(M.ket(bc),{sz}),Object.assign({},po,{truoc:120}));
   const ky=M.ky(bc).map(t=>p(r(t,{sz,b:1}),c)).join("")+[1,2,3,4].map(()=>p("",c)).join("")+p(r(bc.nguoiKy!=null?bc.nguoiKy:(M.nguoiKy||""),{sz,b:1}),c);
   const nn=M.noiNhan?p(r("Nơi nhận:",{sz:12,b:1,i:1}),{})+M.noiNhan.map(t=>p(r(t,{sz:11}),{})).join(""):"";
