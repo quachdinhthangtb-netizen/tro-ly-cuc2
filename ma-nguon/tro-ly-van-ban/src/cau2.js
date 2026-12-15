@@ -37,7 +37,7 @@ const CAU2={
     const t=[...d.querySelectorAll("table")].find(x=>/Tổng công việc/.test(x.textContent));const so=s=>+String(s||"0").replace(/\./g,"").replace(",",".")||0;
     const rows=t?[...t.querySelectorAll("tbody tr")].map(r=>[...r.cells].map(c=>c.textContent.trim())).filter(c=>c.length>=5).map(c=>({donVi:c[0],tong:so(c[1]),xong:so(c[2]),dang:so(c[3]),qua:so(c[4])})):[];
     return {rows,tu:a.tu,den:a.den};},
-  async qlcv_tonghop(a){const T0=Date.now();const dsDV=await CAU2._dsDV(a.mau||"Văn phòng - Cục 2|Phòng Thống kê và Quản lý án|Phòng Cơ yếu|Phòng Công nghệ thông tin|Trung tâm Công nghệ và Dữ liệu số|Tổ quản lý án",true);
+  async qlcv_tonghop(a){const T0=Date.now();const dsDV=await CAU2._dsDV(a.mau||"Văn phòng - Cục 2|Phòng Thống kê và Quản lý án|Phòng Cơ yếu|Phòng Công nghệ thông tin|Trung tâm Công nghệ và Dữ liệu số|Tổ quản lý án",!a.gopVao);
     if(!dsDV)return {loi:"Không thấy trang Báo cáo thống kê trên QLCV."};
     const url=dv=>{const q=new URLSearchParams({draw:"1",start:"0",length:"2000",task_level:"",period_mode:""});q.append("organization",dv.id);q.set("start_date",a.tu);q.set("end_date",a.den);return "/api/reports-tasks/?"+q;};
     const kq=await goiNoi("qlcv_lay",{ds:dsDV.map(url).concat(["/approvals/"]),song:8},120000);const L=kq.kq||[];
@@ -47,9 +47,23 @@ const CAU2={
       [...d.querySelectorAll("[id]")].filter(e=>/gia[-_]?han|extension/i.test(e.id)).forEach(v=>v.querySelectorAll('a[href*="/tasks/"]').forEach(x=>{const m=x.getAttribute("href").match(/\/tasks\/([0-9a-f-]{36})/);if(m&&!giaHan.includes(m[1]))giaHan.push(m[1]);}));}catch(e){}
     const hang=dv.flatMap(x=>x.ds).slice(0,1500);
     for(let i=0;i<hang.length;i+=200){const lo=hang.slice(i,i+200);const r=await goiNoi("qlcv_lay",{ds:lo.map(c=>"/api/v1/tasks/"+c.id+"/"),song:10},180000);
-      (r.kq||[]).forEach((k,j)=>{const j2=(k&&k.json&&k.kq)||{};lo[j].kpi=+j2.kpi_actual_points||0;lo[j].kpiMuc=j2.kpi_level||"";lo[j].kpiTen=(j2.task_kpi_detail||{}).name||"";});}
+      (r.kq||[]).forEach((k,j)=>{const j2=(k&&k.json&&k.kq)||{};lo[j].kpi=+j2.kpi_actual_points||0;lo[j].kpiMuc=j2.kpi_level||"";lo[j].kpiTen=(j2.task_kpi_detail||{}).name||"";
+        const ch=chuaCV(j2);lo[j].bang=ch.bang;lo[j].kg=ch.kg;lo[j].cot=ch.cot;if(!lo[j].nguoi)lo[j].nguoi=ch.nguoi;if(/kế hoạch trọng tâm/i.test(ch.bang))lo[j].tam=true;});}
+    /* báo cáo một phòng: việc ở không gian Cục 2 (bảng Kế hoạch trọng tâm, mỗi cột một phòng) được tính cho đơn vị Cục.
+       Gộp vào phòng những việc nằm ở cột mang tên phòng, hoặc việc trong kế hoạch trọng tâm do người của phòng thực hiện. */
+    if(a.gopVao){const ten=[].concat(a.gopVao).map(t=>String(t).toLowerCase().trim()),laPhong=t=>{t=String(t||"").toLowerCase().trim();return !!t&&ten.some(x=>x===t||x.includes(t)&&t.length>5||t.includes(x));};
+      const dich=dv.find(x=>laPhong(x.donVi))||{donVi:[].concat(a.gopVao)[0],ds:[]};const ng=new Set(dich.ds.map(c=>c.nguoi).filter(Boolean)),co=new Set(dich.ds.map(c=>c.id));
+      dv.filter(x=>x!==dich).forEach(x=>x.ds.forEach(c=>{if(co.has(c.id))return;const kh=/kế hoạch trọng tâm/i.test(c.bang||"");
+        if(laPhong(c.cot)||(kh&&ng.has(c.nguoi))){if(kh)c.tam=true;dich.ds.push(c);co.add(c.id);}}));
+      dv.splice(0,dv.length,dich);}
     dv.forEach(x=>{x.kpi=Math.round(x.ds.reduce((s,c)=>s+(c.kpi||0),0)*10)/10;x.ds.forEach(c=>{c.giaHan=giaHan.includes(c.id);});});
     return {dv,giaHan,tu:a.tu,den:a.den,ms:Date.now()-T0,cach:"cau-noi-chung"};}};
+/* bảng, không gian, cột (thường là tên phòng) của một công việc: QLCV đặt tên trường khác nhau tùy bản, nên dò theo tên trường */
+function chuaCV(j){const kq={bang:"",kg:"",cot:"",nguoi:""};const ten=o=>o==null?"":typeof o==="string"?o:typeof o==="object"?String(o.name||o.title||o.full_name||o.label||""):"";
+  const di=(o,sau)=>{if(!o||typeof o!=="object"||sau>3)return;for(const k in o){const v=o[k],n=ten(v).trim();
+      if(n&&!kq.bang&&/^(board|board_name|bang)$/i.test(k))kq.bang=n;else if(n&&!kq.kg&&/^(workspace|workspace_name|space|project)$/i.test(k))kq.kg=n;
+      else if(n&&!kq.cot&&/^(column|column_name|list|stage|group|section)$/i.test(k))kq.cot=n;else if(n&&!kq.nguoi&&/^(assignee|person|owner|executor)$/i.test(k))kq.nguoi=n;
+      if(v&&typeof v==="object")di(v,sau+1);}};di(j,0);return kq;}
 function soPB(s){return String(s||"0").split(".").map(x=>+x||0).reduce((a,x,i)=>a+x*Math.pow(1000,2-i),0);}
 /* tiện ích 2.0 trở lên: dùng cách đọc trên web; lỗi thì quay về cách cũ có sẵn trong tiện ích */
 async function thaoTacCau(op,args,thoiGian){if(NOI.co&&soPB(NOI.phienBan)>=soPB("2.0.0")&&CAU2[op]&&op[0]!=="_"){try{return await CAU2[op](args||{});}catch(e){if(/đăng nhập/i.test(e.message||""))throw e;if(e.message==="HET_GIO"&&/^qlvb/.test(op)){throw new Error(NOI.ungDung?"QLVB không trả lời. Anh vào menu Đăng nhập › Mở QLVB, bấm F5 trong cửa sổ đó (hoặc đăng nhập lại) rồi lấy lại.":soPB(NOI.phienBan)<soPB("2.1.0")?"Tab QLVB chạy nền để quá lâu nên QLVB không trả lời. Anh cập nhật tiện ích Cục 2 bản 2.1 (tự tải lại tab), hoặc mở tab QLVB đang ghim, bấm F5 rồi lấy lại.":"QLVB không trả lời. Anh kiểm tra mạng nội bộ hoặc đăng nhập lại QLVB rồi lấy lại.");}

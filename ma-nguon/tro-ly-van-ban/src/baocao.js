@@ -14,16 +14,20 @@ const kySau=k=>{const d=new Date(k.den+"T00:00");d.setDate(d.getDate()+1);return
 /* số liệu mẫu khi chưa nối tiện ích: theo số QLCV tháng 11/2026 của các đơn vị Cục 2 (lấy thử ngày 25/11) */
 const MAU_TK=[["Văn phòng - Cục 2",65,43,6,0],["Phòng Thống kê và Quản lý án",30,20,2,0],["Phòng Cơ yếu",75,60,9,0],["Phòng Công nghệ thông tin",62,47,6,0],["Trung tâm Công nghệ và Dữ liệu số",58,13,30,5],["Tổ quản lý án",9,1,6,1],["Cục Thống kê tội phạm và Chuyển đổi số (Cục 2)",1,1,0,0]];
 /* mô phỏng tổng hợp chi tiết (khi chưa nối tiện ích): công việc mẫu, ghi rõ là mẫu */
-MOPHONG.qlcv_tonghop=a=>({tu:a.tu,den:a.den,giaHan:[],dv:MAU_TK.filter(r=>!/\(Cục 2\)$/.test(r[0])).map((r,i)=>({donVi:r[0],kpi:[10550.5,5498,9410.3,6565,14810.5,7310][i]||0,
-  ds:[{id:"m"+i+"a",title:"(mẫu) Nhiệm vụ trọng tâm A của "+r[0],ma:"completed",tt:"Hoàn thành",td:100,tam:true,xong:true,han:"20/"+a.tu.slice(5,7)+"/"+a.tu.slice(0,4),kpi:200},
-      {id:"m"+i+"b",title:"(mẫu) Nhiệm vụ trọng tâm B của "+r[0],ma:"in_progress",tt:"Đang thực hiện",td:60,tam:true,han:"28/"+a.tu.slice(5,7)+"/"+a.tu.slice(0,4),kpi:0,giaHan:i===2},
-      {id:"m"+i+"c",title:"(mẫu) Công việc thường xuyên của "+r[0],ma:"overdue",tt:"Quá hạn",td:0,qua:true,han:"10/"+a.tu.slice(5,7)+"/"+a.tu.slice(0,4),kpi:0}]}))});
+MOPHONG.qlcv_tonghop=a=>({tu:a.tu,den:a.den,giaHan:[],dv:MAU_TK.filter(r=>!/\(Cục 2\)$/.test(r[0])&&(!a.mau||new RegExp(a.mau,"i").test(r[0]))).map((r,i)=>({donVi:r[0],kpi:[10550.5,5498,9410.3,6565,14810.5,7310][i]||0,
+  ds:[{id:"m"+i+"a",title:"(mẫu) Nhiệm vụ trọng tâm A của "+r[0],nguoi:"(mẫu) Cán bộ 1",bang:"Kế hoạch trọng tâm (mẫu)",ma:"completed",tt:"Hoàn thành",td:100,tam:true,xong:true,han:"20/"+a.tu.slice(5,7)+"/"+a.tu.slice(0,4),kpi:200},
+      {id:"m"+i+"b",title:"(mẫu) Nhiệm vụ trọng tâm B của "+r[0],nguoi:"(mẫu) Cán bộ 2",bang:"Kế hoạch trọng tâm (mẫu)",ma:"in_progress",tt:"Đang thực hiện",td:60,tam:true,han:"28/"+a.tu.slice(5,7)+"/"+a.tu.slice(0,4),kpi:0,giaHan:i===2},
+      {id:"m"+i+"c",title:"(mẫu) Công việc thường xuyên của "+r[0],nguoi:"(mẫu) Cán bộ 1",ma:"overdue",tt:"Quá hạn",td:0,qua:true,han:"10/"+a.tu.slice(5,7)+"/"+a.tu.slice(0,4),kpi:0}]}))});
 MOPHONG.qlcv_thongke=a=>{const k=a.tu.slice(0,7)===a.den.slice(0,7)&&a.den.slice(8)>="28"?1:.27;return {rows:MAU_TK.map(r=>({donVi:r[0],tong:Math.round(r[1]*k),xong:Math.round(r[2]*k),dang:Math.round(r[3]*k),qua:Math.round(r[4]*k)})),tu:a.tu,den:a.den};};
 
 function soLieuVB(k){const vb=((DB.ngoai||{}).qlvb||{}).rows||[];const trong=vb.filter(v=>{const n=isoTuVN(v.ngayDen);return n>=k.tu&&n<=k.den;});
   return {tong:trong.length,xong:trong.filter(v=>/^Đã/.test(v.trangThai||"")).length,qua:trong.filter(v=>{const h=isoTuVN(v.han);return h&&h<homNay()&&!/^Đã/.test(v.trangThai||"");}).length,
     theoDV:Object.entries(trong.reduce((a,v)=>{a[v.donVi]=(a[v.donVi]||0)+1;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,5),phamVi:vb.length?"văn bản đến trong hộp QLVB của tài khoản đang dùng":"chưa lấy dữ liệu QLVB"};}
 function viecTrongKy(k){const cv=((DB.ngoai||{}).qlcv||{}).rows||[];return cv.filter(c=>{const h=isoTuVN(c.han);return h>=k.tu&&h<=k.den;});}
+/* việc kỳ tới: báo cáo một phòng lấy việc chưa xong của cả phòng; thiếu thì thêm việc của tài khoản đang dùng */
+function kySauBC(bc,th){const s=kySau(bc),L=[],gap={};const them=(t,h)=>{const k=String(t||"").trim().toLowerCase();if(!k||gap[k])return;gap[k]=1;L.push({title:t,han:h});};
+  if(th&&!canTH(bc))th.dv.forEach(x=>x.ds.forEach(c=>{const h=isoTuVN(c.han);if(!c.xong&&h>=s.tu&&h<=s.den)them(c.t,c.han);}));
+  viecKySau(bc).forEach(c=>them(c.title,c.han));return L;}
 function viecKySau(k){const s=kySau(k),cv=((DB.ngoai||{}).qlcv||{}).rows||[];return cv.filter(c=>{const h=isoTuVN(c.han);return h>=s.tu&&h<=s.den&&!/Hoàn thành/.test(c.trangThai||"");});}
 
 const dvToi=()=>((CFG.toi||{}).donVi)||"Phòng Công nghệ thông tin";
@@ -49,9 +53,11 @@ async function taoBC(loai,tuDong,dvChon){const k=tuDong?kyBC(loai):kyChon(loai);
   CHONBC=bc.id;await layLaiBC(bc.id,tuDong);return bc;}
 async function layLaiBC(id,imLang){const bc=BC().ds.find(x=>x.id===id);
   const r=imLang?await thaoTac("qlcv_thongke",{tu:bc.tu,den:bc.den},90000).catch(()=>null):await chay("Đang lấy số liệu "+bc.ten.toLowerCase()+" từ QLCV",()=>thaoTac("qlcv_thongke",{tu:bc.tu,den:bc.den},90000));
-  let th=null;if(r&&r.rows&&canTH(bc)){const t=imLang?await thaoTac("qlcv_tonghop",{tu:bc.tu,den:bc.den},240000).catch(()=>null):await chay("Đang tổng hợp công việc, điểm KPI của các phòng",()=>thaoTac("qlcv_tonghop",{tu:bc.tu,den:bc.den},240000));
-    if(t&&t.dv)th={luc:Date.now(),dv:t.dv.map(x=>({donVi:x.donVi,kpi:x.kpi||0,ds:(x.ds||[]).map(c=>({t:c.title,ma:c.ma,tt:c.tt,td:c.td,tam:!!c.tam,xong:!!c.xong,qua:!!c.qua,gh:!!c.giaHan,han:c.han,kpi:c.kpi||0}))}))};}
-  if(r&&r.rows){bc.duLieu={th,dv:r.rows,vb:soLieuVB(bc),kySau:viecKySau(bc).map(c=>({title:c.title,han:c.han})),viec:viecTrongKy(bc).map(c=>({title:c.title,han:c.han,trangThai:c.trangThai})),luc:Date.now(),that:NOI.co};bc.van="";}
+  /* Văn phòng, báo cáo Cục: mọi phòng. Báo cáo riêng một phòng: chỉ phòng đó, đủ công việc của tất cả người trong phòng (không chỉ việc của tài khoản đang dùng) */
+  let th=null;if(r&&r.rows){const tc=canTH(bc),a={tu:bc.tu,den:bc.den};if(!tc){a.mau=tenQLCV(bc.donVi).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"|\\(Cục 2\\)$";a.gopVao=[tenQLCV(bc.donVi),bc.donVi];}
+    const t=imLang?await thaoTac("qlcv_tonghop",a,240000).catch(()=>null):await chay(tc?"Đang tổng hợp công việc, điểm KPI của các phòng":"Đang tổng hợp công việc của mọi người trong "+bc.donVi,()=>thaoTac("qlcv_tonghop",a,240000));
+    if(t&&t.dv)th={luc:Date.now(),dv:t.dv.map(x=>({donVi:x.donVi,kpi:x.kpi||0,ds:(x.ds||[]).map(c=>({t:c.title,ma:c.ma,tt:c.tt,td:c.td,tam:!!c.tam,xong:!!c.xong,qua:!!c.qua,gh:!!c.giaHan,han:c.han,kpi:c.kpi||0,ng:c.nguoi||"",bang:c.bang||""}))}))};}
+  if(r&&r.rows){bc.duLieu={th,dv:r.rows,vb:soLieuVB(bc),kySau:kySauBC(bc,th),viec:viecTrongKy(bc).map(c=>({title:c.title,han:c.han,trangThai:c.trangThai})),luc:Date.now(),that:NOI.co};bc.van="";}
   luu();if(TRANG==="baocao")veBaoCao();}
 function kiemLichBC(){const l=BC().lich;if(!l.bat)return;const n=new Date();
   const tuan=kyBC("tuan"),thang=kyBC("thang");const daCo=k=>BC().ds.some(x=>x.loai===k.loai&&x.tu===k.tu);
@@ -138,6 +144,13 @@ const MAU_BC={
   ky:bc=>["KT. CỤC TRƯỞNG","PHÓ CỤC TRƯỞNG"],nguoiKy:"Lưu Văn Hưng",
   noiNhan:["- Đồng chí Nguyễn Đức Thái,","  Phó Viện trưởng VKSND tối cao (để báo cáo);","- Văn phòng VKSND tối cao (Phòng TMTH, để t/h);","- Cục 2: + Đ/c Cục trưởng (để báo cáo);","             + Các đ/c Phó Cục trưởng;","             + Các đơn vị thuộc Cục;","- Lưu: VT, VP."]}};
 const mauCua=bc=>MAU_BC[bc.loai]||MAU_BC.thang;
+/* báo cáo riêng một phòng: phần I chỉ giữ mục của chính phòng đó (bỏ tên các phòng khác), đánh số lại; Văn phòng và báo cáo Cục giữ đủ */
+function mucCua(bc){const M=mauCua(bc);if(bc.loai==="thang"||canTH(bc))return M.muc;const L=[];let so=0;
+  M.muc.forEach(m=>{if(m.k==="I")return L.push(Object.assign({},m,{t:"I. KẾT QUẢ CÔNG TÁC CHUYÊN MÔN"}));
+    if(/^I\d/.test(m.k)&&m.dv){if(!m.dv.includes(bc.donVi))return;so++;return L.push(Object.assign({},m,{t:String(m.t).replace(/^\d+\./,so+".")}));}
+    L.push(m);});
+  if(!so){const i=L.findIndex(m=>m.k==="I");L.splice(i+1,0,{k:"I1",t:"1. Kết quả công tác của "+bc.donVi,dv:[bc.donVi]});}
+  return L;}
 const tieuMuc=(m,bc)=>typeof m.t==="function"?m.t(bc):m.t;
 /* mục nào được điền sẵn số liệu: báo cáo của đơn vị chỉ điền mục của chính đơn vị; báo cáo Cục điền mọi mục */
 /* Văn phòng tổng hợp mọi phòng; báo cáo Cục cũng vậy */
@@ -157,20 +170,43 @@ function thPhong(bc,t){const th=bc.duLieu&&bc.duLieu.th;if(!th)return [];const x
   const gh=ds.filter(c=>c.gh);if(gh.length){L.push("Nhiệm vụ đang xin gia hạn ("+gh.length+"):");gh.forEach(c=>L.push(ds1(c)));}
   const qua=ds.filter(c=>c.qua&&!c.xong);if(qua.length){L.push("Công việc quá hạn chưa hoàn thành ("+qua.length+"):");qua.slice(0,10).forEach(c=>L.push(ds1(c)));}
   return L;}
+/* chi tiết công việc của cả phòng (mọi người trong phòng), theo số liệu tổng hợp QLCV của đơn vị */
+const thCua=bc=>{const th=bc.duLieu&&bc.duLieu.th;return th?th.dv.find(r=>r.donVi===tenQLCV(bc.donVi)):null;};
+/* số công việc của cả phòng (đã gộp việc ở bảng kế hoạch trọng tâm của Cục) */
+function soTH(bc){const x=thCua(bc);if(!x)return null;const ds=x.ds;return {tong:ds.length,xong:ds.filter(c=>c.xong).length,dang:ds.filter(c=>!c.xong&&!c.qua).length,qua:ds.filter(c=>c.qua&&!c.xong).length};}
+function thChiTiet(bc){const x=thCua(bc);if(!x||!x.ds.length)return [];const ds=x.ds,L=[],N=30;
+  const mo=c=>"- "+c.t+(c.ng?" ("+c.ng+")":"")+": "+(c.xong?"hoàn thành":(c.qua?"quá hạn, ":"")+"đạt "+c.td+"%"+(c.han?", hạn "+c.han:""))+".";
+  const ke=(tieu,ds2,dem)=>{if(!ds2.length)return;L.push(tieu+(dem===false?":":" ("+ds2.length+"):"));ds2.slice(0,N).forEach(c=>L.push(mo(c)));if(ds2.length>N)L.push("- … và "+(ds2.length-N)+" công việc khác.");};
+  const nguoi=[...new Set(ds.map(c=>c.ng).filter(Boolean))];
+  L.push((nguoi.length?nguoi.length+" cán bộ trong đơn vị có công việc trong kỳ; ":"")+"tổng điểm KPI của các công việc: "+soVN(x.kpi)+" điểm.");
+  const tam=ds.filter(c=>c.tam);
+  if(tam.length)ke("Nhiệm vụ trọng tâm theo kế hoạch: đã hoàn thành "+tam.filter(c=>c.xong).length+"/"+tam.length+" nhiệm vụ",tam,false);
+  else L.push("Không có công việc thuộc kế hoạch trọng tâm trên phần mềm Quản lý công việc.");
+  ke("Công việc khác đã hoàn thành",ds.filter(c=>!c.tam&&c.xong));
+  ke("Công việc khác đang thực hiện",ds.filter(c=>!c.tam&&!c.xong));
+  const gh=ds.filter(c=>c.gh);if(gh.length)L.push("Đang xin gia hạn "+gh.length+" công việc.");
+  return L;}
+/* bảng theo từng người của phòng (trên màn hình) */
+function bangNguoi(bc){if(canTH(bc))return "";const x=thCua(bc);
+  if(!x)return '<div class="the"><div class="tt">Công việc của từng người trong phòng</div><p class="phu">Chưa có số liệu chi tiết. Bấm “↻ Lấy lại số liệu”.</p></div>';
+  const g={};x.ds.forEach(c=>{const k=c.ng||"(chưa rõ người thực hiện)";const o=g[k]=g[k]||{n:0,xong:0,tam:0,qua:0,kpi:0};o.n++;if(c.xong)o.xong++;if(c.tam)o.tam++;if(c.qua&&!c.xong)o.qua++;o.kpi+=c.kpi||0;});
+  const h=Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>'<tr><td>'+es(k)+'</td><td>'+o.n+'</td><td>'+o.xong+'</td><td>'+o.tam+'</td><td class="'+(o.qua?"do":"")+'">'+o.qua+'</td><td><b>'+soVN(o.kpi)+'</b></td></tr>').join("");
+  return '<div class="the"><div class="tt">Công việc của từng người trong '+es(bc.donVi)+' <small>từ QLCV lúc '+gio(bc.duLieu.th.luc).slice(0,5)+' · '+x.ds.length+' công việc</small></div><div class="bangCuon"><table class="bangTH"><thead><tr><th>Người thực hiện</th><th>Công việc</th><th>Hoàn thành</th><th>Trọng tâm</th><th>Quá hạn</th><th>Điểm KPI</th></tr></thead><tbody>'+(h||'<tr><td colspan="6">Không có công việc trong kỳ.</td></tr>')+'</tbody></table></div></div>';}
 function ndTuDong(bc,m){const d=bc.duLieu;if(!d)return "";const ky=bc.loai==="tuan"?"tuần":"tháng",L=[];
   if(m.tuDong==="kySau"){const ds=d.kySau||[];return ds.length?ds.slice(0,12).map(c=>"- "+c.title+" (hạn "+c.han+").").join("\n"):"";}
   if(!m.dv)return "";const tatCa=canTH(bc),cuaToi=tatCa||m.dv.includes(bc.donVi);if(!cuaToi)return "";
   const ten=tatCa?m.dv:[bc.donVi];
-  ten.forEach(t=>{const x=(d.dv||[]).find(r=>r.donVi===tenQLCV(t));if(!x||!x.tong)return;
+  ten.forEach(t=>{const x=(!tatCa&&soTH(bc))||(d.dv||[]).find(r=>r.donVi===tenQLCV(t));if(!x||!x.tong)return;
     L.push("Trong "+ky+", "+(tatCa?t:"đơn vị")+" thực hiện "+x.tong+" công việc trên phần mềm Quản lý công việc; đã hoàn thành "+x.xong+" công việc (đạt "+pt(x.xong,x.tong)+"%), đang thực hiện "+x.dang+" công việc"+(x.qua?", quá hạn "+x.qua+" công việc":"")+".");
     if(tatCa)thPhong(bc,t).forEach(z=>L.push(z));});
-  if(!tatCa){const cv=(d.viec||[]).slice(0,12);if(cv.length){L.push("Một số công việc chính:");cv.forEach(c=>L.push("- "+c.title+(c.trangThai?" ("+c.trangThai.replace(/\s*\d+%$/,"").toLowerCase()+")":"")+"."));}}
+  const ct=tatCa?[]:thChiTiet(bc);if(ct.length)ct.forEach(z=>L.push(z));
+  else if(!tatCa){const cv=(d.viec||[]).slice(0,12);if(cv.length){L.push("Một số công việc chính:");cv.forEach(c=>L.push("- "+c.title+(c.trangThai?" ("+c.trangThai.replace(/\s*\d+%$/,"").toLowerCase()+")":"")+"."));}}
   const vb=d.vb;if(vb&&vb.tong&&(m.k==="II2"||m.k==="III2"||(bc.loai!=="thang"&&!/^Văn phòng/.test(bc.donVi)&&m.dv.includes(bc.donVi))))
     L.push("Tiếp nhận "+vb.tong+" văn bản đến; đã xử lý "+vb.xong+" văn bản, đang xử lý "+(vb.tong-vb.xong)+" văn bản"+(vb.qua?", quá hạn "+vb.qua+" văn bản":"")+".");
   return L.join("\n");}
 const ndMuc=(bc,m)=>{bc.nd=bc.nd||{};return bc.nd[m.k]!=null?bc.nd[m.k]:ndTuDong(bc,m);};
 function vanBC(bc){const M=mauCua(bc),L=["BÁO CÁO",...M.tieu(bc)];if(M.phu)L.push(M.phu(bc));L.push("");
-  M.muc.forEach(m=>{L.push(tieuMuc(m,bc)+(m.nghieng||""));if(!m.trong){const n=ndMuc(bc,m);if(n)L.push(n);}});L.push(M.ket(bc));return L.join("\n");}
+  mucCua(bc).forEach(m=>{L.push(tieuMuc(m,bc)+(m.nghieng||""));if(!m.trong){const n=ndMuc(bc,m);if(n)L.push(n);}});L.push(M.ket(bc));return L.join("\n");}
 
 /* ----- xuất Word (.docx) đúng mẫu: Times New Roman 14, lề 20-20-30-15 mm ----- */
 function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
@@ -185,7 +221,7 @@ function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
   if(M.phu)b+=p(r(M.phu(bc),{sz,i:1}),Object.assign({keep:1},c));
   b+=ke(RONG,1500)+p("",{sau:120});
   const po={jc:"both",lui:567,sau:80,dong:276};
-  M.muc.forEach(m=>{const t=tieuMuc(m,bc);
+  mucCua(bc).forEach(m=>{const t=tieuMuc(m,bc);
     if(m.nhan){const n=ndMuc(bc,m);const ds=n?n.split("\n"):[""];b+=p([r(t+" ",{sz}),r(ds[0],{sz})],po);ds.slice(1).forEach(x=>b+=p(r(x,{sz}),po));return;}
     b+=p([r(t,{sz,b:1}),m.nghieng?r(m.nghieng,{sz,i:1}):""],Object.assign({keep:1},po));
     if(!m.trong){const n=ndMuc(bc,m);if(n)n.split("\n").forEach(x=>b+=p(r(x,{sz}),po));}});
@@ -224,17 +260,17 @@ function veBaoCao(){const B=BC(),ds=B.ds;if(!CHONBC&&ds.length)CHONBC=ds[0].id;c
 function veMotBC(bc){const d=bc.duLieu;if(!d)return '<div class="the"><div class="khong">Đang lấy số liệu…</div></div>';
   if(!bc.loai||!MAU_BC[bc.loai])bc.loai="thang";if(!bc.donVi)bc.donVi="Cục 2";const M=mauCua(bc);
   const rows=(d.dv||[]).filter(x=>x.tong>0&&!/\(Cục 2\)$/.test(x.donVi)&&(canTH(bc)||x.donVi===tenQLCV(bc.donVi)));
-  const T=rows.reduce((a,x)=>({tong:a.tong+x.tong,xong:a.xong+x.xong,dang:a.dang+x.dang,qua:a.qua+x.qua}),{tong:0,xong:0,dang:0,qua:0});
+  const T=(!canTH(bc)&&soTH(bc))||rows.reduce((a,x)=>({tong:a.tong+x.tong,xong:a.xong+x.xong,dang:a.dang+x.dang,qua:a.qua+x.qua}),{tong:0,xong:0,dang:0,qua:0});
   const tl=(a,b)=>b?a/b:0,mau=r=>r>=.75?"var(--s-hoanthanh)":r>=.5?"var(--brand)":r>=.3?"var(--s-thuchien)":"var(--s-tuchoi)";
   const dvSel=bc.loai==="thang"?"":'<label class="phu" style="display:flex;gap:6px;align-items:center">Đơn vị <select class="inp nho" onchange="doiDVBC(\''+bc.id+'\',this.value)">'+PHONG_C2.map(x=>'<option'+(x[0]===bc.donVi?" selected":"")+'>'+x[0]+'</option>').join("")+'</select></label>';
   return '<div class="the cvDau"><div class="d1"><b style="font-size:17px">'+es(bc.ten)+'</b><span class="phu">'+es(M.ten)+' · '+ngayVN(bc.tu)+' – '+ngayVN(bc.den)+'</span><span class="r"><button class="btn sm" onclick="layLaiBC(\''+bc.id+'\')">↻ Lấy lại số liệu</button><button class="btn sm" onclick="dienLaiBC(\''+bc.id+'\')">Điền lại từ số liệu</button><button class="btn sm" onclick="chepBC(\''+bc.id+'\')">Chép</button><button class="btn sm pri" onclick="taiBC(\''+bc.id+'\')">Xuất Word</button></span></div>'+
     '<div class="hang" style="margin-top:6px;gap:14px;flex-wrap:wrap">'+'<span class="phu">Số liệu '+(d.that?"lấy từ QLCV, QLVB":"mẫu")+' lúc '+gio(d.luc).slice(0,5)+' '+ngayVN(khoa(new Date(d.luc)))+'. Phần mềm điền sẵn các mục có số liệu; anh/chị sửa trực tiếp từng mục, xuất Word đúng mẫu rồi trình ký.</span></div></div>'+
     '<div class="chiSo cvSo" style="margin-top:0">'+[["Tổng công việc",T.tong,""],["Hoàn thành",T.xong+" · "+pt(T.xong,T.tong)+"%",""],["Đang thực hiện",T.dang,""],["Quá hạn",T.qua,T.qua?"do":""]].map(x=>'<div class="the '+x[2]+'"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join("")+'</div>'+
-    bangTH(bc)+
+    bangTH(bc)+bangNguoi(bc)+
     (canTH(bc)?'<div class="the"><div class="tt">Tỷ lệ hoàn thành theo đơn vị</div><div class="bcCot">'+rows.sort((a,b)=>b.xong/b.tong-a.xong/a.tong).map(x=>{const r=tl(x.xong,x.tong);return '<div class="bcDong"><span>'+es(x.donVi)+'</span><div class="bcThanh"><i style="width:'+(r*100).toFixed(1)+'%;background:'+mau(r)+'"></i></div><b>'+pt(x.xong,x.tong)+'%</b><small>'+x.xong+'/'+x.tong+(x.qua?' · <em>'+x.qua+' quá hạn</em>':"")+'</small></div>';}).join("")+'</div></div>':"")+
     '<div class="the"><div class="tt">Nội dung theo mẫu <small>'+es(M.ten)+'</small></div><div class="bcMau">'+
       '<div class="bcTieu"><b>BÁO CÁO</b>'+M.tieu(bc).map(t=>'<b>'+es(t)+'</b>').join("")+(M.phu?'<i>'+es(M.phu(bc))+'</i>':"")+'</div>'+
-      M.muc.map(m=>{const t=tieuMuc(m,bc),n=m.trong?null:ndMuc(bc,m),tu=bc.nd&&bc.nd[m.k]!=null;
+      mucCua(bc).map(m=>{const t=tieuMuc(m,bc),n=m.trong?null:ndMuc(bc,m),tu=bc.nd&&bc.nd[m.k]!=null;
         return '<div class="bcMuc '+(m.cap?"c1":m.sao?"sao":m.nhan?"nhan":"c2")+'"><div class="bcTMuc">'+es(t)+(m.nghieng?'<i>'+es(m.nghieng)+'</i>':"")+(tu?'<span class="bcNguon">đã sửa</span>':n?'<span class="bcNguon">điền sẵn</span>':"")+(m.trong?"":'<span class="bcAI">'+(bc.ndTruocAI&&bc.ndTruocAI[m.k]!=null?'<button class="btn sm" onclick="aiHoanMucBC(\''+bc.id+'\',\''+m.k+'\')">Hoàn tác</button>':'')+'<button class="btn sm aiNutX" onclick="aiMucBC(\''+bc.id+'\',\''+m.k+'\')" title="AI viết lại thành văn báo cáo, giữ nguyên số liệu">✦ AI</button></span>')+'</div>'+
           (m.trong?"":'<textarea class="inp bcNd" rows="2" placeholder="Nội dung…" oninput="suaMucBC(\''+bc.id+'\',\''+m.k+'\',this)">'+es(n)+'</textarea>')+'</div>';}).join("")+
       '<p class="bcKet">'+es(M.ket(bc))+'</p>'+
