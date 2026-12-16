@@ -25,9 +25,9 @@ function soLieuVB(k){const vb=((DB.ngoai||{}).qlvb||{}).rows||[];const trong=vb.
     theoDV:Object.entries(trong.reduce((a,v)=>{a[v.donVi]=(a[v.donVi]||0)+1;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,5),phamVi:vb.length?"văn bản đến trong hộp QLVB của tài khoản đang dùng":"chưa lấy dữ liệu QLVB"};}
 function viecTrongKy(k){const cv=((DB.ngoai||{}).qlcv||{}).rows||[];return cv.filter(c=>{const h=isoTuVN(c.han);return h>=k.tu&&h<=k.den;});}
 /* việc kỳ tới: báo cáo một phòng lấy việc chưa xong của cả phòng; thiếu thì thêm việc của tài khoản đang dùng */
-function kySauBC(bc,th){const s=kySau(bc),L=[],gap={};const them=(t,h)=>{const k=String(t||"").trim().toLowerCase();if(!k||gap[k])return;gap[k]=1;L.push({title:t,han:h});};
-  if(th&&!canTH(bc))th.dv.forEach(x=>x.ds.forEach(c=>{const h=isoTuVN(c.han);if(!c.xong&&h>=s.tu&&h<=s.den)them(c.t,c.han);}));
-  viecKySau(bc).forEach(c=>them(c.title,c.han));return L;}
+function kySauBC(bc,th){const s=kySau(bc),L=[],gap={};const them=(t,h,tam)=>{const k=String(t||"").trim().toLowerCase();if(!k||gap[k])return;gap[k]=1;L.push({title:t,han:h,tam:!!tam});};
+  if(th&&!canTH(bc))th.dv.forEach(x=>x.ds.forEach(c=>{const h=isoTuVN(c.han);if(!c.xong&&h>=s.tu&&h<=s.den)them(c.t,c.han,c.tam);}));
+  viecKySau(bc).forEach(c=>them(c.title,c.han,/kế hoạch trọng tâm/i.test(c.bang||"")));return L;}
 function viecKySau(k){const s=kySau(k),cv=((DB.ngoai||{}).qlcv||{}).rows||[];return cv.filter(c=>{const h=isoTuVN(c.han);return h>=s.tu&&h<=s.den&&!/Hoàn thành/.test(c.trangThai||"");});}
 
 const dvToi=()=>((CFG.toi||{}).donVi)||"Phòng Công nghệ thông tin";
@@ -123,29 +123,30 @@ const MAU_BC={
   ket:bc=>{const s=thangSau(bc);return "Trên đây là kết quả công tác tháng "+(+bc.tu.slice(5,7))+"/"+bc.tu.slice(0,4)+" và phương hướng công tác tháng "+s.t+"/"+s.n+" của "+bc.donVi+" gửi Văn phòng Cục 2 để tổng hợp chung./.";},
   ky:bc=>kyDV(bc.donVi)},
  thang:{ten:"Báo cáo tháng của Cục 2",dau:"cuc",
-  tieu:bc=>{const s=thangSau(bc);return ["Kết quả công tác tháng "+(+bc.tu.slice(5,7))+" và phương hướng tháng "+s.t];},
+  tieu:bc=>{const s=thangSau(bc);return ["Kết quả công tác tháng "+(+bc.tu.slice(5,7))+"/"+bc.tu.slice(0,4)+" và phương hướng tháng "+s.t+"/"+s.n];},
   muc:[{k:"I",t:"I. KẾT QUẢ CÔNG TÁC",cap:1,trong:1},
    {k:"I1",t:"1. Công tác thống kê và quản lý án",trong:1},
-   {k:"I1a",t:"Công tác thống kê:",nhan:1,dv:["Phòng Thống kê và Quản lý án"]},
-   {k:"I1b",t:"Công tác QLAHS:",nhan:1,dv:["Tổ quản lý án"]},
-   {k:"I2",t:"2. Công tác công nghệ thông tin",dv:["Phòng Công nghệ thông tin","Trung tâm Công nghệ và Dữ liệu số"]},
+   {k:"I1a",t:"*. Công tác thống kê",sao:1,dv:["Phòng Thống kê và Quản lý án"]},
+   {k:"I1b",t:"*. Công tác quản lý án hình sự",sao:1,dv:["Tổ quản lý án"]},
+   {k:"I2",t:"2. Công tác công nghệ thông tin và chuyển đổi số",dv:["Phòng Công nghệ thông tin"]},
    {k:"I3",t:"3. Công tác cơ yếu",dv:["Phòng Cơ yếu"]},
+   {k:"I4",t:"4. Hoạt động của Trung tâm Công nghệ và Dữ liệu số",dv:["Trung tâm Công nghệ và Dữ liệu số"]},
    {k:"II",t:"II. TIẾN ĐỘ THỰC HIỆN CÁC NHIỆM VỤ ĐƯỢC GIAO TRONG CÁC THÔNG BÁO KẾT LUẬN CỦA LÃNH ĐẠO VKSND TỐI CAO (có Phụ lục riêng)",cap:1},
    {k:"III",t:"III. CÔNG TÁC KHÁC",cap:1,trong:1},
    {k:"III1",t:"1. Công tác quản lý, chỉ đạo, điều hành"},
    {k:"III2",t:"2. Công tác tham mưu, tổng hợp",dv:["Văn phòng Cục 2"]},
-   {k:"III3",t:"3. Công tác kiểm tra, khảo sát, hướng dẫn nghiệp vụ, thông báo rút kinh nghiệm, tập huấn nghiệp vụ"},
+   {k:"III3",t:"3. Công tác kiểm tra, khảo sát, hướng dẫn nghiệp vụ, tập huấn"},
    {k:"III4",t:"4. Công tác xây dựng pháp luật, nghiên cứu khoa học, sơ kết, tổng kết"},
-   {k:"III5",t:"5. Công tác bảo đảm hoạt động của đơn vị (Công tác tổ chức cán bộ, công tác thi đua, khen thưởng,…)",trong:1},
-   {k:"III5a",t:"* Công tác tổ chức cán bộ",sao:1},{k:"III5b",t:"* Công tác thi đua khen thưởng",sao:1},{k:"III5c",t:"* Công tác tài chính",sao:1},
-   {k:"III6",t:"6. Công tác phối hợp"},
+   {k:"III5",t:"5. Công tác bảo đảm hoạt động của đơn vị",trong:1},
+   {k:"III5a",t:"*. Công tác tổ chức cán bộ, công tác Đảng",sao:1},{k:"III5b",t:"*. Công tác thi đua, khen thưởng, tài chính và hậu cần",sao:1},
+   {k:"III6",t:"6. Công tác phối hợp; khó khăn, kiến nghị"},
    {k:"IV",t:bc=>{const s=thangSau(bc);return "IV. PHƯƠNG HƯỚNG CÔNG TÁC TRỌNG TÂM THÁNG "+s.t+"/"+s.n;},cap:1,tuDong:"kySau"}],
-  ket:bc=>{const s=thangSau(bc);return "Trên đây là Báo cáo kết quả công tác tháng "+(+bc.tu.slice(5,7))+"/"+bc.tu.slice(0,4)+" và phương hướng công tác trọng tâm tháng "+s.t+"/"+s.n+" của Cục 2 gửi Văn phòng VKSND tối cao để tổng hợp chung./.";},
+  ket:bc=>{const s=thangSau(bc);return "Trên đây là Báo cáo kết quả công tác tháng "+(+bc.tu.slice(5,7))+"/"+bc.tu.slice(0,4)+" và phương hướng công tác trọng tâm tháng "+s.t+"/"+s.n+" của Cục 2, gửi Văn phòng VKSND tối cao để tổng hợp chung./.";},
   ky:bc=>["KT. CỤC TRƯỞNG","PHÓ CỤC TRƯỞNG"],nguoiKy:"Lưu Văn Hưng",
-  noiNhan:["- Đồng chí Nguyễn Đức Thái,","  Phó Viện trưởng VKSND tối cao (để báo cáo);","- Văn phòng VKSND tối cao (Phòng TMTH, để t/h);","- Cục 2: + Đ/c Cục trưởng (để báo cáo);","             + Các đ/c Phó Cục trưởng;","             + Các đơn vị thuộc Cục;","- Lưu: VT, VP."]}};
-const mauCua=bc=>MAU_BC[bc.loai]||MAU_BC.thang;
+  noiNhan:["- Đồng chí Nguyễn Đức Thái,","  Phó Viện trưởng VKSND tối cao (để báo cáo);","- Văn phòng VKSND tối cao (Phòng TMTH, để t/h);","- Đ/c Cục trưởng (để b/c);","- Các đ/c Phó Cục trưởng;","- Các đơn vị thuộc Cục;","- Lưu: VT, VP."]}};
+const mauCua=bc=>mauDV(bc)||MAU_BC[bc.loai]||MAU_BC.thang;
 /* báo cáo riêng một phòng: phần I chỉ giữ mục của chính phòng đó (bỏ tên các phòng khác), đánh số lại; Văn phòng và báo cáo Cục giữ đủ */
-function mucCua(bc){const M=mauCua(bc);if(bc.loai==="thang"||canTH(bc))return M.muc;const L=[];let so=0;
+function mucCua(bc){const M=mauCua(bc);if(bc.loai==="thang"||canTH(bc)||mauDV(bc))return M.muc;const L=[];let so=0;
   M.muc.forEach(m=>{if(m.k==="I")return L.push(Object.assign({},m,{t:"I. KẾT QUẢ CÔNG TÁC CHUYÊN MÔN"}));
     if(/^I\d/.test(m.k)&&m.dv){if(!m.dv.includes(bc.donVi))return;so++;return L.push(Object.assign({},m,{t:String(m.t).replace(/^\d+\./,so+".")}));}
     L.push(m);});
@@ -161,6 +162,11 @@ function bangTH(bc){const th=bc.duLieu&&bc.duLieu.th;if(!canTH(bc))return "";
   return '<div class="the"><div class="tt">Tổng hợp các phòng <small>từ QLCV lúc '+gio(th.luc).slice(0,5)+' · tổng điểm KPI '+soVN(S)+'</small></div><div class="bangCuon"><table class="bangTH"><thead><tr><th>Đơn vị</th><th>Công việc</th><th>Hoàn thành</th><th>Điểm KPI</th><th>Trọng tâm xong/tổng</th><th>Từ 50%, chưa xong</th><th>Xin gia hạn</th><th>Quá hạn</th></tr></thead><tbody>'+h+'</tbody></table></div><p class="phu" style="margin-top:6px">Chi tiết từng nhiệm vụ đã điền sẵn vào mục của mỗi phòng bên dưới. “Xin gia hạn”: yêu cầu gia hạn đang chờ duyệt mà tài khoản QLCV đang đăng nhập thấy được.</p></div>';}
 const canTH=bc=>bc.loai==="thang"||/^Văn phòng/.test(bc.donVi||"");
 const soVN=n=>String(Math.round(n*10)/10).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");
+/* báo cáo tổng hợp (Văn phòng, Cục): mỗi đơn vị vài dòng theo lối "Hoàn thành …", "Tiếp tục …"; số liệu chi tiết để ở Phụ lục */
+function thGon(bc,t){const th=bc.duLieu&&bc.duLieu.th;if(!th)return [];const x=th.dv.find(r=>r.donVi===tenQLCV(t));if(!x)return [];const ds=x.ds,L=[];
+  const tam=ds.filter(c=>c.tam);if(tam.length)L.push("Nhiệm vụ trọng tâm: đã hoàn thành "+tam.filter(c=>c.xong).length+"/"+tam.length+" nhiệm vụ.");
+  [...tam.filter(c=>c.xong),...ds.filter(c=>!c.tam&&c.xong),...tam.filter(c=>!c.xong),...ds.filter(c=>!c.tam&&!c.xong)].slice(0,6).forEach(c=>{const z=dongViec(c);if(z)L.push(z);});
+  return L;}
 function thPhong(bc,t){const th=bc.duLieu&&bc.duLieu.th;if(!th)return [];const x=th.dv.find(r=>r.donVi===tenQLCV(t));if(!x)return [];const L=[],ds=x.ds,ds1=c=>"- "+c.t+" ("+(c.xong?"hoàn thành":c.td+"%")+(c.han?", hạn "+c.han:"")+")";
   L.push("Tổng điểm KPI của các công việc trong kỳ: "+soVN(x.kpi)+" điểm.");
   const tam=ds.filter(c=>c.tam),tx=tam.filter(c=>c.xong),tc=tam.filter(c=>!c.xong);
@@ -182,12 +188,12 @@ function thChiTiet(bc){const x=thCua(bc);if(!x||!x.ds.length)return [];const ds=
   return L;}
 /* Word, Chép của báo cáo một phòng: bỏ mục trống, đánh số lại (trên màn hình vẫn hiện đủ mục để điền) */
 function mucXuat(bc){const ds=mucCua(bc);if(bc.loai==="thang"||canTH(bc))return ds;
-  const cap=m=>m.cap?1:(m.nhan||m.sao)?3:2,co=ds.map(m=>!m.trong&&!!String(ndMuc(bc,m)||"").trim());
+  const cap=m=>m.lv||(m.cap?1:(m.nhan||m.sao)?3:2),co=ds.map(m=>!m.trong&&!!String(ndMuc(bc,m)||"").trim());
   for(let i=ds.length-1;i>=0;i--)if(ds[i].trong){for(let k=i+1;k<ds.length&&cap(ds[k])>cap(ds[i]);k++)if(co[k]){co[i]=true;break;}}
   const giu=ds.filter((m,i)=>co[i]);if(!giu.length)return ds;
   const LA=["I","II","III","IV","V","VI","VII","VIII","IX","X"];let a=0,b=0;
   return giu.map(m=>{const t=tieuMuc(m,bc);if(cap(m)===1){b=0;return Object.assign({},m,{t:String(t).replace(/^[IVX]+\./,LA[a++]+".")});}
-    if(cap(m)===2&&/^\d+\./.test(t)){return Object.assign({},m,{t:String(t).replace(/^\d+\./,(++b)+".")});}return m;});}
+    if(cap(m)===2&&/^\d+\.\s/.test(t)){return Object.assign({},m,{t:String(t).replace(/^\d+\./,(++b)+".")});}return m;});}
 /* bảng theo từng người của phòng (trên màn hình) */
 function bangNguoi(bc){if(canTH(bc))return "";const x=thCua(bc);
   if(!x)return '<div class="the"><div class="tt">Công việc của từng người trong phòng</div><p class="phu">Chưa có số liệu chi tiết. Bấm “↻ Lấy lại số liệu”.</p></div>';
@@ -195,12 +201,13 @@ function bangNguoi(bc){if(canTH(bc))return "";const x=thCua(bc);
   const h=Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>'<tr><td>'+es(k)+'</td><td>'+o.n+'</td><td>'+o.xong+'</td><td>'+o.tam+'</td><td class="'+(o.qua?"do":"")+'">'+o.qua+'</td><td><b>'+soVN(o.kpi)+'</b></td></tr>').join("");
   return '<div class="the"><div class="tt">Công việc của từng người trong '+es(bc.donVi)+' <small>từ QLCV lúc '+gio(bc.duLieu.th.luc).slice(0,5)+' · '+x.ds.length+' công việc</small></div><div class="bangCuon"><table class="bangTH"><thead><tr><th>Người thực hiện</th><th>Công việc</th><th>Hoàn thành</th><th>Trọng tâm</th><th>Quá hạn</th><th>Điểm KPI</th></tr></thead><tbody>'+(h||'<tr><td colspan="6">Không có công việc trong kỳ.</td></tr>')+'</tbody></table></div></div>';}
 function ndTuDong(bc,m){const d=bc.duLieu;if(!d)return "";const ky=bc.loai==="tuan"?"tuần":"tháng",L=[];
-  if(m.tuDong==="kySau"){const ds=d.kySau||[];return ds.length?ds.slice(0,12).map(c=>"- "+c.title+" (hạn "+c.han+").").join("\n"):"";}
+  if(m.tu&&m.tu!=="kySau"&&!canTH(bc))return ndMauDV(bc,m);if(m.tu==="kySau"&&!canTH(bc))return ndMauDV(bc,m);
+  if(m.tuDong==="kySau"||m.tu==="kySau"){const ds=d.kySau||[];return ds.length?ds.slice(0,12).map(c=>"- "+c.title+" (hạn "+c.han+").").join("\n"):"";}
   if(!m.dv)return "";const tatCa=canTH(bc),cuaToi=tatCa||m.dv.includes(bc.donVi);if(!cuaToi)return "";
   const ten=tatCa?m.dv:[bc.donVi];
   ten.forEach(t=>{const x=(!tatCa&&soTH(bc))||(d.dv||[]).find(r=>r.donVi===tenQLCV(t));if(!x||!x.tong)return;
     L.push("Trong "+ky+", "+(tatCa?t:"đơn vị")+" thực hiện "+x.tong+" công việc trên phần mềm Quản lý công việc; đã hoàn thành "+x.xong+" công việc (đạt "+pt(x.xong,x.tong)+"%), đang thực hiện "+x.dang+" công việc"+(x.qua?", quá hạn "+x.qua+" công việc":"")+".");
-    if(tatCa)thPhong(bc,t).forEach(z=>L.push(z));});
+    if(tatCa)thGon(bc,t).forEach(z=>L.push(z));});
   const ct=tatCa?[]:thChiTiet(bc);if(ct.length)ct.forEach(z=>L.push(z));
   else if(!tatCa){const cv=(d.viec||[]).slice(0,12);if(cv.length){L.push("Một số công việc chính:");cv.forEach(c=>L.push("- "+c.title+(c.trangThai?" ("+c.trangThai.replace(/\s*\d+%$/,"").toLowerCase()+")":"")+"."));}}
   const vb=d.vb;if(vb&&vb.tong&&(m.k==="II2"||m.k==="III2"||(bc.loai!=="thang"&&!/^Văn phòng/.test(bc.donVi)&&m.dv.includes(bc.donVi))))
@@ -222,9 +229,10 @@ function vanBC(bc){const M=mauCua(bc),L=["BÁO CÁO",...M.tieu(bc)];if(M.phu)L.p
 function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
   const bang=(cot,hang)=>'<w:tbl><w:tblPr><w:tblW w:w="'+cot.reduce((a,b)=>a+b,0)+'" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+cot.map(x=>'<w:gridCol w:w="'+x+'"/>').join("")+'</w:tblGrid>'+hang.map(h=>'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+h.map((x,i)=>'<w:tc><w:tcPr><w:tcW w:w="'+cot[i]+'" w:type="dxa"/></w:tcPr>'+(x||'<w:p/>')+'</w:tc>').join("")+'</w:tr>').join("")+'</w:tbl>';
   const TRAI=Math.round(RONG*0.40),PHAI=RONG-TRAI,d=new Date();
-  let trai=p(r("VIỆN KIỂM SÁT NHÂN DÂN",{sz:13}),c)+p(r("TỐI CAO",{sz:13}),c)+p(r("CỤC THỐNG KÊ TỘI PHẠM",{sz:13,b:1}),c)+p(r("VÀ CHUYỂN ĐỔI SỐ",{sz:13,b:1}),c);
-  if(M.dau==="donvi")trai+=(DV_HOA[bc.donVi]||[bc.donVi.toUpperCase()]).map(t=>p(r(t,{sz:13,b:1}),c)).join("")+ke(TRAI,Math.round(TRAI/3));
-  else trai+=ke(TRAI,Math.round(TRAI/3))+p(r("Số:          /BC-C2",{sz:13}),Object.assign({truoc:80},c));
+  let trai;
+  if(M.dau==="donvi")trai=p(r("CỤC THỐNG KÊ TỘI PHẠM",{sz:13}),c)+p(r("VÀ CHUYỂN ĐỔI SỐ",{sz:13}),c)+(DV_HOA[bc.donVi]||[bc.donVi.toUpperCase()]).map(t=>p(r(t,{sz:13,b:1}),c)).join("")+ke(TRAI,Math.round(TRAI/3))+p(r("Số:          "+(M.so||"/BC"),{sz:13}),Object.assign({truoc:80},c));
+  else trai=p(r("VIỆN KIỂM SÁT NHÂN DÂN",{sz:13}),c)+p(r("TỐI CAO",{sz:13}),c)+p(r("CỤC THỐNG KÊ TỘI PHẠM",{sz:13,b:1}),c)+p(r("VÀ CHUYỂN ĐỔI SỐ",{sz:13,b:1}),c);
+  if(M.dau!=="donvi")trai+=ke(TRAI,Math.round(TRAI/3))+p(r("Số:          /BC-C2",{sz:13}),Object.assign({truoc:80},c));
   const phai=p(r("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",{sz:13,b:1}),c)+p(r("Độc lập - Tự do - Hạnh phúc",{sz:14,b:1}),c)+ke(PHAI,3350)+p(r("Hà Nội, ngày      tháng "+pad(d.getMonth()+1)+" năm "+d.getFullYear(),{sz,i:1}),Object.assign({truoc:120},c));
   let b=bang([TRAI,PHAI],[[trai,phai]]);
   b+=p(r("BÁO CÁO",{sz,b:1}),Object.assign({truoc:360,keep:1},c));M.tieu(bc).forEach(t=>b+=p(r(t,{sz,b:1}),Object.assign({keep:1,trai:600,phai:600},c)));
