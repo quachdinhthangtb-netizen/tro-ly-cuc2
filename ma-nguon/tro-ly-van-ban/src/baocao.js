@@ -25,8 +25,8 @@ function soLieuVB(k){const vb=((DB.ngoai||{}).qlvb||{}).rows||[];const trong=vb.
     theoDV:Object.entries(trong.reduce((a,v)=>{a[v.donVi]=(a[v.donVi]||0)+1;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,5),phamVi:vb.length?"văn bản đến trong hộp QLVB của tài khoản đang dùng":"chưa lấy dữ liệu QLVB"};}
 function viecTrongKy(k){const cv=((DB.ngoai||{}).qlcv||{}).rows||[];return cv.filter(c=>{const h=isoTuVN(c.han);return h>=k.tu&&h<=k.den;});}
 /* việc kỳ tới: báo cáo một phòng lấy việc chưa xong của cả phòng; thiếu thì thêm việc của tài khoản đang dùng */
-function kySauBC(bc,th){const s=kySau(bc),L=[],gap={};const them=(t,h,tam)=>{const k=String(t||"").trim().toLowerCase();if(!k||gap[k])return;gap[k]=1;L.push({title:t,han:h,tam:!!tam});};
-  if(th&&!canTH(bc))th.dv.forEach(x=>x.ds.forEach(c=>{const h=isoTuVN(c.han);if(!c.xong&&h>=s.tu&&h<=s.den)them(c.t,c.han,c.tam);}));
+function kySauBC(bc,th){const s=kySau(bc),L=[],gap={};const them=(t,h,tam,cha)=>{const k=String(t||"").trim().toLowerCase();if(!k||gap[k])return;gap[k]=1;L.push({title:t,han:h,tam:!!tam,cha:cha||""});};
+  if(th&&!canTH(bc))th.dv.forEach(x=>x.ds.forEach(c=>{const h=isoTuVN(c.han);if(!c.xong&&h>=s.tu&&h<=s.den)them(c.t,c.han,c.tam,c.cha);}));
   viecKySau(bc).forEach(c=>them(c.title,c.han,/kế hoạch trọng tâm/i.test(c.bang||"")));return L;}
 function viecKySau(k){const s=kySau(k),cv=((DB.ngoai||{}).qlcv||{}).rows||[];return cv.filter(c=>{const h=isoTuVN(c.han);return h>=s.tu&&h<=s.den&&!/Hoàn thành/.test(c.trangThai||"");});}
 
@@ -56,7 +56,7 @@ async function layLaiBC(id,imLang){const bc=BC().ds.find(x=>x.id===id);
   /* Văn phòng, báo cáo Cục: mọi phòng. Báo cáo riêng một phòng: chỉ phòng đó, đủ công việc của tất cả người trong phòng (không chỉ việc của tài khoản đang dùng) */
   let th=null;if(r&&r.rows){const tc=canTH(bc),a={tu:bc.tu,den:bc.den};if(!tc){a.mau=tenQLCV(bc.donVi).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"|\\(Cục 2\\)$";a.gopVao=[tenQLCV(bc.donVi),bc.donVi];}
     const t=imLang?await thaoTac("qlcv_tonghop",a,240000).catch(()=>null):await chay(tc?"Đang tổng hợp công việc, điểm KPI của các phòng":"Đang tổng hợp công việc của mọi người trong "+bc.donVi,()=>thaoTac("qlcv_tonghop",a,240000));
-    if(t&&t.dv)th={luc:Date.now(),dv:t.dv.map(x=>({donVi:x.donVi,kpi:x.kpi||0,ds:(x.ds||[]).map(c=>({t:c.title,ma:c.ma,tt:c.tt,td:c.td,tam:!!c.tam,xong:!!c.xong,qua:!!c.qua,gh:!!c.giaHan,han:c.han,kpi:c.kpi||0,ng:c.nguoi||"",bang:c.bang||""}))}))};}
+    if(t&&t.dv)th={luc:Date.now(),dv:t.dv.map(x=>({donVi:x.donVi,kpi:x.kpi||0,ds:(x.ds||[]).map(c=>({t:c.title,ma:c.ma,tt:c.tt,td:c.td,tam:!!c.tam,xong:!!c.xong,qua:!!c.qua,gh:!!c.giaHan,han:c.han,kpi:c.kpi||0,ng:c.nguoi||"",bang:c.bang||"",cha:c.cha||""}))}))};}
   if(r&&r.rows){bc.duLieu={th,dv:r.rows,vb:soLieuVB(bc),kySau:kySauBC(bc,th),viec:viecTrongKy(bc).map(c=>({title:c.title,han:c.han,trangThai:c.trangThai})),luc:Date.now(),that:NOI.co};bc.van="";}
   luu();if(TRANG==="baocao")veBaoCao();}
 function kiemLichBC(){const l=BC().lich;if(!l.bat)return;const n=new Date();
@@ -188,7 +188,7 @@ function thChiTiet(bc){const x=thCua(bc);if(!x||!x.ds.length)return [];const ds=
   return L;}
 /* Word, Chép của báo cáo một phòng: bỏ mục trống, đánh số lại (trên màn hình vẫn hiện đủ mục để điền) */
 function mucXuat(bc){const ds=mucCua(bc);if(bc.loai==="thang"||canTH(bc))return ds;
-  const cap=m=>m.lv||(m.cap?1:(m.nhan||m.sao)?3:2),co=ds.map(m=>!m.trong&&!!String(ndMuc(bc,m)||"").trim());
+  const cap=m=>m.lv||(m.cap?1:(m.nhan||m.sao)?3:2),co=ds.map(m=>!!m.giu||(!m.trong&&!!String(ndMuc(bc,m)||"").trim()));
   for(let i=ds.length-1;i>=0;i--)if(ds[i].trong){for(let k=i+1;k<ds.length&&cap(ds[k])>cap(ds[i]);k++)if(co[k]){co[i]=true;break;}}
   const giu=ds.filter((m,i)=>co[i]);if(!giu.length)return ds;
   const LA=["I","II","III","IV","V","VI","VII","VIII","IX","X"];let a=0,b=0;
@@ -221,9 +221,10 @@ function chuanDong(x){let t=String(x||"").replace(/\s+/g," ").trim();if(!t)retur
   t=t.replace(/\s+([,.;:!?)])/g,"$1").replace(/\(\s+/g,"(").replace(/([,;:])(?=[^\s\d/])/g,"$1 ").replace(/\.{2,}(?!\.)/g,".").replace(/\s+/g," ");
   t=t.replace(/^([-+*•]\s*)?(\(?)(\p{Ll})/u,(m,a,b,c)=>(a?a.trim()+" ":"")+b+c.toLocaleUpperCase("vi"));
   if(!/[.:;!?…]$|\/\.$/.test(t))t+=".";return t;}
-const chuanND=n=>String(n||"").split("\n").map(chuanDong).filter(Boolean).join("\n");
+const chuanND=n=>String(n||"").split("\n").map(x=>/^#\s/.test(x)?"# "+chuanDong(x.slice(2)).replace(/[.;:,]+$/,""):chuanDong(x)).filter(x=>x&&x!=="# ").join("\n");
+const boNhom=x=>String(x).replace(/^# /gm,"");
 function vanBC(bc){const M=mauCua(bc),L=["BÁO CÁO",...M.tieu(bc)];if(M.phu)L.push(M.phu(bc));L.push("");
-  mucXuat(bc).forEach(m=>{L.push(tieuMuc(m,bc)+(m.nghieng||""));if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)L.push(n);}});L.push(M.ket(bc));return L.join("\n");}
+  mucXuat(bc).forEach(m=>{L.push(tieuMuc(m,bc)+(m.nghieng||""));if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)L.push(boNhom(n));}});L.push(M.ket(bc));return L.join("\n");}
 
 /* ----- xuất Word (.docx) đúng mẫu: Times New Roman 14, lề 20-20-30-15 mm ----- */
 function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
@@ -240,9 +241,9 @@ function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
   b+=ke(RONG,1500)+p("",{sau:120});
   const po={jc:"both",lui:567,truoc:0,sau:120,dong:276};/* NĐ 30: thụt đầu dòng 1 cm, cách đoạn tối thiểu 6pt, giãn dòng từ 1 dòng */
   mucXuat(bc).forEach(m=>{const t=tieuMuc(m,bc);
-    if(m.nhan){const n=chuanND(ndMuc(bc,m));const ds=n?n.split("\n"):[""];b+=p([r(t+" ",{sz}),r(ds[0],{sz})],po);ds.slice(1).forEach(x=>b+=p(r(x,{sz}),po));return;}
+    if(m.nhan){const n=boNhom(chuanND(ndMuc(bc,m)));const ds=n?n.split("\n"):[""];b+=p([r(t+" ",{sz}),r(ds[0],{sz})],po);ds.slice(1).forEach(x=>b+=p(r(x,{sz}),po));return;}
     b+=p([r(t,{sz,b:1}),m.nghieng?r(m.nghieng,{sz,i:1}):""],Object.assign({keep:1},po));
-    if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)n.split("\n").forEach(x=>b+=p(r(x,{sz}),po));}});
+    if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)n.split("\n").forEach(x=>b+=/^# /.test(x)?p(r(x.slice(2),{sz,i:1}),Object.assign({keep:1},po)):p(r(x,{sz}),po));}});
   b+=p(r(M.ket(bc),{sz}),Object.assign({},po,{truoc:120}));
   const ky=M.ky(bc).map(t=>p(r(t,{sz,b:1}),c)).join("")+[1,2,3,4].map(()=>p("",c)).join("")+p(r(bc.nguoiKy!=null?bc.nguoiKy:(M.nguoiKy||""),{sz,b:1}),c);
   const nn=M.noiNhan?p(r("Nơi nhận:",{sz:12,b:1,i:1}),{})+M.noiNhan.map(t=>p(r(t,{sz:11}),{})).join(""):"";

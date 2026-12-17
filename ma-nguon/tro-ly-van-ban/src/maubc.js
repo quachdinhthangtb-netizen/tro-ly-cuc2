@@ -18,31 +18,31 @@ const khac6=(k,o)=>{o=o||{};return [
 const NN_QUE_ANH=["- Văn phòng Cục 2 (để b/c);","- Đ/c Trần Thị Quế Anh, P.Cục trưởng (để b/c);"];
 const MAU_DV={
  "Phòng Công nghệ thông tin":{
-  tuan:{ten:"Báo cáo tuần của Phòng Công nghệ thông tin",dau:"donvi",so:"/BC",
+  tuan:{ten:"Báo cáo tuần của Phòng Công nghệ thông tin",dau:"donvi",so:"/BC",dem:false,/* theo báo cáo 02-16/12/2026: không câu đếm việc, chia nhóm, phần I chỉ việc đã hoàn thành */
    tieu:()=>["Kết quả công tác tuần và nhiệm vụ trọng tâm tuần tiếp theo"],phu:bcPhu,
    muc:[{k:"I",t:"I. KẾT QUẢ CÔNG TÁC TUẦN",cap:1,trong:1},
-    {k:"I1",t:"1. Thực hiện các nhiệm vụ trọng tâm",tu:"tam"},
-    {k:"I2",t:"2. Công tác công nghệ thông tin, chuyển đổi số",tu:"thuong"},
-    {k:"II",t:"II. CÔNG TÁC KHÁC",cap:1},
+    {k:"I1",t:"1. Thực hiện các nhiệm vụ trọng tâm",tu:"tam",chiXong:1,nhom:"cha"},
+    {k:"I2",t:"2. Công tác công nghệ thông tin, chuyển đổi số",tu:"thuong",chiXong:1,nhom:"chude"},
+    {k:"II",t:"II. CÔNG TÁC KHÁC",cap:1,giu:1},
     {k:"III",t:"III. NHIỆM VỤ TRỌNG TÂM TUẦN TIẾP THEO",cap:1,trong:1},
-    {k:"III1",t:"1. Thực hiện các nhiệm vụ trọng tâm",tu:"kySauTam"},
-    {k:"III2",t:"2. Công tác công nghệ thông tin, chuyển đổi số",tu:"kySauThuong"},
-    {k:"III3",t:"3. Công tác khác"}],
+    {k:"III1",t:"1. Thực hiện các nhiệm vụ trọng tâm",tu:"kySauTam",tiepCon:1},
+    {k:"III2",t:"2. Công tác công nghệ thông tin, chuyển đổi số",tu:"kySauThuong",tiepCon:1},
+    {k:"III3",t:"3. Công tác khác",giu:1}],
    ket:bc=>"Trên đây là kết quả công tác "+bcTuDen(bc)+" và phương hướng công tác tuần tiếp theo của Phòng Công nghệ thông tin gửi Lãnh đạo Cục, Văn phòng Cục 2 để tổng hợp chung./.",
-   ky:()=>["TRƯỞNG PHÒNG"],nguoiKy:"Nguyễn Thị Định",noiNhan:["- Lãnh đạo Cục (để b/c);","- Văn phòng Cục 2 (để t/h);","- Lưu: VT, P.CNTT."]},
-  thangDV:{ten:"Báo cáo tháng của Phòng Công nghệ thông tin",dau:"donvi",so:"/BC",
+   ky:()=>["TRƯỞNG PHÒNG"],nguoiKy:"Nguyễn Thị Định",noiNhan:["- Lãnh đạo Cục (để b/c);","- Văn phòng Cục 2 (để t/h);","- Lưu: VT, CNTT."]},
+  thangDV:{ten:"Báo cáo tháng của Phòng Công nghệ thông tin",dau:"donvi",so:"/BC",dem:false,
    tieu:bc=>{const s=thangSau(bc);return ["Kết quả công tác tháng "+bcThang(bc)+"/"+bcNam(bc)+" và nhiệm vụ trọng tâm tháng "+s.t+"/"+s.n];},phu:bcPhu,
    muc:[{k:"I",t:bc=>"I. KẾT QUẢ CÔNG TÁC THÁNG "+bcThang(bc)+"/"+bcNam(bc),cap:1,trong:1},
-    {k:"I1",t:"1. Thực hiện các nhiệm vụ trọng tâm",tu:"tam"},
-    {k:"I2",t:"2. Công tác công nghệ thông tin, chuyển đổi số",tu:"thuong"},
+    {k:"I1",t:"1. Thực hiện các nhiệm vụ trọng tâm",tu:"tam",chiXong:1,nhom:"cha"},
+    {k:"I2",t:"2. Công tác công nghệ thông tin, chuyển đổi số",tu:"thuong",chiXong:1,nhom:"chude"},
     {k:"II",t:"II. CÔNG TÁC KHÁC",cap:1,trong:1},
     {k:"IIa",t:"Công tác Đảng"},{k:"IIb",t:"Công tác tổ chức, văn phòng"},
     {k:"III",t:bc=>{const s=thangSau(bc);return "III. NHIỆM VỤ TRỌNG TÂM THÁNG "+s.t+"/"+s.n;},cap:1,trong:1},
-    {k:"III1",t:"1. Thực hiện các nhiệm vụ trọng tâm",tu:"kySauTam"},
-    {k:"III2",t:"2. Công tác công nghệ thông tin, chuyển đổi số",tu:"kySauThuong"},
+    {k:"III1",t:"1. Thực hiện các nhiệm vụ trọng tâm",tu:"kySauTam",tiepCon:1},
+    {k:"III2",t:"2. Công tác công nghệ thông tin, chuyển đổi số",tu:"kySauThuong",tiepCon:1},
     {k:"III3",t:"3. Công tác khác"}],
    ket:bc=>"Trên đây là kết quả công tác "+bcTuDen(bc)+" và phương hướng công tác tháng tiếp theo của Phòng Công nghệ thông tin gửi Lãnh đạo Cục, Văn phòng Cục 2 để tổng hợp chung./.",
-   ky:()=>["TRƯỞNG PHÒNG"],nguoiKy:"Nguyễn Thị Định",noiNhan:["- Lãnh đạo Cục (để b/c);","- Văn phòng Cục 2 (để t/h);","- Lưu: VT, P.CNTT."]}},
+   ky:()=>["TRƯỞNG PHÒNG"],nguoiKy:"Nguyễn Thị Định",noiNhan:["- Lãnh đạo Cục (để b/c);","- Văn phòng Cục 2 (để t/h);","- Lưu: VT, CNTT."]}},
  "Phòng Cơ yếu":{
   tuan:{ten:"Báo cáo tuần của Phòng Cơ yếu",dau:"donvi",so:"/BC-CY",
    tieu:bc=>["Kết quả công tác từ "+ngayVN(bc.tu).slice(0,5)+" đến "+ngayVN(bc.den)],
@@ -157,15 +157,36 @@ function dongViec(c){let t=String(c.t||c.title||"").trim().replace(/[.;]+$/,"");
   if(/^(hoàn thành|tiếp tục|đã |đang )/i.test(t))return "- "+t+".";
   return "- "+(c.xong?"Hoàn thành "+thuong:"Tiếp tục "+thuong+(c.qua?" (quá hạn)":c.td?" (đạt "+c.td+"%)":""))+".";}
 /* nội dung điền sẵn cho mục có "tu" của mẫu riêng (báo cáo một đơn vị) */
-function ndMauDV(bc,m){const d=bc.duLieu||{},x=thCua(bc),ds=x?x.ds:[];const ky=bc.loai==="tuan"?"tuần":"tháng";
+/* nhóm việc công tác CNTT, CĐS theo cách các phòng chia trong báo cáo (thứ tự ưu tiên khi một việc khớp nhiều nhóm) */
+const NHOM_CD=[["An toàn thông tin, an ninh mạng",/an toàn thông tin|an ninh mạng|an ninh dữ liệu|bảo mật|cấp độ|tác chiến|mã độc|lỗ hổng|sự cố/i],
+  ["Hội nghị, tọa đàm",/hội nghị|tọa đàm|toạ đàm|hội thảo|tham luận|tập huấn/i],
+  ["Tham mưu, xây dựng và góp ý văn bản",/góp ý|ý kiến|dự thảo|tham mưu|đôn đốc|ban hành|tờ trình|kế hoạch|hướng dẫn|quy chế|quy định/i],
+  ["Triển khai, vận hành hệ thống, phần mềm",/phần mềm|hệ thống|nền tảng|hạ tầng|triển khai|vận hành|cơ sở dữ liệu|thẩm định|dự án|thiết bị|kỹ thuật|dữ liệu/i]];
+const NHOM_KHAC="Công tác chuyên môn khác";
+const nhomCD=t=>(NHOM_CD.find(([,re])=>re.test(t||""))||[NHOM_KHAC])[0];
+/* viết danh sách việc, có tiêu đề nhóm "# ..." (xuất Word: dòng in nghiêng) */
+function keNhom(L,a,cachNhom,dong){if(!cachNhom){a.forEach(c=>{const z=dong(c);if(z)L.push(z);});return;}
+  const g=new Map();a.forEach(c=>{const k=cachNhom==="cha"?(c.cha||""):nhomCD(c.t||c.title);if(!g.has(k))g.set(k,[]);g.get(k).push(c);});
+  const thuTu=cachNhom==="chude"?[...NHOM_CD.map(x=>x[0]),NHOM_KHAC]:[...g.keys()].sort((x,y)=>(x?0:1)-(y?0:1));
+  thuTu.filter(k=>g.has(k)).forEach(k=>{if(k&&(g.size>1||cachNhom==="cha"))L.push("# "+k);g.get(k).forEach(c=>{const z=dong(c);if(z)L.push(z);});});}
+const dongTiep=c=>{let t=String(c.t||c.title||"").trim().replace(/[.;]+$/,"");if(!t)return "";if(/^(tiếp tục|hoàn thành)/i.test(t))return "- "+t+".";
+  return "- Tiếp tục "+(/^\p{Lu}\p{Ll}/u.test(t)?t[0].toLocaleLowerCase("vi")+t.slice(1):t)+".";};
+/* nội dung điền sẵn cho mục có "tu" của mẫu riêng (báo cáo một đơn vị) */
+function ndMauDV(bc,m){const d=bc.duLieu||{},x=thCua(bc),ds=x?x.ds:[],M=mauDV(bc)||{};const ky=bc.loai==="tuan"?"tuần":"tháng";
   const dauTien=(mucCua(bc).find(z=>/^(tam|thuong|tatca)$/.test(z.tu||""))||{}).k===m.k;const L=[];
-  if(dauTien){const so=soTH(bc)||((d.dv||[]).find(r=>r.donVi===tenQLCV(bc.donVi)));
+  if(dauTien&&M.dem!==false){const so=soTH(bc)||((d.dv||[]).find(r=>r.donVi===tenQLCV(bc.donVi)));
     if(so&&so.tong)L.push("Trong "+ky+", đơn vị thực hiện "+so.tong+" công việc trên phần mềm Quản lý công việc; đã hoàn thành "+so.xong+" công việc (đạt "+pt(so.xong,so.tong)+"%)"+(so.qua?", quá hạn "+so.qua+" công việc":"")+".");}
-  const ke=(a,N)=>{const xong=a.filter(c=>c.xong),con=a.filter(c=>!c.xong);[...xong,...con].slice(0,N).forEach(c=>{const z=dongViec(c);if(z)L.push(z);});if(a.length>N)L.push("- Và "+(a.length-N)+" công việc khác.");};
-  if(m.tu==="tam")ke(ds.filter(c=>c.tam),15);
-  else if(m.tu==="thuong")ke(ds.filter(c=>!c.tam),12);
-  else if(m.tu==="tatca")ke(ds,15);
-  else if(/^kySau/.test(m.tu||"")){const a=(d.kySau||[]).filter(c=>m.tu==="kySauTam"?c.tam:m.tu==="kySauThuong"?!c.tam:true);
-    a.slice(0,12).forEach(c=>L.push("- "+String(c.title).replace(/[.;]+$/,"")+(c.han?" (hạn "+c.han+")":"")+"."));}
-  if(!x&&!L.length&&/^(tam|thuong|tatca)$/.test(m.tu||"")){(d.viec||[]).slice(0,12).forEach(c=>{const z=dongViec({t:c.title,xong:/Hoàn thành/.test(c.trangThai||"")});if(z)L.push(z);});}
+  const ke=(a,N)=>{if(m.chiXong)a=a.filter(c=>c.xong);const xong=a.filter(c=>c.xong),con=a.filter(c=>!c.xong),b=[...xong,...con].slice(0,N);
+    keNhom(L,b,m.nhom,dongViec);if(a.length>N)L.push("- Và "+(a.length-N)+" công việc khác.");};
+  const N=m.chiXong?40:15;
+  if(m.tu==="tam")ke(ds.filter(c=>c.tam),N);
+  else if(m.tu==="thuong")ke(ds.filter(c=>!c.tam),m.chiXong?40:12);
+  else if(m.tu==="tatca")ke(ds,N);
+  else if(/^kySau/.test(m.tu||"")){const loc=c=>m.tu==="kySauTam"?c.tam:m.tu==="kySauThuong"?!c.tam:true;
+    let a=(d.kySau||[]).filter(loc);
+    if(m.tiepCon){/* việc trong kỳ chưa hoàn thành: chuyển sang kỳ tới, viết "Tiếp tục …" */const co=new Set(a.map(c=>String(c.title).trim().toLowerCase()));
+      ds.filter(c=>!c.xong&&loc(c)).forEach(c=>{const k=String(c.t).trim().toLowerCase();if(!co.has(k)){co.add(k);a.push({title:c.t,han:c.han,tam:c.tam,cha:c.cha});}});
+      a.slice(0,20).forEach(c=>{const z=dongTiep(c);if(z)L.push(z);});}
+    else a.slice(0,12).forEach(c=>L.push("- "+String(c.title).replace(/[.;]+$/,"")+(c.han?" (hạn "+c.han+")":"")+"."));}
+  if(!x&&!L.length&&/^(tam|thuong|tatca)$/.test(m.tu||"")){(d.viec||[]).filter(c=>!m.chiXong||/Hoàn thành/.test(c.trangThai||"")).slice(0,12).forEach(c=>{const z=dongViec({t:c.title,xong:/Hoàn thành/.test(c.trangThai||"")});if(z)L.push(z);});}
   return L.join("\n");}

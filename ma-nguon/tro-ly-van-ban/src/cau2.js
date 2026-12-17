@@ -64,7 +64,7 @@ const CAU2={
     const hang=dv.flatMap(x=>x.ds).slice(0,1500);
     for(let i=0;i<hang.length;i+=200){const lo=hang.slice(i,i+200);const r=await goiNoi("qlcv_lay",{ds:lo.map(c=>"/api/v1/tasks/"+c.id+"/"),song:10},180000);
       (r.kq||[]).forEach((k,j)=>{const j2=(k&&k.json&&k.kq)||{};lo[j].kpi=+j2.kpi_actual_points||0;lo[j].kpiMuc=j2.kpi_level||"";lo[j].kpiTen=(j2.task_kpi_detail||{}).name||"";
-        const ch=chuaCV(j2);lo[j].bang=ch.bang;lo[j].kg=ch.kg;lo[j].cot=ch.cot;if(!lo[j].nguoi)lo[j].nguoi=ch.nguoi;if(/kế hoạch trọng tâm/i.test(ch.bang))lo[j].tam=true;});}
+        const ch=chuaCV(j2);lo[j].bang=ch.bang;lo[j].cha=ch.cha;lo[j].kg=ch.kg;lo[j].cot=ch.cot;if(!lo[j].nguoi)lo[j].nguoi=ch.nguoi;if(/kế hoạch trọng tâm/i.test(ch.bang))lo[j].tam=true;});}
     /* báo cáo một phòng: việc ở không gian Cục 2 (bảng Kế hoạch trọng tâm, mỗi cột một phòng) được tính cho đơn vị Cục.
        Gộp vào phòng những việc nằm ở cột mang tên phòng, hoặc việc trong kế hoạch trọng tâm do người của phòng thực hiện. */
     if(a.gopVao){const ten=[].concat(a.gopVao).map(t=>String(t).toLowerCase().trim()),laPhong=t=>{t=String(t||"").toLowerCase().trim();return !!t&&ten.some(x=>x===t||x.includes(t)&&t.length>5||t.includes(x));};
@@ -75,10 +75,10 @@ const CAU2={
     dv.forEach(x=>{x.kpi=Math.round(x.ds.reduce((s,c)=>s+(c.kpi||0),0)*10)/10;x.ds.forEach(c=>{c.giaHan=giaHan.includes(c.id);});});
     return {dv,giaHan,tu:a.tu,den:a.den,ms:Date.now()-T0,cach:"cau-noi-chung"};}};
 /* bảng, không gian, cột (thường là tên phòng) của một công việc: QLCV đặt tên trường khác nhau tùy bản, nên dò theo tên trường */
-function chuaCV(j){const kq={bang:"",kg:"",cot:"",nguoi:""};const ten=o=>o==null?"":typeof o==="string"?o:typeof o==="object"?String(o.name||o.title||o.full_name||o.label||""):"";
+function chuaCV(j){const kq={bang:"",kg:"",cot:"",nguoi:"",cha:""};const ten=o=>o==null?"":typeof o==="string"?o:typeof o==="object"?String(o.name||o.title||o.full_name||o.label||""):"";
   const di=(o,sau)=>{if(!o||typeof o!=="object"||sau>3)return;for(const k in o){const v=o[k],n=ten(v).trim();
       if(n&&!kq.bang&&/^(board|board_name|bang)$/i.test(k))kq.bang=n;else if(n&&!kq.kg&&/^(workspace|workspace_name|space|project)$/i.test(k))kq.kg=n;
-      else if(n&&!kq.cot&&/^(column|column_name|list|stage|group|section)$/i.test(k))kq.cot=n;else if(n&&!kq.nguoi&&/^(assignee|person|owner|executor)$/i.test(k))kq.nguoi=n;
+      else if(n&&!kq.cot&&/^(column|column_name|list|stage|group|section)$/i.test(k))kq.cot=n;else if(n&&!kq.nguoi&&/^(assignee|person|owner|executor)$/i.test(k))kq.nguoi=n;else if(n&&!kq.cha&&sau===0&&/^(parent|parent_task|parent_name|parent_title)$/i.test(k))kq.cha=n;
       if(v&&typeof v==="object")di(v,sau+1);}};di(j,0);return kq;}
 function soPB(s){return String(s||"0").split(".").map(x=>+x||0).reduce((a,x,i)=>a+x*Math.pow(1000,2-i),0);}
 /* tiện ích 2.0 trở lên: dùng cách đọc trên web; lỗi thì quay về cách cũ có sẵn trong tiện ích */
