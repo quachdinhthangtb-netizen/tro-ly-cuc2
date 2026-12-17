@@ -244,7 +244,7 @@ function F_QLCV_TONGHOP(tu,den,mau){return (async()=>{const T0=Date.now();const 
 
 /* ===== 2.0: CẦU NỐI CHUNG (chỉ đọc). Cách đọc, phân tích dữ liệu nằm ở trang web; tiện ích chỉ chuyển lệnh đọc và luôn chặn văn bản mật. ===== */
 /* lệnh DWR đọc của QLVB: chỉ cho tên hàm bắt đầu bằng get / sf_get; bỏ mọi dòng, mục có độ mật trước khi trả về */
-function F_DWR_DOC(lenh){return (async()=>{const OK=/^qlvb\.[a-z_]+(\.[a-z_]+)*\.(get|sf_get)[A-Za-z_]*\(/;
+function F_DWR_DOC(lenh){return (async()=>{const OK=/^qlvb\.[a-z_]+(\.[a-z_]+)*\.(get|sf_get)[A-Za-z0-9_]*\(/;
   const locMat=x=>{let bo=0;if(typeof x==="string"&&/<tr/i.test(x)){const tp=document.createElement("template");tp.innerHTML=x.replace(/<script[\s\S]*?<\/script>/gi,"");
       tp.content.querySelectorAll("tr[do_mat]").forEach(r=>{const m=(r.getAttribute("do_mat")||"Thường").trim();if(m&&m!=="Thường"){r.remove();bo++;}});return {kq:tp.innerHTML,bo};}
     if(typeof x==="string"&&/^\s*[\[{]/.test(x)){try{const j=JSON.parse(x);if(Array.isArray(j)){const k=j.filter(o=>{const m=o&&(o.do_mat||o.DO_MAT);const mat=m&&String(m).trim()!=="Thường";if(mat)bo++;return !mat;});return {kq:JSON.stringify(k),bo};}}catch(e){}}
