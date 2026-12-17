@@ -2,6 +2,17 @@
    Tiện ích chỉ chuyển lệnh ĐỌC tới QLVB/QLCV và luôn bỏ văn bản mật trước khi trả về.
    Cách lấy, cách phân tích dữ liệu nằm ở đây (trên web): sửa cách đọc thì chỉ cần cập nhật web, không phải cài lại tiện ích. */
 const CAU2={
+  /* 2.2: thành viên phòng trên QLCV: không gian làm việc của phòng (trong thanh bên), lọc người cùng đơn vị với tài khoản đang đăng nhập */
+  qlcv_thanhvien:async()=>{const h=await goiNoi("qlcv_lay",{ds:["/my-tasks/"]},60000);const k0=(h.kq||[])[0]||{};if(k0.loi)throw new Error(k0.loi);
+    const d=new DOMParser().parseFromString(String(k0.kq||""),"text/html");const kg=new Map();
+    d.querySelectorAll('a[href*="/workspace/?id="]').forEach(a=>{const m=(a.getAttribute("href")||"").match(/id=([0-9a-f-]{36})/);if(m&&!kg.has(m[1]))kg.set(m[1],a.textContent.replace(/\s+/g," ").trim());});
+    if(!kg.size)return {loi:"Không thấy không gian làm việc nào trên QLCV"};const ids=[...kg.keys()].slice(0,12);
+    const r=await goiNoi("qlcv_lay",{ds:ids.map(x=>"/api/v1/workspaces/"+x+"/members/"),song:6},90000);let tot=null;
+    (r.kq||[]).forEach((k,i)=>{if(k.loi||!k.json)return;const j=k.kq||{},L=j.members||[],toi=L.find(m=>m.user_id===j.current_user_id);if(!toi||!toi.organization_name)return;
+      const cung=L.filter(m=>m.organization_name===toi.organization_name&&m.is_active!==false&&m.username!=="admin");const ten=kg.get(ids[i])||"";
+      const diem=cung.length*10+(/^phòng|^tổ|^văn phòng|^trung tâm/i.test(ten)?5:0)-(L.length-cung.length)*0.1;if(cung.length>=2&&(!tot||diem>tot.diem))tot={diem,kg:ten,donVi:toi.organization_name,toi:toi.full_name,ds:cung};});
+    if(!tot)return {loi:"Không tìm được không gian làm việc của phòng trên QLCV"};
+    return {kg:tot.kg,donVi:tot.donVi,toi:tot.toi,ds:tot.ds.map(m=>({ten:m.full_name||m.username,user:m.username||"",vai:m.role_display||""}))};},
   /* danh sách đơn vị, cán bộ được chuyển xử lý (QLVB trả theo quyền tài khoản đang đăng nhập: Trưởng phòng thấy người trong phòng) */
   qlvb_nguoinhan:async()=>{const r=await goiNoi("qlvb_goi",{lenh:[{o:"NEORemoting",m:"getRSet",cmd:'qlvb.van_ban_den.sf_getListChuyenTiepV1("100","1","true")'}]},40000);
     const k=(r.kq||[])[0]||{};if(k.loi)throw new Error(k.loi);let L=[];try{L=typeof k.kq==="string"?JSON.parse(k.kq||"[]"):(k.kq||[]);}catch(e){return {loi:"Không đọc được danh sách người nhận trên QLVB"};}

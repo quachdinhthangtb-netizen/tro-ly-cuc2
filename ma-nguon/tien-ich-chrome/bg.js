@@ -262,7 +262,7 @@ function F_QLVB_MAU(){return (async()=>{const ngu=ms=>new Promise(r=>setTimeout(
   const h=[...document.querySelectorAll('#dt_basic tr')].find(t=>/Trích yếu/.test(t.innerText)&&t.cells.length>10);const cot=h?[...h.cells].map(c=>c.innerText.trim()):[];
   const sl=document.querySelector('select[onchange*="quickSearch_dsvb"]');return {mau:window.__c2mau||"",cot,loc:sl?sl.options[sl.selectedIndex].text.trim():""};})();}
 /* đọc (GET) trang hoặc API của QLCV, cùng nguồn; chỉ các đường dẫn đọc */
-function F_QLCV_LAY(ds,song){return (async()=>{const OK=/^\/(api\/(reports-tasks|v1\/tasks\/[0-9a-f-]{36}|tasks\/[0-9a-f-]{36}\/kpi-info|v1\/api\/navbar-kpi-stats)\/|reports\/statistics\/|tasks\/[0-9a-f-]{36}\/$|approvals\/|my-tasks\/|danh-gia\/)/;
+function F_QLCV_LAY(ds,song){return (async()=>{const OK=/^\/(api\/(reports-tasks|v1\/tasks\/[0-9a-f-]{36}|tasks\/[0-9a-f-]{36}\/kpi-info|v1\/api\/navbar-kpi-stats|v1\/workspaces\/[0-9a-f-]{36}\/members)\/|reports\/statistics\/|tasks\/[0-9a-f-]{36}\/$|approvals\/|my-tasks\/|danh-gia\/)/;
   const kq=new Array(ds.length);let i=0;const chay1=async()=>{while(i<ds.length){const k=i++,u=String(ds[k]||"");if(!OK.test(u)){kq[k]={loi:"Đường dẫn không được phép: "+u.slice(0,60)};continue;}
     try{const r=await fetch(u,{credentials:"same-origin"});const ct=r.headers.get("content-type")||"";kq[k]={st:r.status,json:/json/.test(ct),kq:/json/.test(ct)?await r.json():await r.text()};}catch(e){kq[k]={loi:String(e&&e.message||e)};}}};
   await Promise.all(Array.from({length:Math.min(song||8,10)},chay1));return {kq};})();}

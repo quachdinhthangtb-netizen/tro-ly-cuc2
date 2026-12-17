@@ -297,8 +297,11 @@ function theGiaoXL(id,v,hs){const nn=NG().nguoiNhan,g=hs.giaoXL||{chon:{}},toi=b
       '<button class="btn pri" onclick="giaoXL(\''+id+'\')">Chuyển xử lý trên QLVB</button>'+(hs.choChuyen&&!hs.daGiao?'<button class="btn" onclick="daChuyenXL(\''+id+'\')">Tôi đã bấm Chuyển</button>':"")+
       '<button class="btn sm" onclick="layNguoiNhan()" title="Lấy lại danh sách từ QLVB">↻</button></div>')+'</div>';}
 const bdGX=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/gi,"d").toLowerCase().replace(/\s+/g," ").trim();
-async function layNguoiNhan(){const r=await chay("Đang lấy danh sách cán bộ trên QLVB",()=>thaoTac("qlvb_nguoinhan",{},45000));if(!r)return;if(r.loi){bao(r.loi);return;}
-  if(!(r.ds||[]).length){bao("QLVB không trả về người nhận nào cho tài khoản này");return;}NG().nguoiNhan={at:Date.now(),ds:r.ds};luu();veNgoai();bao("Đã lấy "+r.ds.length+" cán bộ"+(NOI.co?"":" (mô phỏng)"));}
+async function layNguoiNhan(){const r=await chay("Đang lấy danh sách cán bộ trên QLVB",()=>thaoTac("qlvb_nguoinhan",{},45000));
+  if(r&&!r.loi&&(r.ds||[]).length)NG().nguoiNhan={at:Date.now(),ds:r.ds};else if(r)bao(r.loi||"QLVB không trả về người nhận nào cho tài khoản này");
+  if(!NOI.co||soPB(NOI.phienBan)>=soPB("2.2.0")){const t=await chay("Đang lấy thành viên phòng trên QLCV",()=>thaoTac("qlcv_thanhvien",{},90000));
+    if(t&&!t.loi&&(t.ds||[]).length)NG().thanhVien=Object.assign({at:Date.now()},t);else if(t&&t.loi)bao(t.loi);}
+  luu();veNgoai();const n=typeof gxNguoi==="function"?gxNguoi().length:0;if(n)bao("Đã lấy "+n+" cán bộ"+(NG().thanhVien?" ("+NG().thanhVien.donVi+")":"")+(NOI.co?"":" (mô phỏng)"));}
 function docGiaoXL(id){const hs=NG().hs[id]=NG().hs[id]||{};const g={chon:{},yKien:"",han:""};
   document.querySelectorAll("#cvPhieu [data-gx]").forEach(e=>{if(e.value)g.chon[e.dataset.gx]=e.value;});const yk=document.getElementById("gxYK"),hn=document.getElementById("gxHan");
   g.yKien=yk?yk.value:"";g.han=hn?hn.value:"";hs.giaoXL=g;luu();if(yk)yk.placeholder=yKienGoiY(g)||yk.placeholder;return g;}
