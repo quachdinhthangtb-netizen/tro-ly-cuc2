@@ -14,7 +14,7 @@ const gxNguoi=()=>{const nn=NG().nguoiNhan,tv=NG().thanhVien,qv=nn?nn.ds:[],toiQ
   return qv.map(x=>({id:x.id,ten:x.ten,toi:laToi(x.ten)}));};
 const gxDuoc=x=>!x.toi&&!x.khongQLVB;
 const gxTen=id=>(gxNguoi().find(x=>x.id===id)||{}).ten||id;
-const gxNgan=t=>{const p=String(t||"").trim().split(/\s+/);return /\(/.test(t)||p.length<3?String(t||"").trim():p.slice(-2).join(" ");};/* "Ngô Quang Dũng" -> "Quang Dũng" */
+const gxNgan=t=>String(t||"").trim();/* ghi đủ họ tên như trên QLCV */
 const gxTu=v=>[...new Set(bdGX((v.trichYeu||"")+" "+(v.donVi||"")).replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=>w.length>2&&!/^(cv|gui|cuc|ve|viec|cua|cho|cac|nam|thang|ngay|theo|tai|voi|trong|va)$/.test(w)))];
 function gxChoGiao(){const h=new Date();h.setDate(h.getDate()-GX_NGAY);const tu=khoa(h);
   return dsVB().filter(v=>!(v.doMat&&v.doMat!=="Thường")&&chuaXL(v)&&(ngayISO(v.ngayDen)||"9999")>=tu).filter(v=>{const hs=NG().hs[v.id]||{};return !hs.daGiao&&!hs.deToi;})
