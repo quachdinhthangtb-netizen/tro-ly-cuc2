@@ -22,6 +22,7 @@ function nhanHan(h){if(!h)return '<span class="hanX">không ghi hạn</span>';co
 
 /* ---------- vẽ trang ---------- */
 function veNgoai(){const n=NG(),vb=dsVB(),cv=dsCV();
+  if(MAN_GX&&!CV_TAP){veChoGiao();return;}
   Object.entries(n.hs||{}).forEach(([id,hs])=>{if(hs.kq&&hs.viec&&!hs.viec.sua&&!hs.viec.moTa3){const v=vb.find(x=>x.id===id);if(v){hs.viec.description=moTaViec(v,hs.kq,hs);hs.viec.moTa3=1;}}});
   /* xếp: chưa xử lý có hạn gần nhất lên đầu (quá hạn trước), rồi văn bản mới đến */
   const denSo=v=>String(99999999-+(ngayISO(v.ngayDen)||"0").replace(/-/g,"")).padStart(8,"0")+"|"+String(999999-(+String(v.soDen||"").replace(/\D/g,"")||0)).padStart(6,"0");
@@ -38,7 +39,7 @@ function veNgoai(){const n=NG(),vb=dsVB(),cv=dsCV();
       '<button class="btn sm" '+(truoc?'onclick="chonCV(\''+truoc.id+'\',CV_VE)"':"disabled")+'>‹ Trước</button><button class="btn sm" '+(sau?'onclick="chonCV(\''+sau.id+'\',CV_VE)"':"disabled")+'>Sau ›</button>';}
     $("trang").innerHTML='<div class="cvTap"><div class="cvPhieu mo" id="cvPhieu">'+phieuCV(CHONCV)+'</div></div>';ganDT();return;}
   {const d=$("dauNut");if(d)d.classList.remove("tap");if(d)d.innerHTML='<span class="dauTim"><input class="inp" placeholder="🔎 Tra cứu: gõ vài chữ, Enter" onkeydown="if(event.key===\'Enter\'&&this.value.trim()){TC.q.tk=this.value.trim();moTrang(\'tracuu\');tcTim();}"><button class="btn sm" onclick="moTrang(\'tracuu\')">Tra cứu</button></span>'+
-      '<button class="btn sm" onclick="layVB()" title="'+'Lấy lúc '+tg((n.qlvb||{}).at)+'">↻ Văn bản đến <small>'+tg((n.qlvb||{}).at)+'</small></button><small id="ttDB" class="ttDB">'+(DANGLAY?"⟳ đang đồng bộ QLVB…":"")+'</small>'+
+      '<button class="btn sm pri" onclick="MAN_GX=true;veNgoai()" title="Trưởng phòng, Phó Trưởng phòng giao văn bản đến cho cán bộ trên QLVB">👥 Giao xử lý</button>'+'<button class="btn sm" onclick="layVB()" title="'+'Lấy lúc '+tg((n.qlvb||{}).at)+'">↻ Văn bản đến <small>'+tg((n.qlvb||{}).at)+'</small></button><small id="ttDB" class="ttDB">'+(DANGLAY?"⟳ đang đồng bộ QLVB…":"")+'</small>'+
       '<button class="btn sm" onclick="layCV()" title="'+'Lấy lúc '+tg((n.qlcv||{}).at)+'">↻ Công việc QLCV <small>'+tg((n.qlcv||{}).at)+'</small></button>'+
       '<button class="btn sm" onclick="layKPI()">↻ Danh mục KPI <small>'+((DB.kpiQLCV&&DB.kpiQLCV.ds)?DB.kpiQLCV.ds.length+" mục":"có sẵn "+KPI_SAN.length+" mục")+'</small></button>'+
       (NOI.co?"":'<button class="btn sm" onclick="huongDanTienIch()">Cài tiện ích</button><button class="btn sm" onclick="danNgoai()" title="Dữ liệu chép bằng nút Cục 2 trên thanh dấu trang">Dán từ nút Cục 2</button>');}
@@ -158,7 +159,7 @@ function phieuCV(id){const v=dsVB().find(x=>x.id===id);if(!v)return '<div class=
       '<label class="chon"><input type="checkbox" id="kemDen" '+(hs.kemDen!==false?"checked":"")+' onchange="NG().hs[\''+id+'\'].kemDen=this.checked;luu()"> Kèm công văn đến '+es(v.soKH)+'</label></div>'+
     (ds.length?'<ul class="cvTep">'+ds.map((t,i)=>'<li>📄 '+es(t.ten)+' <small>'+es(t.nguon)+' · '+Math.round(t.b64.length*.75/1024)+' KB</small><button class="btn sm" onclick="NAP[\''+id+'\'].splice('+i+',1);veNgoai()">Bỏ</button></li>').join("")+'</ul>':'<p class="phu">Chưa chọn tệp phúc đáp. Khi anh đã trình phúc đáp trên VBĐH, mở văn bản đó trên QLVB rồi bấm nút đầu tiên.</p>')+
     '<div class="hang" style="margin-top:10px"><button class="btn pri" '+(hs.qlcvId?"":"disabled title=\"Tạo hoặc gắn việc QLCV ở bước 3 trước\"")+' onclick="napTL(\''+id+'\')">Nạp lên việc QLCV</button>'+(hs.nap&&hs.qlcvId?'<button class="btn" onclick="moQLCV(\''+id+'\')">Mở việc để gửi duyệt hoàn thành ↗</button>':"")+'</div></div>';
-  return dau+tl+s1+s2+s3+s4;}
+  return dau+tl+theGiaoXL(id,v,hs)+s1+s2+s3+s4;}
 
 /* ---------- thao tác ---------- */
 async function chay(nhan,fn){bao(nhan+"…");try{return await fn();}catch(e){bao(e.message==="HET_GIO"?"Quá thời gian chờ QLVB/QLCV phản hồi. Anh kiểm tra tab QLVB/QLCV còn đăng nhập.":e.message);console.error(e);return null;}}
@@ -279,3 +280,40 @@ function huongDanTienIch(){$("ngan").innerHTML='<div class="d"><h2>Cài tiện �
   '<li>Bấm <b>Chi tiết</b> ở tiện ích Cục 2, bật <b>Cho phép truy cập vào URL của tệp</b> (để tiện ích nói chuyện được với phần mềm mở từ tệp).</li><li>Tải lại phần mềm này. Dòng trên cùng chuyển thành “● Đã nối QLVB, QLCV”.</li></ol>'+
   '<div class="bao lam">Tiện ích chỉ chạy trên qlvb.vksndtc.gov.vn và qlcv.vksndtc.gov.vn bằng phiên đăng nhập sẵn có của anh, không dùng mật khẩu, không gửi dữ liệu ra ngoài. Văn bản mật bị bỏ qua. Tạo việc và nạp tài liệu chỉ chạy khi anh bấm nút.</div></div></div>';
   $("nen").classList.remove("an");$("ngan").classList.remove("an");}
+
+/* ---------- Giao xử lý: Trưởng phòng chuyển văn bản đến cho cán bộ trong phòng trên QLVB ----------
+   Danh sách người lấy từ QLVB (đúng những người tài khoản này được chuyển). Chỉ chuyển khi bấm nút; mặc định chỉ điền hộp Chuyển xử lý để anh/chị xem lại và tự bấm. */
+const VAI_GX=[["","—"],["ct","Chủ trì"],["ph","Phối hợp"],["xem","Để biết"]];
+function theGiaoXL(id,v,hs){const nn=NG().nguoiNhan,g=hs.giaoXL||{chon:{}},toi=bdGX((NG().tenDN||{}).qlvb||"");
+  const ds=nn?nn.ds.filter(x=>!toi||bdGX(x.ten)!==toi):[];const nhom={};ds.forEach(x=>(nhom[x.donVi||"Khác"]=nhom[x.donVi||"Khác"]||[]).push(x));
+  const xong=hs.daGiao?'đã chuyển lúc '+gio(hs.daGiao.luc).slice(0,5)+" "+ngayVN(khoa(new Date(hs.daGiao.luc)))+": chủ trì "+es(hs.daGiao.chuTri)+(hs.daGiao.phoiHop?", phối hợp "+es(hs.daGiao.phoiHop):""):"dành cho Trưởng phòng, Phó Trưởng phòng";
+  return '<div class="the"><div class="tt">Giao xử lý trên QLVB <small>'+xong+'</small></div>'+
+    (!nn?'<div class="hang"><button class="btn" onclick="layNguoiNhan()">Lấy danh sách cán bộ trong phòng (từ QLVB)</button></div>':
+    Object.entries(nhom).map(([dv,L])=>'<div class="phu" style="margin:6px 0 4px"><b>'+es(dv)+'</b> · '+L.length+' người</div><div class="form">'+
+      L.map(x=>'<div><label>'+es(x.ten)+'</label><select class="inp" data-gx="'+es(x.id)+'" onchange="docGiaoXL(\''+id+'\')">'+VAI_GX.map(o=>'<option value="'+o[0]+'"'+((g.chon||{})[x.id]===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+'</select></div>').join("")+'</div>').join("")+
+    '<div class="form" style="margin-top:8px"><div class="rong"><label>Ý kiến chỉ đạo (để trống thì máy tự viết theo người đã chọn)</label><textarea class="inp" id="gxYK" rows="2" onchange="docGiaoXL(\''+id+'\')" placeholder="'+es(yKienGoiY(g)||"Giao đồng chí … chủ trì, đồng chí … phối hợp nghiên cứu, tham mưu xử lý.")+'">'+es(g.yKien||"")+'</textarea></div>'+
+      '<div><label>Hạn xử lý</label><input class="inp" type="date" id="gxHan" value="'+es(g.han||"")+'" onchange="docGiaoXL(\''+id+'\')"></div></div>'+
+    '<div class="hang" style="margin-top:10px"><label class="chon"><input type="checkbox" '+(CFG.tuBamChuyen?"checked":"")+' onchange="CFG.tuBamChuyen=this.checked;luu()"> Tự bấm “Chuyển” trên QLVB</label>'+
+      '<button class="btn pri" onclick="giaoXL(\''+id+'\')">Chuyển xử lý trên QLVB</button>'+(hs.choChuyen&&!hs.daGiao?'<button class="btn" onclick="daChuyenXL(\''+id+'\')">Tôi đã bấm Chuyển</button>':"")+
+      '<button class="btn sm" onclick="layNguoiNhan()" title="Lấy lại danh sách từ QLVB">↻</button></div>')+'</div>';}
+const bdGX=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/gi,"d").toLowerCase().replace(/\s+/g," ").trim();
+async function layNguoiNhan(){const r=await chay("Đang lấy danh sách cán bộ trên QLVB",()=>thaoTac("qlvb_nguoinhan",{},45000));if(!r)return;if(r.loi){bao(r.loi);return;}
+  if(!(r.ds||[]).length){bao("QLVB không trả về người nhận nào cho tài khoản này");return;}NG().nguoiNhan={at:Date.now(),ds:r.ds};luu();veNgoai();bao("Đã lấy "+r.ds.length+" cán bộ"+(NOI.co?"":" (mô phỏng)"));}
+function docGiaoXL(id){const hs=NG().hs[id]=NG().hs[id]||{};const g={chon:{},yKien:"",han:""};
+  document.querySelectorAll("#cvPhieu [data-gx]").forEach(e=>{if(e.value)g.chon[e.dataset.gx]=e.value;});const yk=document.getElementById("gxYK"),hn=document.getElementById("gxHan");
+  g.yKien=yk?yk.value:"";g.han=hn?hn.value:"";hs.giaoXL=g;luu();if(yk)yk.placeholder=yKienGoiY(g)||yk.placeholder;return g;}
+function yKienGoiY(g){const ds=(NG().nguoiNhan||{}).ds||[];const ten=k=>"đồng chí "+((ds.find(x=>x.id===k)||{}).ten||k);const k=Object.entries((g&&g.chon)||{});
+  const ct=k.filter(x=>x[1]==="ct").map(x=>ten(x[0])),ph=k.filter(x=>x[1]==="ph").map(x=>ten(x[0]));
+  return ct.length?"Giao "+ct.join(", ")+" chủ trì"+(ph.length?", "+ph.join(", ")+" phối hợp":"")+" nghiên cứu, tham mưu xử lý"+(g.han?"; hoàn thành trước ngày "+ngayVN(g.han):"")+".":"";}
+async function giaoXL(id){const v=dsVB().find(x=>x.id===id);if(!v)return;if(v.doMat&&v.doMat!=="Thường"){bao("Văn bản mật: phần mềm không chuyển");return;}
+  const g=docGiaoXL(id),ds=NG().nguoiNhan.ds;const lay=k=>Object.entries(g.chon).filter(x=>x[1]===k).map(x=>({id:x[0],ten:(ds.find(y=>y.id===x[0])||{}).ten||x[0]}));
+  const chon={chuTri:lay("ct"),phoiHop:lay("ph"),xem:lay("xem")};if(!chon.chuTri.length){bao("Chọn ít nhất một người chủ trì");return;}
+  if(NOI.co&&soPB(NOI.phienBan)<soPB("2.2.0")){bao("Cần cập nhật phần mềm bản 1.2.2 (hoặc tiện ích Cục 2 bản 2.2.0) để chuyển xử lý trên QLVB.",9000);return;}
+  const yKien=(g.yKien||"").trim()||yKienGoiY(g),han=g.han?ngayVN(g.han):"",tuBam=!!CFG.tuBamChuyen,hs=NG().hs[id];
+  const r=await chay(tuBam?"Đang chuyển xử lý trên QLVB":"Đang điền hộp Chuyển xử lý trên QLVB",()=>thaoTac("qlvb_chuyen",{id,vt:v.vt,chon,yKien,han,tuBam},90000));if(!r)return;
+  const thieu=r.thieu||[];if(!r.ok){bao("QLVB báo: "+(r.loi||"chưa chuyển được")+((r.thongBao||[]).length?" · QLVB nhắn: "+r.thongBao.join(" · "):"")+(thieu.length?". Thiếu: "+thieu.join(", "):""),12000);return;}
+  hs.giaoTam={chuTri:chon.chuTri.map(x=>x.ten).join(", "),phoiHop:chon.phoiHop.map(x=>x.ten).join(", ")};
+  if(r.daBam){hs.daGiao=Object.assign({luc:Date.now()},hs.giaoTam);hs.choChuyen=false;bao("Đã chuyển xử lý cho "+hs.daGiao.chuTri+(NOI.co?"":" (mô phỏng)"),8000);}
+  else{hs.choChuyen=true;bao("Đã điền sẵn hộp Chuyển xử lý trên QLVB (cửa sổ QLVB đang mở). Anh/chị xem lại rồi bấm “Chuyển”, sau đó quay lại bấm “Tôi đã bấm Chuyển”."+(thieu.length?" Cần chọn tay: "+thieu.join(", "):""),12000);}
+  luu();veNgoai();}
+function daChuyenXL(id){const hs=NG().hs[id];hs.daGiao=Object.assign({luc:Date.now()},hs.giaoTam||{});hs.choChuyen=false;luu();veNgoai();}

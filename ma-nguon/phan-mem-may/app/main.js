@@ -107,7 +107,7 @@ ipcMain.handle("c2",(e,m)=>new Promise(ok=>{
   const u=e.senderFrame&&e.senderFrame.url||"";if(!(u.startsWith(WEB)||u.startsWith("file:")))return ok({ok:false,loi:"Không được phép"});
   if(!ngheTin||!m||!m.c2)return ok({ok:false,loi:"Cầu nối chưa sẵn sàng"});
   const nen=!!(m.args&&m.args.__nen);if(nen){NEN++;delete m.args.__nen;}
-  const xem=["qlvb_hien","qlcv_mo","qlcv_tao"].includes(m.c2);if(xem)XEM++;
+  const xem=["qlvb_hien","qlcv_mo","qlcv_tao","qlvb_chuyen"].includes(m.c2);if(xem)XEM++;
   let xong=false;const tra=x=>{if(!xong){xong=true;if(nen)NEN--;if(xem)XEM--;ok(x);}};
   try{const r=ngheTin({c2:m.c2,args:m.args||{}},{},tra);if(r!==true&&!xong)tra({ok:false,loi:"không có phản hồi"});}catch(err){tra({ok:false,loi:String(err&&err.message||err)});}}));
 ipcMain.on("c2pb",e=>{e.returnValue={phienBan:PB_CAU,ungDung:app.getVersion()};});

@@ -2,6 +2,11 @@
    Tiện ích chỉ chuyển lệnh ĐỌC tới QLVB/QLCV và luôn bỏ văn bản mật trước khi trả về.
    Cách lấy, cách phân tích dữ liệu nằm ở đây (trên web): sửa cách đọc thì chỉ cần cập nhật web, không phải cài lại tiện ích. */
 const CAU2={
+  /* danh sách đơn vị, cán bộ được chuyển xử lý (QLVB trả theo quyền tài khoản đang đăng nhập: Trưởng phòng thấy người trong phòng) */
+  qlvb_nguoinhan:async()=>{const r=await goiNoi("qlvb_goi",{lenh:[{o:"NEORemoting",m:"getRSet",cmd:'qlvb.van_ban_den.sf_getListChuyenTiepV1("100","1","true")'}]},40000);
+    const k=(r.kq||[])[0]||{};if(k.loi)throw new Error(k.loi);let L=[];try{L=typeof k.kq==="string"?JSON.parse(k.kq||"[]"):(k.kq||[]);}catch(e){return {loi:"Không đọc được danh sách người nhận trên QLVB"};}
+    const dv={};L.forEach(x=>{if(/^U\d+$/.test(String(x.id)))dv[x.id]=x.name||"";});
+    return {ds:L.filter(x=>x.id&&!/^U\d+$/.test(String(x.id))).map(x=>({id:String(x.id),ten:x.name||String(x.id),donVi:dv[x.parent_id]||"",vai:String(x.role_type||"")}))};},
   async qlvb_ds(a){const T0=Date.now();
     /* mẫu lệnh danh sách: nhớ trên web. Tab QLVB chạy nền bị Chrome hãm đồng hồ (chờ tới ~1 phút), nên chỉ hỏi lại tab khi chưa có mẫu hoặc mẫu cũ hỏng */
     let m=null;try{m=JSON.parse(localStorage.getItem("c2_mauQLVB")||"null");}catch(e){}

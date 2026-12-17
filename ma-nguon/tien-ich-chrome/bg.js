@@ -70,6 +70,34 @@ function F_QLVB_LUONG(flyid){return new Promise(ok=>{try{const R=window.NEORemot
   const id=String(flyid||"").replace(/\D/g,"");if(!id)return ok({loi:"Thiếu mã văn bản"});const tm=setTimeout(()=>ok({loi:"QLVB không trả lời"}),20000);
   R.getRSet('qlvb.van_ban_den.getListActLog("'+id+'")',x=>{clearTimeout(tm);let L=[];try{L=JSON.parse(x||"[]");}catch(e){return ok({loi:"Không đọc được luồng"});}
     ok({luong:L.map(r=>({luc:r.updated_date||"",nguoi:r.full_name||r.updated_by||"",thaoTac:r.action||""}))});});}catch(e){ok({loi:String(e&&e.message||e)});}});}
+/* 2.2: Trưởng phòng giao xử lý văn bản đến cho cán bộ. Dùng đúng hộp "Chuyển xử lý" của QLVB (chuyenTiepVanBanV2(1)): tick chủ trì / phối hợp / xem để biết,
+   điền ý kiến chỉ đạo, hạn. Chỉ bấm "Chuyển" khi người dùng chọn tự bấm; không thì để hộp mở cho người dùng xem lại và tự bấm. Văn bản mật: không làm. */
+function F_QLVB_CHUYEN(id,chon,yKien,han,tuBam){/* cửa sổ QLVB chạy ẩn: hộp alert/confirm của QLVB sẽ làm treo trang, nên tạm thay bằng hàm ghi lại lời nhắn (confirm trả "không") */
+  const goc={a:window.alert,c:window.confirm},nhan=[];window.alert=m=>{nhan.push(String(m));};window.confirm=m=>{nhan.push(String(m));return false;};
+  const tra=r=>{window.alert=goc.a;window.confirm=goc.c;if(nhan.length){r.thongBao=nhan.slice(-3);if(r.ok&&!r.daBam)r.thieu=(r.thieu||[]).concat(["QLVB nhắn: "+nhan.slice(-1)[0]]);}return r;};
+  return (async()=>{const ngu=ms=>new Promise(r=>setTimeout(r,ms));const fly=String(id).replace(/^vb_/,"");const hien=e=>!!e&&(window.$?$(e).is(":visible"):e.getClientRects().length>0);
+  const row=document.getElementById(id);if(row&&(row.getAttribute("do_mat")||"Thường").trim()!=="Thường")return {ok:false,loi:"Văn bản có độ mật: phần mềm không chuyển. Anh xử lý trực tiếp trên QLVB."};
+  if(typeof window.chuyenTiepVanBanV2!=="function")return {ok:false,loi:"Trang QLVB chưa sẵn sàng (không thấy chức năng Chuyển xử lý)."};
+  for(let i=0;i<40&&String(window.current_id)!==fly;i++)await ngu(250);
+  if(String(window.current_id)!==fly)return {ok:false,loi:"Chưa mở được đúng văn bản trên QLVB."};
+  const hang=()=>[...document.querySelectorAll("#dt_ds_chuyentiep tbody tr[idd]")];
+  window.chuyenTiepVanBanV2(1);for(let i=0;i<60&&!hang().length;i++)await ngu(250);
+  if(!hang().length)return {ok:false,loi:"Không mở được hộp Chuyển xử lý trên QLVB (tài khoản có thể không có quyền chuyển văn bản này)."};
+  await ngu(400);const dien=[],thieu=[];
+  const tick=(x,o,nhan)=>{const tr=hang().find(r=>r.getAttribute("idd")===x.id);const inp=tr&&tr.querySelector("."+o+" input");const ten=nhan+" "+(x.ten||x.id);
+    if(!inp||inp.disabled){thieu.push(ten);return;}if(!inp.checked)inp.click();(inp.checked?dien:thieu).push(ten);};
+  (chon.chuTri||[]).forEach(x=>tick(x,"chutri","Chủ trì"));(chon.phoiHop||[]).forEach(x=>tick(x,"userxl","Phối hợp"));(chon.xem||[]).forEach(x=>tick(x,"userxem","Để biết"));
+  const ev=e=>["input","change"].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})));
+  /* QLVB có thể xoá ô ý kiến khi hộp vừa dựng xong: điền, chờ, kiểm lại, điền lại */
+  if(yKien){let ok=false;for(let i=0;i<6&&!ok;i++){const o=["txtCommentChuyenTiepDSNhan","txtCommentChuyenTiep"].map(k=>document.getElementById(k)).find(hien);
+      if(o){if(window.$)$(o).val(yKien);o.value=yKien;ev(o);}await ngu(700);ok=!!o&&o.value===yKien;}(ok?dien:thieu).push("Ý kiến chỉ đạo");}
+  const hO=document.getElementById("txtHanXuLyChuyenTiep");if(han){if(hien(hO)){hO.value=han;ev(hO);try{if(window.$&&$(hO).datepicker)$(hO).datepicker("setDate",han);}catch(_){}hO.value=han;dien.push("Hạn "+han);}else thieu.push("Hạn xử lý (QLVB không có ô hạn ở bước này)");}
+  if(!tuBam||thieu.filter(t=>!/^Hạn/.test(t)).length)return {ok:true,daBam:false,dien,thieu};
+  const nut=document.getElementById("btnActionChuyenXuLy");if(!hien(nut))return {ok:true,daBam:false,dien,thieu:thieu.concat(["không thấy nút Chuyển"])};
+  const md=document.getElementById("dsChuyenTiepModal")||nut.closest(".modal")||nut;nut.click();
+  for(let i=0;i<60;i++){await ngu(250);if(!hien(md))return {ok:true,daBam:true,dien,thieu};}
+  const loi=[...document.querySelectorAll(".toast-message,.toast-error,.SmallBox .textoFull,.bootbox-body")].map(x=>x.innerText.trim()).filter(Boolean).slice(-2).join("; ");
+  return {ok:false,loi:loi||"QLVB chưa nhận (hộp Chuyển xử lý vẫn mở). Anh xem lại trên QLVB.",dien,thieu};})().then(tra,e=>tra({ok:false,loi:String(e&&e.message||e)}));}
 function F_QLVB_DOC(id,layTep,chiMo,vt,doMat){return (async()=>{const ngu=ms=>new Promise(r=>setTimeout(r,ms));
   /* 1.7.0 cách nhanh: lấy danh sách tệp bằng lệnh DWR của QLVB rồi tải thẳng tệp PDF, không mở chi tiết, không lật trang (~0,8 giây thay vì ~3 giây trở lên).
      Chỉ dùng khi phần mềm đã biết văn bản là "Thường"; vẫn kiểm dấu mật trong nội dung. */
@@ -250,6 +278,9 @@ const THAO_TAC={
   async qlvb_doc(a){const c=await cfg();const t=await layTab("qlvb",c.qlvbDs);await denTrang(t,c.qlvbDs,()=>!!document.querySelector("#dt_basic"));await kiemDangNhap(t,"QLVB");return await chay(t,F_QLVB_DOC,[a.id,!!a.layTep,false,a.vt||null,a.doMat||null]);},
   async qlvb_luong(a){const c=await cfg();const t=await layTab("qlvb",c.qlvbDs);await denTrang(t,c.qlvbDs,()=>!!window.NEORemoting);await kiemDangNhap(t,"QLVB");return await chay(t,F_QLVB_LUONG,[a.flyid||a.id]);},
   async qlvb_hien(a){const c=await cfg();const t=await layTab("qlvb",c.qlvbDs);await denTrang(t,c.qlvbDs,()=>!!document.querySelector("#dt_basic"));await chay(t,F_QLVB_DOC,[a.id,false,true,a.vt||null]);await hienTab(t);return {ok:true};},
+  async qlvb_chuyen(a){const c=await cfg();const t=await layTab("qlvb",c.qlvbDs);await denTrang(t,c.qlvbDs,()=>!!document.querySelector("#dt_basic"));await kiemDangNhap(t,"QLVB");
+    const m=await chay(t,F_QLVB_DOC,[a.id,false,true,a.vt||null]);if(m&&m.loi)return {ok:false,loi:m.loi};await cho(800);
+    const r=await chay(t,F_QLVB_CHUYEN,[a.id,a.chon||{},a.yKien||"",a.han||"",!!a.tuBam]);if(r&&!r.daBam)await hienTab(t);return r;},
   async qlvb_dangmo(){const ds=(await chrome.tabs.query({url:QLVB+"/*"})).sort((a,b)=>(b.lastAccessed||0)-(a.lastAccessed||0));
     for(const t of ds){try{const r=await chay(t.id,F_QLVB_DANGMO);if(r)return r;}catch(e){}}
     return {loi:"Chưa thấy văn bản nào đang mở trên QLVB. Anh mở văn bản phúc đáp trên QLVB (để hiện tệp PDF) rồi bấm lại."};},

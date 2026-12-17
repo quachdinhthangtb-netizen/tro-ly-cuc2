@@ -678,3 +678,12 @@ body.nenToi:has(.tk) .chinh,body.nenToi:has(.tk),body.nenToi:has(.tk) .dau{backg
 .chatNhap{display:flex;gap:8px;padding:8px 12px 12px}.chatNhap .inp{flex:1}
 .chatAI{display:flex;flex-direction:column;gap:3px;margin-top:8px}.chatAI .btn{align-self:flex-start}.chatGhi{display:block;margin-top:6px;color:#6B7A90}
 @media(max-width:700px){.chatNut span{display:none}}
+
+/* màn Giao xử lý */
+.gxDau{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.gxDau .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.gxThe.chon{box-shadow:0 0 0 2px var(--h) inset}.gxD1{display:flex;gap:10px;align-items:center}.gxTy{margin:6px 0 8px;font-size:17px}
+.gxThe .hang a{font-size:13px}.gxPC{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line,#ddd)}
+.gxLuoi{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;align-items:center;margin-top:8px}.gxLuoi>span{font-size:13px;color:var(--ink6)}
+.gxChip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line,#ddd);border-radius:8px;padding:3px 9px;font-size:13px;cursor:pointer;background:#fff}
+.gxChip.on{border-color:var(--h);background:#FDF3F2}.gxChip.tat{opacity:.45;cursor:default}
+.gxNut{flex:0 0 auto!important;width:auto!important}.gxLuoi select.inp{max-width:340px}.gxLuoi textarea.inp{width:100%}

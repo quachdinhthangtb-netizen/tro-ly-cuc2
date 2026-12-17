@@ -75,6 +75,8 @@ const MAU_DS=[
   for(let i=1;i<=140;i++){const d=new Date();d.setDate(d.getDate()-i);if(!(d.getDay()%6))continue;const n=Math.floor(ng()*3.2);for(let k=0;k<n;k++){const h=new Date(d);h.setDate(d.getDate()+3+Math.floor(ng()*10));while(!(h.getDay()%6))h.setDate(h.getDate()+1);
     const xong=i>6||ng()<.5;MAU_DS.push({id:"vb_m"+i+"_"+k,soDen:String(11000+i*3+k),soKH:(100+Math.floor(ng()*900))+"/"+["VP","V14","V2","TCCB"][Math.floor(ng()*4)],trichYeu:TY[Math.floor(ng()*TY.length)],loai:"Công văn",ngayVB:f(d),ngayDen:f(d),han:ng()<.6?f(h):"",donVi:DV[Math.floor(ng()*DV.length)],doKhan:"Thường",doMat:"Thường",vai:["XLC","PH","DB"][Math.floor(ng()*3)],trangThai:xong?"Đã xử lý":"Chưa xử lý"});}}})();
 const MOPHONG={
+  qlvb_nguoinhan:()=>({ds:[{id:"mau1",ten:"(mẫu) Trưởng phòng",donVi:"Phòng Công nghệ thông tin",vai:"1"},{id:"mau2",ten:"(mẫu) Cán bộ 1",donVi:"Phòng Công nghệ thông tin",vai:"4"},{id:"mau3",ten:"(mẫu) Cán bộ 2",donVi:"Phòng Công nghệ thông tin",vai:"4"}]}),
+  qlvb_chuyen:a=>({ok:true,daBam:a.tuBam,dien:(a.chon.chuTri||[]).map(x=>"Chủ trì "+x.ten).concat((a.chon.phoiHop||[]).map(x=>"Phối hợp "+x.ten)),thieu:[]}),
   qlvb_ds:()=>({rows:MAU_DS.map(x=>Object.assign({},x)),boMat:0,trang:"Văn bản đến cá nhân (mô phỏng)"}),
   qlvb_doc:a=>a.id==="vb_22955536"?{text:MAU_1032,ten:"1032_VP.pdf",trang:1,b64:a.layTep?btoa("%PDF-1.4 mo phong"):""}:{loi:"Bản mô phỏng chỉ có nội dung công văn 1032/VP. Khi nối tiện ích, phần mềm đọc được mọi văn bản không mật trên QLVB."},
   qlvb_hien:()=>({ok:true}),
