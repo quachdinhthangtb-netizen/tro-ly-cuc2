@@ -134,7 +134,7 @@ function phieuCV(id){const v=dsVB().find(x=>x.id===id);if(!v)return '<div class=
   const goiY=hs.goiY||[],kp=hs.kpi||{},vc=hs.viec||{},qk=DB.kpiQLCV||{},bangs=(NG().qlcv||{}).bang||[];
   const bangMD=(bangs.find(x=>new RegExp("Phòng CNTT tháng "+(new Date().getMonth()+1)+"/"+new Date().getFullYear()).test(x.ten))||bangs[0]||{});
   const tuyChon=(arr,chon)=>arr.map(x=>'<option'+(x===chon?" selected":"")+'>'+es(x)+'</option>').join("");
-  const s3='<div class="the"><div class="tt">3. Kê khai trên QLCV <small>'+(hs.qlcvId?'đã tạo việc lúc '+gio(hs.taoLuc).slice(0,5)+" "+ngayVN(khoa(new Date(hs.taoLuc))):cv?"QLCV đã có việc khớp":"chưa có việc")+'</small></div>'+
+  const s3='<div class="the"><div class="tt">3. Kê khai trên QLCV <small>'+(hs.qlcvId?'đã tạo việc lúc '+gio(hs.taoLuc).slice(0,5)+" "+ngayVN(khoa(new Date(hs.taoLuc)))+(hs.giaoCho?", giao cho "+es(hs.giaoCho):""):cv?"QLCV đã có việc khớp":"chưa có việc")+'</small></div>'+
     (cv&&!hs.qlcvId?'<div class="bao lam">QLCV đã có việc: <b>'+es(cv.title)+'</b> · '+es(cv.trangThai)+' <button class="btn sm" onclick="ganViec(\''+id+'\',\''+cv.id+'\')">Dùng việc này</button></div>':"")+
     '<div class="cvKPI">'+goiY.map(g=>'<label class="'+(kp.ma===g.ma?"on":"")+'"><input type="radio" name="kpiCV" '+(kp.ma===g.ma?"checked":"")+' onchange="chonKPI(\''+id+'\',\''+g.ma+'\')"><div><b>'+es(g.ma+" "+g.ten)+'</b>'+(g.diem?' <small>'+es(g.diem)+' điểm</small>':"")+'<br><small>'+es(g.lyDo)+'</small></div></label>').join("")+
       '<div class="hang"><input class="inp" id="kpiTim" placeholder="Tìm KPI khác (mã hoặc tên)…" oninput="locKPI(\''+id+'\',this.value)"><select class="inp" id="kpiKhac" onchange="chonKPI(\''+id+'\',this.value)"><option value="">'+(goiY.some(g=>g.ma===kp.ma)||!kp.ma?"— KPI khác —":es(kp.ma+" "+kp.ten))+'</option></select></div></div>'+
@@ -146,6 +146,7 @@ function phieuCV(id){const v=dsVB().find(x=>x.id===id);if(!v)return '<div class=
       '<div><label>Phân loại</label><select class="inp" data-v="category">'+tuyChon(["Thường xuyên","Đột xuất","Trọng tâm","— Không phân loại —"],vc.category)+'</select></div>'+
       '<div><label>Mức độ KPI</label><select class="inp" data-v="kpi_level">'+tuyChon(["M1","M2","M3","M4","M5"],vc.kpi_level||"M3")+'</select></div><div><label>Số lượng</label><input class="inp" type="number" min="1" data-v="kpi_quantity" value="'+es(vc.kpi_quantity||1)+'"></div>'+
       '<div><label>Người giao</label>'+((qk.nguoiGiao||[]).length?'<select class="inp" data-v="nguoiGiao">'+tuyChon(qk.nguoiGiao,vc.nguoiGiao||NG().nguoiGiaoHay)+'</select>':'<input class="inp" data-v="nguoiGiao" value="'+es(vc.nguoiGiao||NG().nguoiGiaoHay||"")+'" placeholder="tên Trưởng phòng">')+'</div>'+
+      '<div><label>Giao cho (người chủ trì)</label>'+((qk.chuTri||[]).length?'<select class="inp" data-v="chuTri">'+tuyChon(qk.chuTri,vc.chuTri||qk.chuTriChon)+'</select>':'<input class="inp" disabled value="bấm Lấy KPI để có danh sách người">')+'</div>'+
       '<div><label>Bảng trên QLCV</label>'+(bangs.length?'<select class="inp" data-v="bangId">'+bangs.map(x=>'<option value="'+es(x.id)+'"'+((vc.bangId||bangMD.id)===x.id?" selected":"")+'>'+es(x.ten)+'</option>').join("")+'</select>':'<input class="inp" disabled value="bấm ↻ Công việc QLCV để lấy">')+'</div></div>'+
     '<div class="hang" style="margin-top:12px"><label class="chon"><input type="checkbox" id="tuBam" '+(CFG.tuBamTao?"checked":"")+' onchange="CFG.tuBamTao=this.checked;luu()"> Tự bấm “Tạo” trên QLCV</label>'+
       '<button class="btn pri" onclick="taoViecQLCV(\''+id+'\')">'+(hs.qlcvId?"Tạo lại việc trên QLCV":"Tạo công việc trên QLCV")+'</button>'+(hs.choTim?'<button class="btn" onclick="timViec(\''+id+'\')">Tôi đã bấm Tạo: tìm việc vừa tạo</button>':"")+
@@ -234,10 +235,16 @@ function docForm(id){const hs=NG().hs[id];document.querySelectorAll("#cvPhieu [d
 async function taoViecQLCV(id){const hs=NG().hs[id],vc=docForm(id);
   if(!vc.title||!vc.expected_output){bao("Cần tên công việc và kết quả đầu ra");return;}if(!vc.kpiMa){bao("Chọn KPI trước");return;}
   if(!vc.bangId&&NOI.co){bao("Bấm “↻ Công việc QLCV” để lấy danh sách bảng trước");return;}
-  const tuBam=!!CFG.tuBamTao;const r=await chay(tuBam?"Đang tạo việc trên QLCV":"Đang điền form tạo việc trên QLCV",()=>thaoTac("qlcv_tao",{bangId:vc.bangId,viec:vc,tuBam},120000));if(!r)return;
-  if(!r.ok){bao("QLCV báo: "+(r.loi||"không tạo được")+(r.thieu&&r.thieu.length?". Thiếu: "+r.thieu.join(", "):""));return;}
-  if(r.id){hs.qlcvId=r.id;hs.taoLuc=Date.now();hs.choTim=false;bao("Đã tạo việc trên QLCV"+(NOI.co?"":" (mô phỏng)")+(r.thieu&&r.thieu.length?". Cần chọn tay: "+r.thieu.join(", "):""));}
-  else{hs.choTim=true;bao("Đã điền sẵn form trên QLCV (tab QLCV đang mở). Anh xem lại, bấm Tạo, rồi quay lại bấm “Tôi đã bấm Tạo”."+(r.thieu&&r.thieu.length?" Cần chọn tay: "+r.thieu.join(", "):""));}
+  /* lõi cũ (cầu nối < 2.2.0) chưa biết chọn người chủ trì: chỉ điền form, để anh chọn tay rồi bấm Tạo */
+  const giaoKhac=vc.chuTri&&vc.chuTri!==(DB.kpiQLCV||{}).chuTriChon,loiCu=NOI.co&&soPB(NOI.phienBan)<soPB("2.2.0");
+  const tayChon=giaoKhac&&loiCu,gui=Object.assign({},vc,tayChon?{chuTri:""}:{});const thieuThem=tayChon?["Người chủ trì "+vc.chuTri+" (bản phần mềm này chưa tự chọn được, cần cập nhật bản mới)"]:[];
+  const tuBam=!!CFG.tuBamTao&&!tayChon;const r=await chay(tuBam?"Đang tạo việc"+(vc.chuTri?", giao cho "+vc.chuTri:"")+" trên QLCV":"Đang điền form tạo việc trên QLCV",()=>thaoTac("qlcv_tao",{bangId:vc.bangId,viec:gui,tuBam},120000));if(!r)return;
+  const thieu=(r.thieu||[]).concat(thieuThem);
+  if(!r.ok){bao("QLCV báo: "+(r.loi||"không tạo được")+(thieu.length?". Thiếu: "+thieu.join(", "):""));return;}
+  hs.giaoCho=vc.chuTri||"";
+  if(r.id||r.daBam){if(r.id){hs.qlcvId=r.id;hs.taoLuc=Date.now();hs.choTim=false;}else hs.choTim=true;
+    bao("Đã tạo việc trên QLCV"+(vc.chuTri&&!tayChon?", giao cho "+vc.chuTri:"")+(NOI.co?"":" (mô phỏng)")+(r.id?"":". Bấm “Tôi đã bấm Tạo” để gắn việc")+(thieu.length?". Cần chọn tay: "+thieu.join(", "):""),8000);}
+  else{hs.choTim=true;bao("Đã điền sẵn form trên QLCV (tab QLCV đang mở). Anh xem lại, bấm Tạo, rồi quay lại bấm “Tôi đã bấm Tạo”."+(thieu.length?" Cần chọn tay: "+thieu.join(", "):""),10000);}
   luu();veNgoai();}
 async function timViec(id){const hs=NG().hs[id];const r=await chay("Đang tìm việc vừa tạo trên QLCV",()=>thaoTac("qlcv_tim",{title:hs.viec.title},60000));if(!r)return;
   if(r.id){hs.qlcvId=r.id;hs.taoLuc=Date.now();hs.choTim=false;luu();veNgoai();bao("Đã gắn việc QLCV");}else bao("Chưa thấy việc này trong Công việc của tôi. Anh đã bấm Tạo chưa?");}

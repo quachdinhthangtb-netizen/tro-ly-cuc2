@@ -162,7 +162,8 @@ function F_QLCV_TAO(v,tuBam){return (async()=>{const ngu=ms=>new Promise(r=>setT
   for(const [id,val] of [["task_start_date",v.start],["task_end_date",v.end]]){const h=document.getElementById(id);if(!h||!val)continue;const [y,m,n]=val.split("-");
     const vis=h.parentElement.querySelector('input[placeholder="dd/mm/yyyy"]')||h.nextElementSibling;
     if(vis&&vis._flatpickr)vis._flatpickr.setDate(n+"/"+m+"/"+y,true,"d/m/Y");else{h.value=val;ev(h);if(vis&&vis.tagName==="INPUT"){vis.value=n+"/"+m+"/"+y;ev(vis);}}ghi(true,id==="task_start_date"?"Ngày bắt đầu":"Ngày kết thúc");}
-  const a=document.getElementById("task_assignee");if(a&&a.tomselect&&!a.tomselect.getValue())thieu.push("Người chủ trì");else dien.push("Người chủ trì");
+  const a=document.getElementById("task_assignee");if(v.chuTri)ghi(await tsChon("task_assignee",v.chuTri),"Người chủ trì "+v.chuTri);
+  else if(a&&a.tomselect&&!a.tomselect.getValue())thieu.push("Người chủ trì");else dien.push("Người chủ trì");
   if(v.nguoiGiao)ghi(await tsChon("task_assigner",v.nguoiGiao),"Người giao");
   ghi(await tsChon("task_kpi",v.kpiMa,true),"KPI "+v.kpiMa);await ngu(500);
   const lv=document.getElementById("kpi_level_dropdown");if(lv&&v.kpi_level){lv.value=v.kpi_level;ev(lv);dat("kpi_level_input",v.kpi_level);ghi(true,"Mức "+v.kpi_level);}

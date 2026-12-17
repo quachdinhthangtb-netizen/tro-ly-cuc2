@@ -83,8 +83,8 @@ const MOPHONG={
   qlcv_ds:()=>({rows:[{id:"6cc2d2a8",title:"V/v tham gia ý kiến dự thảo Hướng dẫn triển khai Khung Kiến trúc số của các cơ quan đảng, phiên bản 1.0",khongGian:"Phòng CNTT",bang:"Phòng CNTT tháng 10/2026",nguoiGiao:"NGUYỄN THỊ ĐỊNH",trangThai:"Hoàn thành",tienDo:"100",han:"31/10/2026"},
     {id:"2654f340",title:"Xây dựng tài liệu + video cho phần mềm Cổng dữ liệu",khongGian:"Phòng CNTT",bang:"Phòng CNTT tháng 11/2026",nguoiGiao:"NGUYỄN THỊ ĐỊNH",trangThai:"Đang thực hiện",tienDo:"60",han:"30/11/2026"}],
     bang:[{id:"a60f5196",ten:"Phòng CNTT tháng 11/2026"},{id:"473fe04d",ten:"Kế hoạch trọng tâm tháng 11/2026"}]}),
-  qlcv_kpi:()=>({ds:KPI_SAN.map(k=>Object.assign({id:"mp-"+k.ma},k)),nguoiGiao:["NGUYỄN THỊ ĐỊNH"],chuTri:["Quách Đình Thắng"],chuTriChon:"Quách Đình Thắng",bang:"Phòng CNTT tháng 11/2026"}),
-  qlcv_tao:a=>({ok:true,id:"mp-"+Date.now().toString(36),daBam:a.tuBam,dien:["Tên công việc","Mô tả","Kết quả đầu ra","Ưu tiên","Phân loại","Ngày bắt đầu, kết thúc","KPI "+a.viec.kpiMa,"Mức "+a.viec.kpi_level,"Người giao"],thieu:[]}),
+  qlcv_kpi:()=>({ds:KPI_SAN.map(k=>Object.assign({id:"mp-"+k.ma},k)),nguoiGiao:["NGUYỄN THỊ ĐỊNH"],chuTri:["Quách Đình Thắng","(mẫu) Cán bộ 1","(mẫu) Cán bộ 2"],chuTriChon:"Quách Đình Thắng",bang:"Phòng CNTT tháng 11/2026"}),
+  qlcv_tao:a=>({ok:true,id:"mp-"+Date.now().toString(36),daBam:a.tuBam,dien:["Tên công việc","Mô tả","Kết quả đầu ra","Ưu tiên","Phân loại","Ngày bắt đầu, kết thúc","KPI "+a.viec.kpiMa,"Mức "+a.viec.kpi_level,"Người giao"].concat(a.viec.chuTri?["Người chủ trì "+a.viec.chuTri]:[]),thieu:[]}),
   qlcv_tim:()=>({id:"mp-tim"}),
   qlcv_nap:a=>({ok:true,tep:a.tep.map(t=>({ten:t.ten,ok:true}))}),
   qlcv_mo:()=>({ok:true})};

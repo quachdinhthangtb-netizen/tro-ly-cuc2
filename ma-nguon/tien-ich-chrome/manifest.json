@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cục 2 - Nối QLVB, QLCV",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Nối Ứng dụng Cục 2 với QLVB và QLCV bằng phiên đăng nhập sẵn có. Bỏ qua văn bản mật. Chỉ ghi lên QLCV khi người dùng bấm nút.",
   "permissions": [
     "scripting",
