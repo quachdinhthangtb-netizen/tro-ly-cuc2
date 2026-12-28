@@ -56,7 +56,10 @@ function hnBanTin(ut,ten){const c=k=>ut.filter(x=>x.cot===k),xl=c("xlc"),ph=c("p
    Hôm nay cần làm: hạn hôm nay hoặc trong 2 ngày LV, khẩn chưa ghi hạn, phiếu chờ duyệt, văn bản chờ giao (Trưởng phòng), báo cáo đến kỳ.
    Đang vướng: quá hạn (trong HN_TON ngày LV), QLVB/QLCV cần đăng nhập lại; tồn cũ, để biết bấm để mở.
    Sắp tới: hạn trong 10 ngày LV tới và chưa ghi hạn, thu gọn. */
-let HN_MO=null,HN_SAP=false;
+let HN_MO=null,HN_SAP=false;const HN_THEM={},HN_GIOI=6;
+/* hiện HN_GIOI việc đầu, còn lại bấm “+ N việc nữa” */
+function hnGioi(k,ds){const het=HN_THEM[k],con=ds.length-HN_GIOI;return (het?ds.slice(0,150):ds.slice(0,HN_GIOI)).map(hnDong).join("")+(con>0?'<a class="hnKhai hnThem" onclick="hnThem(\''+k+'\')">'+(het?"Thu gọn ▲":"+ "+con+" việc nữa ▼")+'</a>':"");}
+function hnThem(k){HN_THEM[k]=!HN_THEM[k];hnVeUT();}
 const HN_NHAN={XLC:["Chính","#0B4FA0"],PH:["Phối hợp","#0E7C86"],QLCV:["QLCV","#2E7D32"],PHIEU:["Phiếu","#E65100"],GIAO:["Giao việc","#6A3FB5"],BC:["Báo cáo","#5B6B82"],DN:["Đăng nhập","#C62828"]};
 const hnTen=t=>String(t||"").toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
 function hnLaTP(){return /trưởng|cục/i.test((CFG.toi&&CFG.toi.chucVu)||"")||!!NG().nguoiNhan;}
@@ -78,12 +81,12 @@ function hnDanhSach(c){c=c||hnChia();const mo=k=>HN_MO===k?"▲":"▼";
   const ds=HN_MO==="ton"?c.ton:HN_MO==="biet"?c.biet:[];
   return '<div class="hnDSG">'+
     '<section class="chO hnKhoi" id="hnNay" style="--m:#0B4FA0"><div class="hnKT"><b>HÔM NAY CẦN LÀM</b><em>'+c.nay.length+'</em></div>'+
-      (c.nay.map(hnDong).join("")||'<p class="hnTrong">Hôm nay không có việc đến hạn.</p>')+'</section>'+
+      (hnGioi("nay",c.nay)||'<p class="hnTrong">Hôm nay không có việc đến hạn.</p>')+'</section>'+
     '<section class="chO hnKhoi" id="hnVuong" style="--m:#C62828"><div class="hnKT"><b>ĐANG VƯỚNG</b><em>'+c.vuong.length+'</em></div>'+
-      (c.vuong.map(hnDong).join("")||'<p class="hnTrong">Không có việc quá hạn.</p>')+(phu?'<div class="hnPhu">'+phu+'</div>':"")+
-      (ds.length?'<p class="hnGhi">'+(HN_MO==="ton"?"Có thể đã xử lý ngoài phần mềm mà QLVB chưa đánh dấu xong. Bấm từng văn bản để mở, xử lý hoặc đánh dấu xong trên QLVB.":"Văn bản gửi để biết: đọc rồi đánh dấu đã xử lý trên QLVB.")+'</p>'+ds.slice(0,120).map(hnDong).join(""):"")+'</section>'+
+      (hnGioi("vuong",c.vuong)||'<p class="hnTrong">Không có việc quá hạn.</p>')+(phu?'<div class="hnPhu">'+phu+'</div>':"")+
+      (ds.length?'<p class="hnGhi">'+(HN_MO==="ton"?"Có thể đã xử lý ngoài phần mềm mà QLVB chưa đánh dấu xong. Bấm từng văn bản để mở, xử lý hoặc đánh dấu xong trên QLVB.":"Văn bản gửi để biết: đọc rồi đánh dấu đã xử lý trên QLVB.")+'</p>'+hnGioi(HN_MO,ds):"")+'</section>'+
     '<section class="chO hnKhoi" id="hnSap" style="--m:#5B6B82"><button class="hnKT nut" onclick="hnSapMo()"><b>SẮP TỚI VÀ CHƯA GHI HẠN</b><em>'+c.sap.length+'</em><span>'+(HN_SAP?"thu gọn ▲":"xem ▼")+'</span></button>'+
-      (HN_SAP?(c.sap.slice(0,80).map(hnDong).join("")||'<p class="hnTrong">Không có</p>'):"")+'</section></div>';}
+      (HN_SAP?(hnGioi("sap",c.sap)||'<p class="hnTrong">Không có</p>'):"")+'</section></div>';}
 function hnVeUT(){const el=document.querySelector(".hnDSG");if(el)el.outerHTML=hnDanhSach();}
 function hnMoNhom(k){HN_MO=HN_MO===k?null:k;hnVeUT();}
 function hnSapMo(){HN_SAP=!HN_SAP;hnVeUT();}
@@ -150,13 +153,12 @@ function veHomNay(){const dangGo=document.activeElement&&document.activeElement.
   const c=hnChia(),nhacBat=!!(CFG.nhac&&CFG.nhac.bat);
   const so=(id,nhan,n,cls)=>'<button class="hnSo'+(n&&cls?" "+cls:"")+'" onclick="hnToi(\''+id+'\')"><b>'+n+'</b><span>'+nhan+'</span></button>';
   $("trang").innerHTML='<div class="ch hnBan hnGon">'+
-   '<div class="hnDauTC"><div class="hnDauTCT">'+
    '<div class="hnChao"><div><b>Chào '+es(hnTen(ten))+'</b><span>'+thu+', '+ngayVN(hn)+'</span></div><div class="ph">'+
      (CFG.daCaiDat||tenDN()?"":'<a class="hnKhai" onclick="caiDatDau(1)">Khai báo thông tin</a>')+
      '<a class="hnKhai" onclick="hnNhacBat()">'+(nhacBat?"🔔 Nhắc hạn: đang bật":"🔕 Bật nhắc hạn")+'</a></div></div>'+
-   '<div class="hnSos">'+so("hnNay","Hôm nay cần làm",c.nay.length,"v")+so("hnVuong","Quá hạn",c.soQua,"d")+so("hnSap","Sắp tới",c.sap.length,"")+'</div></div>'+
-   /* vòng hạt trang trí (chBatDau, chihuy.js) */
-   '<div class="hnVong2" id="chSanTrong"><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2" data-phu="'+(c.nay.length?c.nay.length+" VIỆC HÔM NAY":"HÔM NAY ĐÃ GỌN")+'" data-trai="0" data-phai="0" data-nen="sang"></canvas></div></div>'+
+   /* vòng hạt trang trí giữa màn (chBatDau, chihuy.js) */
+   '<div class="hnVong2" id="chSanTrong"><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2" data-phu="'+(c.nay.length?c.nay.length+" VIỆC HÔM NAY":"HÔM NAY ĐÃ GỌN")+'" data-trai="0" data-phai="0" data-nen="sang"></canvas></div>'+
+   '<div class="hnSos">'+so("hnNay","Hôm nay cần làm",c.nay.length,"v")+so("hnVuong","Quá hạn",c.soQua,"d")+so("hnSap","Sắp tới",c.sap.length,"")+'</div>'+
    hnOTim()+(NG().hnMau&&!NOI.co?'<p class="hnGhi mau">Đang hiện <b>dữ liệu (mẫu)</b>, chưa kết nối QLVB/QLCV.</p>':"")+hnDanhSach(c)+
    '<div class="hnChan">VĂN BẢN MẬT KHÔNG ĐƯỢC ĐỌC, KHÔNG ĐƯỢC XỬ LÝ TRÊN PHẦN MỀM</div></div>';
   if(HN_Q)hnTim(HN_Q);if(dangGo){const o=$("hnTimO");if(o){o.focus();o.setSelectionRange(o.value.length,o.value.length);}}if(typeof chBatDau==="function")chBatDau();}
