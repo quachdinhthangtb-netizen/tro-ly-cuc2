@@ -712,3 +712,14 @@ body.nenToi:has(.tk) .chinh,body.nenToi:has(.tk),body.nenToi:has(.tk) .dau{backg
 @media(max-width:700px){.hnSos{grid-template-columns:1fr}.hnDong{grid-template-columns:1fr;gap:4px}}
 .hnGhi b,.hnDong b{display:inline}
 .hnGon .hnGhi{display:block}
+/* bảng tick giao xử lý: mỗi hàng một cán bộ, tick Chủ trì / Phối hợp / Để biết */
+.gxBang{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6px}
+.gxBang th{font-size:12.5px;font-weight:700;color:#44546B;text-align:center;padding:6px 8px;border-bottom:2px solid #DCE3EC}.gxBang th:first-child{text-align:left}
+.gxBang td{padding:6px 8px;border-bottom:1px solid #E9EEF4;text-align:center}.gxBang td:first-child{text-align:left;font-weight:600;color:#13233A}
+.gxBang tr:hover td{background:#F3F7FC}.gxBang input{width:19px;height:19px;cursor:pointer;accent-color:#0B4FA0}
+/* đầu trang chủ: bên trái chào và 3 số, bên phải vòng hạt trang trí */
+.hnDauTC{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:stretch}
+.hnDauTCT{display:grid;gap:12px;align-content:center}
+.hnVong2{position:relative;min-height:190px;background:#fff;border:1px solid #DCE3EC;border-radius:14px;overflow:hidden}
+.hnVong2 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:900px){.hnDauTC{grid-template-columns:1fr}.hnVong2{display:none}}

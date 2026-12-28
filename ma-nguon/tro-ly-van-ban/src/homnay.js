@@ -150,13 +150,16 @@ function veHomNay(){const dangGo=document.activeElement&&document.activeElement.
   const c=hnChia(),nhacBat=!!(CFG.nhac&&CFG.nhac.bat);
   const so=(id,nhan,n,cls)=>'<button class="hnSo'+(n&&cls?" "+cls:"")+'" onclick="hnToi(\''+id+'\')"><b>'+n+'</b><span>'+nhan+'</span></button>';
   $("trang").innerHTML='<div class="ch hnBan hnGon">'+
+   '<div class="hnDauTC"><div class="hnDauTCT">'+
    '<div class="hnChao"><div><b>Chào '+es(hnTen(ten))+'</b><span>'+thu+', '+ngayVN(hn)+'</span></div><div class="ph">'+
      (CFG.daCaiDat||tenDN()?"":'<a class="hnKhai" onclick="caiDatDau(1)">Khai báo thông tin</a>')+
      '<a class="hnKhai" onclick="hnNhacBat()">'+(nhacBat?"🔔 Nhắc hạn: đang bật":"🔕 Bật nhắc hạn")+'</a></div></div>'+
-   '<div class="hnSos">'+so("hnNay","Hôm nay cần làm",c.nay.length,"v")+so("hnVuong","Quá hạn",c.soQua,"d")+so("hnSap","Sắp tới",c.sap.length,"")+'</div>'+
+   '<div class="hnSos">'+so("hnNay","Hôm nay cần làm",c.nay.length,"v")+so("hnVuong","Quá hạn",c.soQua,"d")+so("hnSap","Sắp tới",c.sap.length,"")+'</div></div>'+
+   /* vòng hạt trang trí (chBatDau, chihuy.js) */
+   '<div class="hnVong2" id="chSanTrong"><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2" data-phu="'+(c.nay.length?c.nay.length+" VIỆC HÔM NAY":"HÔM NAY ĐÃ GỌN")+'" data-trai="0" data-phai="0" data-nen="sang"></canvas></div></div>'+
    hnOTim()+(NG().hnMau&&!NOI.co?'<p class="hnGhi mau">Đang hiện <b>dữ liệu (mẫu)</b>, chưa kết nối QLVB/QLCV.</p>':"")+hnDanhSach(c)+
    '<div class="hnChan">VĂN BẢN MẬT KHÔNG ĐƯỢC ĐỌC, KHÔNG ĐƯỢC XỬ LÝ TRÊN PHẦN MỀM</div></div>';
-  if(HN_Q)hnTim(HN_Q);if(dangGo){const o=$("hnTimO");if(o){o.focus();o.setSelectionRange(o.value.length,o.value.length);}}}
+  if(HN_Q)hnTim(HN_Q);if(dangGo){const o=$("hnTimO");if(o){o.focus();o.setSelectionRange(o.value.length,o.value.length);}}if(typeof chBatDau==="function")chBatDau();}
 function hnVach(a){const mx=Math.max(1,...a),w=4,g=2;return '<svg viewBox="0 0 '+(a.length*(w+g))+' 30" preserveAspectRatio="none" class="hhVach">'+a.map((v,i)=>'<rect x="'+i*(w+g)+'" y="'+(30-Math.max(1.5,v/mx*28))+'" width="'+w+'" height="'+Math.max(1.5,v/mx*28)+'"/>').join("")+'</svg>';}
 function hnSong(a){const mx=Math.max(1,...a),W=600,H=110;const p=a.map((v,i)=>(i/(a.length-1)*W).toFixed(1)+","+(H-6-v/mx*(H-16)).toFixed(1)).join(" ");
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="hhSong">'+[0,1,2,3].map(i=>'<line x1="0" x2="'+W+'" y1="'+(10+i*30)+'" y2="'+(10+i*30)+'"/>').join("")+'<polygon points="0,'+H+' '+p+' '+W+','+H+'" class="v"/><polyline points="'+p+'"/></svg>';}
