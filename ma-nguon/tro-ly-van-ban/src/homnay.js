@@ -154,12 +154,17 @@ function veHomNay(){const dangGo=document.activeElement&&document.activeElement.
   const c=hnChia(),nhacBat=!!(CFG.nhac&&CFG.nhac.bat);
   const so=(id,nhan,n,cls)=>'<button class="hnSo'+(n&&cls?" "+cls:"")+'" onclick="hnToi(\''+id+'\')"><b>'+n+'</b><span>'+nhan+'</span></button>';
   $("trang").innerHTML='<div class="ch hnBan hnGon">'+
-   '<div class="hnChao"><div><b>Chào '+es(hnTen(ten))+'</b><span>'+thu+', '+ngayVN(hn)+'</span></div><div class="ph">'+
-     (CFG.daCaiDat||tenDN()?"":'<a class="hnKhai" onclick="caiDatDau(1)">Khai báo thông tin</a>')+
-     '<a class="hnKhai" onclick="hnNhacBat()">'+(nhacBat?"🔔 Nhắc hạn: đang bật":"🔕 Bật nhắc hạn")+'</a></div></div>'+
+   /* đầu trang 3 cột: trái chào + 3 số, giữa vòng hạt, phải lối tắt; màn hẹp thì xếp dọc */
+   '<div class="hnDau3"><div class="hnTrai">'+
+     '<div class="hnChao"><b>Chào '+es(hnTen(ten))+'</b><span>'+thu+', '+ngayVN(hn)+'</span></div>'+
+     '<div class="hnSos">'+so("hnNay","Hôm nay cần làm",c.nay.length,"v")+so("hnVuong","Quá hạn",c.soQua,"d")+so("hnSap","Sắp tới",c.sap.length,"")+'</div></div>'+
    /* vòng hạt trang trí giữa màn (chBatDau, chihuy.js) */
    '<div class="hnVong2" id="chSanTrong" onclick="hnDoiMau()" title="Bấm để đổi màu ('+((CH_TONG[CFG.mauVong]||CH_TONG.ngoc).ten)+')"><canvas id="chHat" data-nhan="TRỢ LÝ CỤC 2" data-phu="'+(c.nay.length?c.nay.length+" VIỆC HÔM NAY":"HÔM NAY ĐÃ GỌN")+'" data-trai="0" data-phai="0" data-nen="sang" data-dai="1.9" data-mau="'+(CH_TONG[CFG.mauVong]?CFG.mauVong:"ngoc")+'"></canvas></div>'+
-   '<div class="hnSos">'+so("hnNay","Hôm nay cần làm",c.nay.length,"v")+so("hnVuong","Quá hạn",c.soQua,"d")+so("hnSap","Sắp tới",c.sap.length,"")+'</div>'+
+     '<div class="hnPhai"><div class="hnLT">LỐI TẮT</div>'+
+     [["📥","Xử lý công văn","moTrang('ngoai')"],hnLaTP()?["👥","Giao xử lý","MAN_GX=true;moTrang('ngoai')"]:null,["📊","Tổng hợp báo cáo","moTrang('baocao')"],["🔎","Tra cứu văn bản","moTrang('tracuu')"],["▤","Phiếu trực tuyến","hnMoPhieu()"]]
+       .filter(Boolean).map(([i,t,m])=>'<button class="hnLTNut" onclick="'+m+'"><i>'+i+'</i>'+t+'</button>').join("")+
+     '<div class="hnLTPhu">'+(CFG.daCaiDat||tenDN()?"":'<a class="hnKhai" onclick="caiDatDau(1)">Khai báo thông tin</a>')+
+     '<a class="hnKhai" onclick="hnNhacBat()">'+(nhacBat?"🔔 Nhắc hạn: đang bật":"🔕 Bật nhắc hạn")+'</a></div></div></div>'+
    hnOTim()+(NG().hnMau&&!NOI.co?'<p class="hnGhi mau">Đang hiện <b>dữ liệu (mẫu)</b>, chưa kết nối QLVB/QLCV.</p>':"")+hnDanhSach(c)+
    '<div class="hnChan">VĂN BẢN MẬT KHÔNG ĐƯỢC ĐỌC, KHÔNG ĐƯỢC XỬ LÝ TRÊN PHẦN MỀM</div></div>';
   if(HN_Q)hnTim(HN_Q);if(dangGo){const o=$("hnTimO");if(o){o.focus();o.setSelectionRange(o.value.length,o.value.length);}}if(typeof chBatDau==="function")chBatDau();}
