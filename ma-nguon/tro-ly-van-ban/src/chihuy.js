@@ -61,17 +61,21 @@ function veChiHuy(){const c=chiSo(),L=DB.ls,tl=DB.tl;
 
 /* ---------- khối hạt: hình xuyến quay, dây nối tới thẻ trợ lý và văn bản ---------- */
 let CH_HAT=null;
+/* tông màu vòng hạt trang chủ: bấm vòng để đổi (hnDoiMau, homnay.js) */
+const CH_TONG={ngoc:{ten:"Xanh ngọc",dai:[[11,79,160],[30,162,201],[94,211,198]],nhan:"#D9A21B"},
+  nganh:{ten:"Đỏ, vàng kim",dai:[[150,18,24],[200,38,38],[232,128,52]],nhan:"#E8B92E"},
+  bac:{ten:"Tím than, bạc",dai:[[34,36,84],[86,78,150],[160,168,192]],nhan:"#7FA6D9"}};
 function chBatDau(){const cv=$("chHat");if(!cv)return;const N=2800,P=[];
   for(let i=0;i<N;i++){const u=Math.random()*Math.PI*2,v=Math.random()*Math.PI*2;P.push([u,v,Math.random()]);}
   const st={cv,P,t:0};CH_HAT=st;
   /* data-trai/data-phai: chừa chỗ hai cột hai bên (mặc định 260px); data-nen="sang": hạt màu đậm cho nền sáng */
   const trai=cv.dataset.trai!=null?+cv.dataset.trai:260,phai=cv.dataset.phai!=null?+cv.dataset.phai:260,sang=cv.dataset.nen==="sang";
   /* nền sáng: mỗi hạt một sắc giữa xanh đậm và xanh ngọc theo vị trí quanh vòng */
-  /* data-dai: kéo dài vòng theo chiều ngang (trang chủ); data-mau="ngoc": dải xanh dương → xanh ngọc, điểm vàng kim, không chấm đỏ */
-  const dai=+cv.dataset.dai||1,ngoc=cv.dataset.mau==="ngoc";
-  if(sang&&ngoc)P.forEach(p=>{const t=(Math.cos(p[0])+1)/2,a=[11,79,160],b=[30,162,201],c=[94,211,198],m=t<.5?a.map((x,i)=>x+(b[i]-x)*t*2):b.map((x,i)=>x+(c[i]-x)*(t-.5)*2);p[3]="rgba("+m.map(Math.round).join(",")+",";});
+  /* data-dai: kéo dài vòng theo chiều ngang (trang chủ); data-mau: tông màu trong CH_TONG (3 sắc chuyển dần quanh vòng + điểm nhấn) */
+  const dai=+cv.dataset.dai||1,tong=CH_TONG[cv.dataset.mau],ngoc=!!tong;
+  if(sang&&tong)P.forEach(p=>{const t=(Math.cos(p[0])+1)/2,[a,b,c]=tong.dai,m=t<.5?a.map((x,i)=>x+(b[i]-x)*t*2):b.map((x,i)=>x+(c[i]-x)*(t-.5)*2);p[3]="rgba("+m.map(Math.round).join(",")+",";});
   else if(sang)P.forEach(p=>{const t=(Math.cos(p[0]*2)+1)/2;p[3]="rgba("+Math.round(11+3*t)+","+Math.round(62+97*t)+","+Math.round(140+36*t)+",";});
-  const mau=ngoc?Array(7).fill("#D9A21B"):sang?["#B3261E","#C9971C","#0E9FB0","#B3261E","#C9971C","#0E9FB0","#B3261E"]:["#F5B841","#4CC9F0","#A78BFA","#FF8A5B","#FFD166","#3DDC97","#9FB3C8"];
+  const mau=tong?Array(7).fill(tong.nhan):sang?["#B3261E","#C9971C","#0E9FB0","#B3261E","#C9971C","#0E9FB0","#B3261E"]:["#F5B841","#4CC9F0","#A78BFA","#FF8A5B","#FFD166","#3DDC97","#9FB3C8"];
   const hex=(h,a)=>{const n=parseInt(h.slice(1),16);return "rgba("+(n>>16)+","+(n>>8&255)+","+(n&255)+","+a.toFixed(3)+")";};
   function khung(){if(CH_HAT!==st||!cv.isConnected)return;const san=$("chSanTrong");const dpr=Math.min(2,window.devicePixelRatio||1);
     const sr=san.getBoundingClientRect(),r=cv.getBoundingClientRect();const W=r.width,H=r.height;
