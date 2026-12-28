@@ -718,7 +718,7 @@ body.nenToi:has(.tk) .chinh,body.nenToi:has(.tk),body.nenToi:has(.tk) .dau{backg
 .gxBang td{padding:6px 8px;border-bottom:1px solid #E9EEF4;text-align:center}.gxBang td:first-child{text-align:left;font-weight:600;color:#13233A}
 .gxBang tr:hover td{background:#F3F7FC}.gxBang input{width:19px;height:19px;cursor:pointer;accent-color:#0B4FA0}
 /* trang chủ: vòng hạt trang trí giữa màn, dưới dòng chào */
-.hnVong2{position:relative;height:270px;width:min(620px,100%);margin:-4px auto -6px}
-.hnVong2 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hnVong2{position:relative;height:300px;width:min(1000px,100%);margin:0 auto -4px}
+.hnVong2 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 70%,transparent 100%)}
 .hnThem{display:block;text-align:center;font-size:13px;padding:6px 0 2px}
 @media(max-width:700px){.hnVong2{height:200px}}
