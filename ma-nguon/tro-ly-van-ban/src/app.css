@@ -748,3 +748,5 @@ body.nenToi:has(.tk) .chinh,body.nenToi:has(.tk),body.nenToi:has(.tk) .dau{backg
 .hnLDong:hover{border-color:#0B4FA0;background:#EEF4FB}.hnLDong b{color:#0B4FA0}
 .hnTDau .gan{color:#B45309}.hnTDau .doan{color:#6B7A90;font-style:italic}
 @media(max-width:1200px){.hnPhai{grid-template-columns:1fr}}
+.gxChip.gxCa{border-color:#0B4FA0;background:#EEF4FB;color:#0B4FA0}.gxChip.gxCa.on{background:#0B4FA0;color:#fff;border-color:#0B4FA0}.gxChip.gxCa b{font-weight:700}
+.gxBang .gxCaH td{background:#EEF4FB;color:#0B4FA0}.gxBang .gxCaH small{color:#6B7A90;font-weight:400}

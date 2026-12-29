@@ -43,6 +43,8 @@ function veChoGiao(){const ds=gxChoGiao(),ng=gxNguoi(),nn=NG().nguoiNhan;
 function ds_gxChonHet(on){gxChoGiao().forEach(v=>on?GX_CHON.add(v.id):GX_CHON.delete(v.id));veNgoai();}
 function theGX(v,ng){const g=gxCua(v),hs=NG().hs[v.id]||{},id=v.id,f=k=>'gxSua(\''+id+'\',\''+k+'\',this)';
   const chip=(k,x)=>{const tat=g.ct===x.id||!gxDuoc(x),on=g[k].includes(x.id);return '<label class="gxChip'+(on?" on":"")+(tat?" tat":"")+'" title="'+(x.toi?"Chính anh/chị":x.khongQLVB?"Không có trong danh sách chuyển xử lý của QLVB":"")+'"><input type="checkbox" '+(on?"checked ":"")+(tat?"disabled ":"")+'onchange="gxBat(\''+id+'\',\''+k+'\',\''+es(x.id)+'\',this.checked)">'+es(gxNgan(x.ten))+'</label>';};
+  /* ô "Cả phòng": một lần bấm chọn / bỏ tất cả cán bộ được chọn (trừ người xử lý chính, người không có trong danh sách chuyển) */
+  const du=ng.filter(x=>gxDuoc(x)&&x.id!==g.ct),ca=k=>{const on=du.length&&du.every(x=>g[k].includes(x.id));return '<label class="gxChip gxCa'+(on?" on":"")+'" title="Chọn tất cả cán bộ trong phòng ('+du.length+' người)"><input type="checkbox" '+(on?"checked ":"")+(du.length?"":"disabled ")+'onchange="gxCaPhong(\''+id+'\',\''+k+'\',this.checked)"><b>Cả phòng</b></label>';};
   const dx=g.dx?'Đề xuất theo văn bản đã giao tương tự: '+es(g.dx):"Chưa có đề xuất (phần mềm học dần từ những lần anh/chị giao)";
   return '<div class="the gxThe'+(GX_CHON.has(id)?" chon":"")+'"><div class="gxD1"><input type="checkbox" '+(GX_CHON.has(id)?"checked":"")+' onchange="this.checked?GX_CHON.add(\''+id+'\'):GX_CHON.delete(\''+id+'\');veNgoai()">'+
       '<span class="phu">Số đến <b>'+es(v.soDen)+'</b> &nbsp;<b>'+es(v.soKH)+'</b> &nbsp;Ngày VB '+es(v.ngayVB)+' &nbsp;Đến '+es(v.ngayDen)+' &nbsp;'+es(v.donVi)+'</span></div>'+
@@ -53,8 +55,8 @@ function theGX(v,ng){const g=gxCua(v),hs=NG().hs[v.id]||{},id=v.id,f=k=>'gxSua(\
       '<div class="hang">'+[["giao","Giao xử lý"],["xem","Xem để biết – cả phòng"],["toi","Để tôi xử lý"]].map(o=>'<label class="chon"><input type="radio" name="gxc_'+id+'" '+(g.che===o[0]?"checked":"")+' onchange="gxSua(\''+id+'\',\'che\',{value:\''+o[0]+'\'})"> '+o[1]+'</label>').join("")+'</div>'+
       (g.che==="giao"?'<div class="gxLuoi"><span>Xử lý chính</span><div class="hang"><select class="inp" onchange="'+f("ct")+'"><option value="">— chọn —</option>'+ng.map(x=>'<option value="'+es(x.id)+'"'+(g.ct===x.id?" selected":"")+(gxDuoc(x)?"":" disabled")+'>'+es(x.ten)+(x.toi?" (tôi)":x.khongQLVB?" (chưa có trong danh sách chuyển của QLVB)":"")+'</option>').join("")+'</select>'+
           '<label class="chon">Hạn <input class="inp" type="date" value="'+es(g.han)+'" onchange="'+f("han")+'"></label></div>'+
-        '<span>Phối hợp</span><div class="hang">'+ng.map(x=>chip("ph",x)).join("")+'</div>'+
-        '<span>Xem để biết</span><div class="hang">'+ng.map(x=>chip("xem",x)).join("")+'</div></div>':"")+
+        '<span>Phối hợp</span><div class="hang">'+ca("ph")+ng.map(x=>chip("ph",x)).join("")+'</div>'+
+        '<span>Xem để biết</span><div class="hang">'+ca("xem")+ng.map(x=>chip("xem",x)).join("")+'</div></div>':"")+
       (g.che!=="toi"?'<div class="gxLuoi"><span>Ý kiến chỉ đạo</span><textarea class="inp" rows="2" onchange="'+f("yk")+'">'+es(g.ykSua?g.yk:gxYKien(g))+'</textarea></div>':"")+
       '<div class="hang" style="margin-top:8px">'+(g.che==="toi"?'<button class="btn pri" onclick="gxDeToi(\''+id+'\')">Để tôi xử lý</button>':
         '<button class="btn pri" '+(gxXong(g)?"":"disabled title=\"Chọn người xử lý chính\"")+' onclick="gxChuyen(\''+id+'\')">Duyệt &amp; chuyển</button><button class="btn" onclick="gxDeToi(\''+id+'\')">Để tôi xử lý</button>')+
@@ -64,6 +66,8 @@ function gxSua(id,k,e){const v=dsVB().find(x=>x.id===id),g=gxCua(v);
   else{g[k]=e.value;if(k==="ct"){g.ph=g.ph.filter(x=>x!==g.ct);g.xem=g.xem.filter(x=>x!==g.ct);}}
   luu();if(k!=="yk")veNgoai();}
 function gxBat(id,k,ng,on){const g=gxCua(dsVB().find(x=>x.id===id));g[k]=g[k].filter(x=>x!==ng);if(on){g[k].push(ng);const kh=k==="ph"?"xem":"ph";g[kh]=g[kh].filter(x=>x!==ng);}luu();veNgoai();}
+function gxCaPhong(id,k,on){const g=gxCua(dsVB().find(x=>x.id===id)),kh=k==="ph"?"xem":"ph";
+  if(on){const du=gxNguoi().filter(x=>gxDuoc(x)&&x.id!==g.ct).map(x=>x.id);g[k]=du;g[kh]=g[kh].filter(x=>!du.includes(x));}else g[k]=[];luu();veNgoai();}
 function gxDeToi(id){const hs=NG().hs[id]=NG().hs[id]||{};hs.deToi=Date.now();GX_CHON.delete(id);luu();veNgoai();bao("Đã để lại văn bản này cho anh/chị tự xử lý (không chuyển trên QLVB)");}
 /* chuyển một văn bản; nen: gọi từ chuyển nhiều (không vẽ lại giữa chừng) */
 async function gxChuyen(id,nen){const v=dsVB().find(x=>x.id===id);if(!v)return false;if(v.doMat&&v.doMat!=="Thường"){bao("Văn bản mật: phần mềm không chuyển");return false;}

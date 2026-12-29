@@ -290,7 +290,7 @@ function theGiaoXL(id,v,hs){const nn=NG().nguoiNhan,g=hs.giaoXL||{chon:{}},toi=b
   return '<div class="the"><div class="tt">Giao xử lý trên QLVB <small>'+xong+'</small></div>'+
     (!nn?'<div class="hang"><button class="btn" onclick="layNguoiNhan()">Lấy danh sách cán bộ trong phòng (từ QLVB)</button></div>':
     Object.entries(nhom).map(([dv,L])=>'<div class="phu" style="margin:6px 0 4px"><b>'+es(dv)+'</b> · '+L.length+' người</div>'+
-      '<table class="gxBang"><thead><tr><th>Cán bộ</th>'+VAI_GX.slice(1).map(o=>'<th>'+o[1]+'</th>').join("")+'</tr></thead><tbody>'+
+      '<table class="gxBang"><thead><tr><th>Cán bộ</th>'+VAI_GX.slice(1).map(o=>'<th>'+o[1]+'</th>').join("")+'</tr><tr class="gxCaH"><td><b>Cả phòng</b> <small>(một lần bấm)</small></td><td></td>'+VAI_GX.slice(2).map(o=>'<td><input type="checkbox" onchange="gxCaBang(this,\''+id+'\',\''+o[0]+'\')" title="Tất cả: '+o[1]+'"></td>').join("")+'</tr></thead><tbody>'+
       L.map(x=>'<tr><td>'+es(x.ten)+'</td>'+VAI_GX.slice(1).map(o=>'<td><input type="checkbox" data-gx="'+es(x.id)+'" value="'+o[0]+'"'+((g.chon||{})[x.id]===o[0]?" checked":"")+' onchange="gxTick(this,\''+id+'\')" title="'+es(x.ten)+': '+o[1]+'"></td>').join("")+'</tr>').join("")+'</tbody></table>').join("")+
     '<div class="form" style="margin-top:8px"><div class="rong"><label>Ý kiến chỉ đạo (để trống thì máy tự viết theo người đã chọn)</label><textarea class="inp" id="gxYK" rows="2" onchange="docGiaoXL(\''+id+'\')" placeholder="'+es(yKienGoiY(g)||"Giao đồng chí … chủ trì, đồng chí … phối hợp nghiên cứu, tham mưu xử lý.")+'">'+es(g.yKien||"")+'</textarea></div>'+
       '<div><label>Hạn xử lý</label><input class="inp" type="date" id="gxHan" value="'+es(g.han||"")+'" onchange="docGiaoXL(\''+id+'\')"></div></div>'+
@@ -304,6 +304,10 @@ async function layNguoiNhan(){const r=await chay("Đang lấy danh sách cán b�
     if(t&&!t.loi&&(t.ds||[]).length)NG().thanhVien=Object.assign({at:Date.now()},t);else if(t&&t.loi)bao(t.loi);}
   luu();veNgoai();const n=typeof gxNguoi==="function"?gxNguoi().length:0;if(n)bao("Đã lấy "+n+" cán bộ"+(NG().thanhVien?" ("+NG().thanhVien.donVi+")":"")+(NOI.co?"":" (mô phỏng)"));}
 /* mỗi người một vai: tick vai này thì bỏ tick vai khác cùng hàng */
+/* dòng "Cả phòng": tick thì mọi người chưa chủ trì nhận vai trò đó; bỏ tick thì bỏ vai trò đó ở mọi người */
+function gxCaBang(e,id,vai){const b=e.closest("table");b.querySelectorAll("tbody tr").forEach(tr=>{const o=[...tr.querySelectorAll("[data-gx]")],ct=o.find(x=>x.value==="ct");
+    if(e.checked){if(ct&&ct.checked)return;o.forEach(x=>x.checked=x.value===vai);}else o.forEach(x=>{if(x.value===vai)x.checked=false;});});
+  b.querySelectorAll(".gxCaH input").forEach(x=>{if(x!==e&&e.checked)x.checked=false;});docGiaoXL(id);}
 function gxTick(e,id){if(e.checked)e.closest("tr").querySelectorAll("[data-gx]").forEach(o=>{if(o!==e)o.checked=false;});docGiaoXL(id);}
 function docGiaoXL(id){const hs=NG().hs[id]=NG().hs[id]||{};const g={chon:{},yKien:"",han:""};
   document.querySelectorAll("#cvPhieu [data-gx]:checked").forEach(e=>{g.chon[e.dataset.gx]=e.value;});const yk=document.getElementById("gxYK"),hn=document.getElementById("gxHan");
