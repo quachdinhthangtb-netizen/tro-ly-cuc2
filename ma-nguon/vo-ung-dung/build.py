@@ -64,6 +64,8 @@ main{position:relative;min-width:0;min-height:0}iframe{position:absolute;inset:0
 <div class="chan">Màu giao diện<div class="mau" id="mau"></div><div class="slDL"><button onclick="saoLuuDL()" title="Tải toàn bộ dữ liệu trên máy này về một tệp .json">⤓ Sao lưu dữ liệu</button><label title="Nạp lại dữ liệu từ tệp sao lưu">⤒ Khôi phục<input type="file" accept=".json" hidden onchange="khoiPhucDL(this.files[0]);this.value=''"></label></div></div></div></div></nav>
 <main><iframe id="vb" title="Công văn, trợ lý"></iframe><iframe id="phieu" class="an" title="Phiếu trực tuyến"></iframe></main></div>
 <script>
+/* chặn lồng trang: trang ngoài (menu chung) lỡ bị tải vào trong khung nội dung thì báo trang ngoài nạp lại đúng khung, dừng ở đây (tránh thanh menu hiện hai lần) */
+if(window.parent!==window){document.documentElement.style.visibility="hidden";try{parent.postMessage({longNhau:1},"*");}catch(x){}throw new Error("lồng trang");}
 const NGUON={vb:''' + j(vb) + ''',phieu:''' + j(ph) + '''};
 const MENU=[["Làm việc",[["vb","homnay","◎","Trang chủ"],["vb","ngoai","📥","Xử lý công văn"],["vb","baocao","📊","Tổng hợp báo cáo"]]],
  ["Phiếu trực tuyến",[["phieu","tongquan","◧","Tổng quan phiếu"],["phieu","phieu","▤","Danh sách phiếu"],["phieu","tao","＋","Tạo phiếu: xe, nghỉ phép…"],["phieu","lich","▦","Lịch xe, phòng họp"],["phieu","phep","◔","Theo dõi nghỉ phép"]]],
@@ -108,6 +110,7 @@ const SAN={};
 function mo(a,t){CHON=[a,t];["vb","phieu"].forEach(x=>{const f=document.getElementById(x);if(x===a&&!f.srcdoc)f.srcdoc=NGUON[x];f.classList.toggle("an",x!==a);});
   if(SAN[a])document.getElementById(a).contentWindow.postMessage({trang:t},"*");veMenu();try{localStorage.setItem("c2-chon",JSON.stringify(CHON));}catch(e){}}
 addEventListener("message",e=>{const d=e.data||{};const a=["vb","phieu"].find(x=>document.getElementById(x).contentWindow===e.source);if(!a)return;
+  if(d.longNhau){const f=document.getElementById(a);SAN[a]=false;f.removeAttribute("srcdoc");setTimeout(()=>{f.srcdoc=NGUON[a];},30);return;}
   if(d.sanSang){SAN[a]=true;e.source.postMessage({chuDe:cssApp(CD)},"*");if(CHON[0]===a)e.source.postMessage({trang:CHON[1]},"*");}
   if(d.doiQT)doiQT();if(d.dangO&&a===CHON[0]&&d.dangO!==CHON[1]){CHON=[a,d.dangO];veMenu();}
   if(d.mo)mo(d.mo==="phieu"?"phieu":"vb",d.trang||(d.mo==="phieu"?"tongquan":"ngoai"));

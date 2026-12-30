@@ -753,3 +753,7 @@ body.nenToi:has(.tk) .chinh,body.nenToi:has(.tk),body.nenToi:has(.tk) .dau{backg
 /* nút Bàn làm việc số ở góc phải (thay nhãn "QLVB đã nối") */
 .dongHo.blvs{font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;color:#0B2E59}.dongHo.blvs:hover{border-color:#0B4FA0;background:#EEF4FB}
 .dongHo.blvs.chua{background:#0B4FA0;color:#fff;border-color:#0B4FA0}.dongHo.blvs.chua:hover{background:#083D7C}
+/* Giao xử lý: văn bản đã xử lý thu gọn; tiêu đề bấm để mở chi tiết */
+.gxThe .gxTy.nut{cursor:pointer}.gxThe .gxTy.nut:hover{color:#0B4FA0;text-decoration:underline}
+.gxXongThe{opacity:.78;background:#F6FAF7!important;border-color:#CFE6D6!important}.gxXongThe .gxTy{font-size:15px;margin:4px 0}
+.gxDaXL{display:inline-block;background:#2E7D32;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-right:8px}

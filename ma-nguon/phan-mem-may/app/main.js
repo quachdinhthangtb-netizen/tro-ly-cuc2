@@ -201,7 +201,7 @@ function ghiCuaSo(){try{if(!chinh||chinh.isDestroyed())return;const b=chinh.getN
 function taoChinh(){const cs=docCuaSo();
   chinh=new BrowserWindow({width:cs?cs.width:1440,height:cs?cs.height:900,x:cs?cs.x:undefined,y:cs?cs.y:undefined,minWidth:1000,minHeight:640,icon:ICON,title:"Trợ lý Cục 2",show:false,backgroundColor:"#0f172a",
     webPreferences:{preload:path.join(__dirname,"preload.js"),contextIsolation:true,sandbox:true,spellcheck:false}});
-  chinh.webContents.on("console-message",(e,...a)=>{const m=String((e&&e.message)||a[1]||"");if(/\[C2\]|lỗi|Error/.test(m))console.log("[web] "+m.slice(0,300));});/* nhật ký trên máy */
+  chinh.webContents.on("console-message",(e,...a)=>{const m=String((e&&e.message)||a[1]||"");if(/\[C2\]|lỗi|Error/.test(m))console.log("[web] "+m.slice(0,300)+" @"+String((e&&e.sourceId)||a[3]||"").slice(-40)+":"+((e&&e.lineNumber)||a[2]||""));});/* nhật ký trên máy */
   chinh.once("ready-to-show",()=>{if(!cs||cs.phongTo)chinh.maximize();chinh.show();dongManKD();setTimeout(()=>kiemBanMoi(false),8000);});
   chinh.on("close",ghiCuaSo);
   const wc=chinh.webContents;
