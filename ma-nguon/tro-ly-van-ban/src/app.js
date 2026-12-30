@@ -76,7 +76,11 @@ function ve(){{const d=$("dauNut");if(d){d.innerHTML="";d.classList.remove("tap"
   document.body.classList.toggle("nenToi",TRANG==="dieukhien"||TRANG==="aitk");({aitk:veAITK,homnay:veHomNay,dieukhien:veDieuKhien,duyet:veDuyet,vanban:veVanBan,ngoai:veNgoai,tracuu:veTraCuu,baocao:veBaoCao,qlcv:veQLCV,kho:veKho,caidat:veCaiDat})[TRANG]();veChung();}
 function veChung(){const c=DB.vbs.filter(x=>x.buoc==="choduyet").length;$("soDuyet").textContent=c||"";
   $("tenDV").textContent=CFG.donVi.toUpperCase()+" · CỤC 2";
-  {const co=typeof NOI!=="undefined"&&NOI.co,e=$("dongHo");e.innerHTML=($("tuChay").checked?"<b>●</b> ":"○ ")+"QLVB "+(co?"đã nối":CFG.ketNoi.qlvb?"đã cấu hình":"mô phỏng")+" · "+gio(Date.now()).slice(0,5);e.title=($("tuChay").checked?"Đang chạy":"Tạm dừng")+(co?" · tiện ích Cục 2 bản "+NOI.phienBan:"");}}
+  /* nút Bàn làm việc số (thay nhãn "QLVB đã nối"): QLVB, QLCV vào qua Bàn làm việc số. Phần mềm máy: mở cửa sổ đăng nhập; trình duyệt: mở trang Bàn làm việc số */
+  {const e=$("dongHo"),tt=(typeof NOI!=="undefined"&&NOI.tt)||{},hu=["qlvb","qlcv"].some(k=>tt[k]&&!tt[k].ok),ten=typeof tenDN==="function"?tenDN():"",vao=!hu&&!!ten;
+    e.innerHTML=vao?'<b>●</b> Bàn làm việc số: '+es(typeof hnTen==="function"?hnTen(ten):ten):'🔐 Đăng nhập Bàn làm việc số';e.classList.toggle("blvs",true);e.classList.toggle("chua",!vao);
+    e.title=vao?"Đã vào QLVB, QLCV qua Bàn làm việc số. Bấm để mở lại cửa sổ đăng nhập (đổi tài khoản: menu Đăng nhập).":"Bấm để đăng nhập Bàn làm việc số (cổng chung vào QLVB, QLCV)";
+    e.onclick=()=>{if(typeof C2APP!=="undefined"&&C2APP&&C2APP.moDangNhap)dangNhapQL("qlcv");else window.open("https://banlamviecso.vksndtc.gov.vn/dashboard/","_blank");};}}
 $("tuChay").onchange=()=>{batTat();veChung();};$("tocDo").onchange=batTat;
 $("dongBo").onclick=()=>{if(!DB.qlvb.length){DB.qlvb=VB_MAU().map((v,i)=>Object.assign({idQ:"R"+Date.now()+i},v));bao("QLVB hết văn bản mới: đã nạp lại bộ văn bản mẫu để chạy thử tiếp");}nhip(true);bao("Đã lấy 1 văn bản mới từ QLVB");};
 $("tepVao").onchange=async e=>{const fs=[...e.target.files];e.target.value="";for(const f of fs){try{await nhanTep(f);}catch(er){bao("Không đọc được "+f.name+": "+er.message);}}};

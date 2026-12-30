@@ -750,3 +750,6 @@ body.nenToi:has(.tk) .chinh,body.nenToi:has(.tk),body.nenToi:has(.tk) .dau{backg
 @media(max-width:1200px){.hnPhai{grid-template-columns:1fr}}
 .gxChip.gxCa{border-color:#0B4FA0;background:#EEF4FB;color:#0B4FA0}.gxChip.gxCa.on{background:#0B4FA0;color:#fff;border-color:#0B4FA0}.gxChip.gxCa b{font-weight:700}
 .gxBang .gxCaH td{background:#EEF4FB;color:#0B4FA0}.gxBang .gxCaH small{color:#6B7A90;font-weight:400}
+/* nút Bàn làm việc số ở góc phải (thay nhãn "QLVB đã nối") */
+.dongHo.blvs{font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;color:#0B2E59}.dongHo.blvs:hover{border-color:#0B4FA0;background:#EEF4FB}
+.dongHo.blvs.chua{background:#0B4FA0;color:#fff;border-color:#0B4FA0}.dongHo.blvs.chua:hover{background:#083D7C}

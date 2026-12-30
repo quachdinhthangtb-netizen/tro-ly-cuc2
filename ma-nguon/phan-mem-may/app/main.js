@@ -10,6 +10,7 @@ const path=require("path"),fs=require("fs"),vm=require("vm");
 
 const WEB="https://quachdinhthangtb-netizen.github.io/tro-ly-cuc2/";
 const HOST_DUOC=["qlvb.vksndtc.gov.vn","qlcv.vksndtc.gov.vn"];
+const HOST_CONG="banlamviecso.vksndtc.gov.vn";/* 1.2.3: Bàn làm việc số, cổng đăng nhập chung vào QLVB, QLCV */
 const PHAN_VUNG="persist:cuc2-qlvb-qlcv";
 const BG=fs.readFileSync(path.join(__dirname,"bg.js"),"utf8");
 const PB_CAU=JSON.parse(fs.readFileSync(path.join(__dirname,"manifest.json"),"utf8")).version;
@@ -30,11 +31,12 @@ function moCuaQL(url,hien){const id=soTab++;
     webPreferences:{partition:PHAN_VUNG,backgroundThrottling:false,contextIsolation:true,sandbox:true,spellcheck:false}});
   w.__id=id;w.__xem=!!hien;TAB.set(id,w);const wc=w.webContents;
   wc.on("did-start-loading",()=>baoTab(id,{status:"loading"}));
+  wc.on("did-navigate",(e,u)=>console.log("[c2] cửa sổ "+id+(w.isVisible()?" (hiện)":" (ẩn)")+" -> "+String(u).split("?")[0]));/* nhật ký trên máy, bỏ phần ?... */
   wc.on("did-stop-loading",()=>{w.__cho="";baoTab(id,{status:"complete"});if(w.isVisible())theoDoiDN(w);});
   wc.on("dom-ready",()=>{if(w.isVisible())theoDoiDN(w);});
   /* trang QLVB nặng, nhiều khung: không chờ tải xong hết; khi cửa sổ đang hiện thì xem lại mỗi 0,7 giây (chỉ xem trong máy, không gọi lên máy chủ) */
   const nhip=setInterval(()=>{if(!w.isDestroyed()&&w.isVisible())theoDoiDN(w);},700);
-  wc.setWindowOpenHandler(({url})=>{const h=hostCua(url);if(HOST_DUOC.includes(h)||/(^|\.)vksndtc\.gov\.vn$/.test(h)){moCuaQL(url,true);return {action:"deny"};}/* liên kết QLCV sang QLVB (có thể qua máy chủ đăng nhập chung của Ngành) mở trong phần mềm, cùng phiên */
+  wc.setWindowOpenHandler(({url})=>{const h=hostCua(url);console.log("[c2] mở cửa sổ mới -> "+String(url).split("?")[0]);if(HOST_DUOC.includes(h)||/(^|\.)vksndtc\.gov\.vn$/.test(h)){moCuaQL(url,true);return {action:"deny"};}/* liên kết QLCV sang QLVB (có thể qua máy chủ đăng nhập chung của Ngành) mở trong phần mềm, cùng phiên */
     if(/^https?:/.test(url))shell.openExternal(url);return {action:"deny"};});
   w.on("focus",()=>{w.__dung=Date.now();});
   w.on("hide",()=>{w.__xem=false;w.__canDN=false;w.__khongMK=0;});
@@ -69,7 +71,7 @@ async function theoDoiDN(w){if(w.isDestroyed()||w.__dangXet)return;w.__dangXet=t
     const mk=kq.some(x=>x&&x.mk),dl=kq.some(x=>x&&x.dl);
     if(mk&&!dl){w.__canDN=true;w.__khongMK=0;return;}
     const h=hostCua(wc.getURL());
-    if(w.__xem||!HOST_DUOC.includes(h)||wc.isWaitingForResponse()||!dau||!dau.san){w.__khongMK=0;return;}
+    if(w.__xem||(!HOST_DUOC.includes(h)&&h!==HOST_CONG)||wc.isWaitingForResponse()||!dau||!dau.san){w.__khongMK=0;return;}
     if(!dl&&(w.__khongMK=(w.__khongMK||0)+1)<2)return;/* có bảng dữ liệu thì chắc chắn đã vào; không thì đợi thêm một nhịp cho khỏi nhầm lúc trang đang chuyển */
     const daSan=!w.__canDN;const loai=h===HOST_DUOC[0]?"qlvb":"qlcv";const ten=await layTen(w);if(w.isDestroyed())return;
     if(w.__giu)w.hide();else w.close();
@@ -92,7 +94,7 @@ const chrome={
     onUpdated:{addListener:f=>NGHE_TAB.add(f),removeListener:f=>NGHE_TAB.delete(f)}},
   windows:{async update(){}} ,
   scripting:{async executeScript({target,func,args}){const w=TAB.get(target.tabId);if(!w||w.isDestroyed())throw new Error("Cửa sổ đã đóng");
-    const wc=w.webContents;if(!HOST_DUOC.includes(hostCua(wc.getURL())))throw new Error("Trang đang mở không phải QLVB/QLCV");/* như host_permissions của tiện ích */
+    const wc=w.webContents;{const h=hostCua(wc.getURL());if(!HOST_DUOC.includes(h)&&h!==HOST_CONG)throw new Error("Trang đang mở không phải QLVB/QLCV/Bàn làm việc số");}/* như host_permissions của tiện ích */
     const ma="("+func.toString()+")(..."+JSON.stringify(args||[])+")";
     const result=await wc.executeJavaScript(ma,true);return [{result}];}}};
 const KHO=()=>path.join(app.getPath("userData"),"cau-noi.json");
@@ -112,8 +114,8 @@ ipcMain.handle("c2",(e,m)=>new Promise(ok=>{
   try{const r=ngheTin({c2:m.c2,args:m.args||{}},{},tra);if(r!==true&&!xong)tra({ok:false,loi:"không có phản hồi"});}catch(err){tra({ok:false,loi:String(err&&err.message||err)});}}));
 ipcMain.on("c2pb",e=>{e.returnValue={phienBan:PB_CAU,ungDung:app.getVersion()};});
 /* nút "Đăng nhập QLVB/QLCV" trên trang Hôm nay */
-/* 1.2.3: QLVB không còn cho đăng nhập thẳng, chỉ vào từ QLCV: "Đăng nhập QLVB" mở QLCV; vào được QLCV thì cầu nối tự sang QLVB */
-ipcMain.handle("c2mo",(e,loai)=>{if(!chinh||e.sender!==chinh.webContents||!["qlvb","qlcv"].includes(loai))return false;hienQL("qlcv",false);return true;});
+/* 1.2.3: QLVB, QLCV không còn cho đăng nhập thẳng, vào từ Bàn làm việc số: nút Đăng nhập mở Bàn làm việc số; vào được thì cầu nối tự sang QLVB, QLCV */
+ipcMain.handle("c2mo",(e,loai)=>{if(!chinh||e.sender!==chinh.webContents||!["qlvb","qlcv"].includes(loai))return false;hienQL("cong",false);return true;});
 /* tên người đang đăng nhập QLVB, QLCV: đọc trên cửa sổ cầu nối đã vào được (ẩn cũng đọc được), không gọi lên máy chủ */
 ipcMain.handle("c2ten",async e=>{if(!chinh||e.sender!==chinh.webContents)return {};const kq={};
   for(const [loai,host] of [["qlvb",HOST_DUOC[0]],["qlcv",HOST_DUOC[1]]]){
@@ -123,16 +125,16 @@ ipcMain.handle("c2ten",async e=>{if(!chinh||e.sender!==chinh.webContents)return 
 async function dangXuatQL(){await session.fromPartition(PHAN_VUNG).clearStorageData();for(const w of TAB.values()){w.__giu=false;if(!w.isDestroyed())w.destroy();}TAB.clear();}
 ipcMain.handle("c2doi",async(e,loai)=>{if(!chinh||e.sender!==chinh.webContents||!["qlvb","qlcv"].includes(loai))return false;
   const r=await dialog.showMessageBox(chinh,{type:"question",buttons:["Đổi tài khoản","Thôi"],cancelId:1,defaultId:0,message:"Đăng xuất tài khoản QLVB, QLCV đang dùng trong phần mềm?",
-    detail:"Phần mềm xóa phiên đăng nhập đã lưu (cả QLVB và QLCV) rồi mở trang đăng nhập QLCV để anh/chị vào bằng tài khoản khác (QLVB vào qua QLCV)."});
-  if(r.response!==0)return false;await dangXuatQL();hienQL("qlcv",false);return true;});
+    detail:"Phần mềm xóa phiên đăng nhập đã lưu (cả QLVB và QLCV) rồi mở Bàn làm việc số để anh/chị đăng nhập bằng tài khoản khác."});
+  if(r.response!==0)return false;await dangXuatQL();hienQL("cong",false);return true;});
 
 /* ---------- cửa sổ chính ---------- */
 /* xem=true: mở để xem (menu Mở QLVB); false: mở để đăng nhập, vào được rồi thì tự ẩn */
-async function hienQL(loai,xem){const host=loai==="qlvb"?HOST_DUOC[0]:HOST_DUOC[1];
+async function hienQL(loai,xem){const host=loai==="qlvb"?HOST_DUOC[0]:loai==="cong"?HOST_CONG:HOST_DUOC[1];
   const id=(await chrome.storage.session.get(loai))[loai];let w=id&&TAB.get(id);
   if(!w||w.isDestroyed())w=[...TAB.values()].find(x=>!x.isDestroyed()&&x.__giu&&hostCua(x.webContents.getURL())===host);
   if(w){w.__xem=!!xem;w.__khongMK=0;w.show();if(w.isMinimized())w.restore();w.focus();return;}
-  const url=loai==="qlvb"?(await vm.runInContext("cfg()",ngu)).qlvbDs:"https://"+host+"/my-tasks/";
+  const url=loai==="qlvb"?(await vm.runInContext("cfg()",ngu)).qlvbDs:loai==="cong"?"https://"+host+"/dashboard/":"https://"+host+"/my-tasks/";
   const t=await chrome.tabs.create({url,active:true});const m=TAB.get(t.id);if(m)m.__xem=!!xem;await chrome.storage.session.set({[loai]:t.id});}
 async function luuHopDen(){const w=[...TAB.values()].filter(x=>!x.isDestroyed()&&hostCua(x.webContents.getURL())===HOST_DUOC[0]).sort((a,b)=>(b.__dung||0)-(a.__dung||0))[0];
   if(!w){dialog.showMessageBox(chinh,{type:"warning",message:"Chưa mở QLVB",detail:"Anh/chị vào Đăng nhập › Mở QLVB, mở trang văn bản đến cá nhân, rồi chọn lại mục này."});return;}
@@ -143,7 +145,7 @@ function taoMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([
     {label:"Tải lại (xóa bộ nhớ đệm)",accelerator:"CmdOrCtrl+F5",click:async()=>{await chinh.webContents.session.clearCache();moTrang();}},
     {type:"separator"},{role:"zoomIn",label:"Phóng to"},{role:"zoomOut",label:"Thu nhỏ"},{role:"resetZoom",label:"Cỡ chuẩn"},
     {type:"separator"},{role:"quit",label:"Thoát"}]},
-  {label:"Đăng nhập",submenu:[{label:"Mở QLVB",click:()=>hienQL("qlvb",true)},{label:"Mở QLCV",click:()=>hienQL("qlcv",true)},{type:"separator"},
+  {label:"Đăng nhập",submenu:[{label:"Mở Bàn làm việc số",click:()=>hienQL("cong",true)},{label:"Mở QLVB",click:()=>hienQL("qlvb",true)},{label:"Mở QLCV",click:()=>hienQL("qlcv",true)},{type:"separator"},
     {label:"Lưu trang QLVB đang mở làm hộp văn bản đến",click:luuHopDen},
     {label:"Dùng hộp văn bản đến mặc định",click:async()=>{await chrome.storage.local.remove("qlvbDs");dialog.showMessageBox(chinh,{type:"info",message:"Đã chuyển về trang văn bản đến cá nhân mặc định."});}},
     {type:"separator"},{label:"Đăng xuất QLVB, QLCV khỏi phần mềm",click:async()=>{const r=await dialog.showMessageBox(chinh,{type:"question",buttons:["Đăng xuất","Thôi"],cancelId:1,message:"Xóa phiên đăng nhập QLVB, QLCV đã lưu trong phần mềm?"});

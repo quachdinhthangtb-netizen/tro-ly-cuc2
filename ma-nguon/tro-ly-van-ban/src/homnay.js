@@ -68,9 +68,9 @@ function hnChia(){const ut=hnUuTien().map(x=>Object.assign({},x,{nhan:x.mo==="hn
   const nay=viec.filter(x=>x.muc==="nay"||x.muc==="gan"||(!x.h&&(x.km||x.nhan==="PHIEU"))),vuong=viec.filter(x=>x.muc==="qua"),sap=viec.filter(x=>!nay.includes(x)&&!vuong.includes(x));
   if(typeof gxChoGiao==="function"&&hnLaTP()){const n=gxChoGiao().length;if(n)nay.unshift({nhan:"GIAO",so:n+" văn bản",tieu:"mới đến, chờ giao cho cán bộ trong phòng",ly:"Giao xử lý →",mo:"MAN_GX=true;moTrang('ngoai')"});}
   (typeof BC_CHO!=="undefined"?BC_CHO:[]).forEach(c=>nay.push({nhan:"BC",so:"",tieu:"Đến kỳ "+String(c.ten||"").toLowerCase(),ly:"Tạo báo cáo →",mo:"taoBCDenKy('"+c.loai+"')"}));
-  /* một dòng duy nhất: QLVB chỉ vào được qua QLCV nên luôn là "Đăng nhập QLCV" */
+  /* một dòng duy nhất: QLVB, QLCV vào qua Bàn làm việc số nên chỉ có một nút đăng nhập */
   const dn=[];if(C2APP){const v=NOI.tt.qlvb,c2=NOI.tt.qlcv,hu=[v&&!v.ok&&"QLVB",c2&&!c2.ok&&"QLCV"].filter(Boolean);
-    if(hu.length)dn.push({nhan:"DN",so:"QLCV",tieu:(c2&&!c2.ok&&c2.canDN)||(v&&!v.ok&&v.canDN)?"cần đăng nhập QLCV (QLVB vào qua QLCV)":"chưa lấy được dữ liệu "+hu.join(", ")+": "+String(((c2&&!c2.ok?c2:v)||{}).loi||"").slice(0,90),ly:"Đăng nhập QLCV →",mo:"dangNhapQL('qlcv')"});}
+    if(hu.length)dn.push({nhan:"DN",so:hu.join(", "),tieu:(c2&&!c2.ok&&c2.canDN)||(v&&!v.ok&&v.canDN)?"cần đăng nhập Bàn làm việc số (để vào QLVB, QLCV)":"chưa lấy được dữ liệu "+hu.join(", ")+": "+String(((c2&&!c2.ok?c2:v)||{}).loi||"").slice(0,90),ly:"Đăng nhập →",mo:"dangNhapQL('qlcv')"});}
   return {nay,vuong:dn.concat(vuong),soQua:vuong.length,sap,ton:ut.filter(x=>x.cot==="ton"),biet:ut.filter(x=>x.cot==="biet")};}
 function hnDong(x){const [t,m]=HN_NHAN[x.nhan]||HN_NHAN.XLC,gap=x.muc==="qua"?"d":x.muc==="nay"?"v":"";
   return '<button class="hnDong" style="--m:'+m+'" onclick="'+x.mo+'" title="'+es(x.tieu||"")+'"><span class="nh">'+t+'</span>'+

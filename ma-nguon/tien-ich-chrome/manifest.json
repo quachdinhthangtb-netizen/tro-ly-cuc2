@@ -10,6 +10,7 @@
   ],
   "host_permissions": [
     "https://qlvb.vksndtc.gov.vn/*",
+    "https://banlamviecso.vksndtc.gov.vn/*",
     "https://qlcv.vksndtc.gov.vn/*"
   ],
   "background": {
