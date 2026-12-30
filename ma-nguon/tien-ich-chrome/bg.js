@@ -2,7 +2,7 @@
    Mỗi phần mềm dùng một tab ghim chạy nền, đăng nhập bằng phiên sẵn có của anh. Các hàm F_* chạy bên trong trang (world MAIN).
    Quy tắc: bỏ qua văn bản có độ mật; chỉ ghi lên QLCV (tạo việc, nạp tài liệu) khi phần mềm gửi yêu cầu do anh bấm nút. */
 const QLVB="https://qlvb.vksndtc.gov.vn",QLCV="https://qlcv.vksndtc.gov.vn",CONG="https://banlamviecso.vksndtc.gov.vn";/* 2.3: Bàn làm việc số, cổng đăng nhập chung vào QLVB, QLCV */
-const QLVB_DS_MD=QLVB+"/qlvbdh/main?IzL1Dx9w5BxmCEtw5A9c6Bnb=CEt1CzAwJyHx4yjbTq9vCBtuTt9fCcPbUo..&IyLlCc5f5w5fCES.=DBny4Y9y4B1V4ctk3yPbCY9aDz5Y3yPbCY9fCcPbUo..&CBAkTA9f5o..=m2296&4c9lTFLwDctm=2&6yXl=VAN_BAN_DEN_CA_NHAN&Cc9m=20&TFbm5B5xCcLw6B9k=0";
+const QLVB_DS_MD=QLVB+"/qlvbdh_vks/main?IzL1Dx9w5BxmCEtw5A9c6Bnb=CEt1CzAwJyHx4yjbTq9vCBtuTt9fCcPbUo..&IyLlCc5f5w5fCES.=DBny4Y9y4B1V4ctk3yPbCY9aDz5Y3yPbCY9fCcPbUo..&CBAkTA9f5o..=m2296&4c9lTFLwDctm=2&6yXl=VAN_BAN_DEN_CA_NHAN&Cc9m=20&TFbm5B5xCcLw6B9k=0";
 const cho=ms=>new Promise(r=>setTimeout(r,ms));
 async function cfg(){const c=await chrome.storage.local.get(["qlvbDs"]);return {qlvbDs:c.qlvbDs||QLVB_DS_MD};}
 
@@ -55,7 +55,16 @@ async function quaCong(tab,loai){const c=await cfg(),dich=loai==="qlvb"?c.qlvbDs
   console.log("[c2] Bàn làm việc số -> "+loai+":",r?(r.url?"liên kết "+duong(r.url):"bấm"):"không thấy",r&&r.chu||"");
   if(r&&r.url){await chrome.tabs.update(tab,{url:r.url});await choTai(tab);await cho(1500);}else if(r&&r.bam)await cho(6000);
   if(loai!=="qlvb"&&r&&r.url&&!await canDN(tab,"QLCV"))return r;
-  await chrome.tabs.update(tab,{url:dich});await choTai(tab);await cho(1000);if(loai==="qlvb")SONG.qlvb=Date.now();return r;}
+  /* QLVB vào từ Bàn làm việc số chạy ở đường dẫn khác (30/12/2026: /qlvbdh_vks/ thay /qlvbdh/): đổi hộp văn bản đến theo đường dẫn vừa tới, vào được thì lưu lại */
+  let toi=dich;if(loai==="qlvb"){let den="";try{den=(await chrome.tabs.get(tab)).url;}catch(e){}
+    try{const d=new URL(den),u=new URL(dich),moi=d.hostname.includes("qlvb")?d.pathname.split("/")[1]:"",cu=u.pathname.split("/")[1];
+      console.log("[c2] QLVB tới:",duong(den),"vào được:",!await canDN(tab,"QLVB"));
+      if(moi&&cu&&moi!==cu){u.pathname=u.pathname.replace("/"+cu+"/","/"+moi+"/");toi=u.href;console.log("[c2] QLVB đổi đường dẫn /"+cu+"/ -> /"+moi+"/");}}catch(e){}}
+  await chrome.tabs.update(tab,{url:toi});await choTai(tab);await cho(1000);
+  if(loai==="qlvb"){SONG.qlvb=Date.now();const ok=!await canDN(tab,"QLVB");console.log("[c2] hộp văn bản đến "+duong(toi)+(ok?": vào được":": chưa vào được"));
+    if(ok&&toi!==dich){await chrome.storage.local.set({qlvbDs:toi});console.log("[c2] đã lưu hộp văn bản đến mới");}
+    if(!ok){try{const m=await chay(tab,F_MENU);console.log("[c2] trang QLVB ("+m.url+", "+m.tieuDe+"):",JSON.stringify(m.menu.filter(x=>/văn bản|van_ban|VAN_BAN|đến/i.test(x.t+x.h)).slice(0,30)));}catch(e){}}}
+  return r;}
 /* có cửa sổ cùng phần mềm (QLVB/QLCV) khác đã vào được thì đưa tab này tới địa chỉ đó (cùng phiên) */
 async function dungCuaSo(tabId,ten){const goc=ten==="QLVB"?QLVB:QLCV;
   for(const o of (await chrome.tabs.query({url:goc+"/*"})).filter(x=>x.id!==tabId)){if(await canDN(o.id,ten))continue;
@@ -148,7 +157,7 @@ function F_QLVB_DOC(id,layTep,chiMo,vt,doMat){return (async()=>{const ngu=ms=>ne
     const r0=document.getElementById(id);if(r0&&(r0.getAttribute("do_mat")||"Thường").trim()!=="Thường")return {loi:"Văn bản có độ mật: không đọc."};
     const ds=await new Promise((ok,hong)=>{const tm=setTimeout(()=>hong(new Error("hết giờ")),20000);NEORemoting.getRSet('qlvb.van_ban_den.getFileAttachLst("'+fly+'","0")',x=>{clearTimeout(tm);ok(x);});});
     const tep=(typeof ds==="string"?JSON.parse(ds||"[]"):ds)||[];const f=tep.find(x=>/\.pdf$/i.test(x.name||"")&&String(x.is_phieu_trinh)!=="1")||tep.find(x=>/\.pdf$/i.test(x.name||""));
-    if(f&&f.hdd_file){const res=await fetch("/qlvbdh/viewfile?file="+encodeURIComponent(Base64_Coder.encode(f.hdd_file))+"&TFbm5O..="+encodeURIComponent(Base64_Coder.encode("vb"))+"&version="+Date.now(),{credentials:"include"});
+    if(f&&f.hdd_file){const res=await fetch("/"+(location.pathname.split("/")[1]||"qlvbdh")+"/viewfile?file="+encodeURIComponent(Base64_Coder.encode(f.hdd_file))+"&TFbm5O..="+encodeURIComponent(Base64_Coder.encode("vb"))+"&version="+Date.now(),{credentials:"include"});
       const u=new Uint8Array(await res.arrayBuffer());if(res.ok&&u.length>5&&String.fromCharCode(u[0],u[1],u[2],u[3])==="%PDF"){
         const d=await pdfjsLib.getDocument({data:u.slice()}).promise,t=[];for(let i=1;i<=d.numPages;i++){const c=await (await d.getPage(i)).getTextContent();let y=null,l="";
           c.items.forEach(it=>{const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3){t.push(l);l="";}l+=it.str;y=yy;});t.push(l);}
