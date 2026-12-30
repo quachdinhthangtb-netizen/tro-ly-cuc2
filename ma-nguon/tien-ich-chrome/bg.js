@@ -354,4 +354,7 @@ const THAO_TAC={
 
 chrome.runtime.onMessage.addListener((m,sender,tra)=>{if(!m||!m.c2)return;const f=THAO_TAC[m.c2];
   if(!f){tra({ok:false,loi:"Thao tác không có: "+m.c2});return;}
-  f(m.args||{}).then(d=>tra({ok:true,data:d}),e=>tra({ok:false,loi:e.message||String(e)}));return true;});
+  /* nhật ký trên máy: tên lệnh, thời gian, kết quả (không ghi nội dung văn bản) */
+  const T0=Date.now();console.log("[c2] lệnh "+m.c2+" bắt đầu");
+  f(m.args||{}).then(d=>{console.log("[c2] lệnh "+m.c2+" xong "+(Date.now()-T0)+" ms"+(d&&d.loi?" · báo: "+String(d.loi).slice(0,150):d&&d.text!=null?" · "+String(d.text).length+" ký tự, "+(d.cach||""):""));tra({ok:true,data:d});},
+    e=>{console.log("[c2] lệnh "+m.c2+" LỖI "+(Date.now()-T0)+" ms: "+String(e&&e.message||e).slice(0,200));tra({ok:false,loi:e.message||String(e)});});return true;});
