@@ -177,6 +177,15 @@ const WX=(()=>{
   const MM=56.7,RONG=Math.round((210-30-15)*MM);
   function r(t,o){o=o||{};
     return '<w:r><w:rPr>'+(o.b?'<w:b/><w:bCs/>':'')+(o.i?'<w:i/><w:iCs/>':'')+(o.sz?'<w:sz w:val="'+o.sz*2+'"/><w:szCs w:val="'+o.sz*2+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+x(t)+'</w:t></w:r>';}
+  /* chú thích cuối trang (footnote): trong chữ gõ ^[nội dung] ngay sau chữ cần chú thích; rc() đổi thành số chú thích của Word.
+     Các chú thích gom vào CC, goi() ghi ra word/footnotes.xml (cỡ chữ 12, số tự đánh). ccMoi() trước mỗi văn bản. */
+  let CC=null;
+  function rc(t,o){o=o||{};const s=String(t==null?"":t);if(!s.includes("^["))return r(s,o);let out="",i=0,m;const re=/\^\[([^\]]*)\]/g;
+    while((m=re.exec(s))){if(m.index>i)out+=r(s.slice(i,m.index),o);const nd=m[1].replace(/\s+/g," ").trim();
+      if(nd){CC=CC||[];CC.push(nd);out+='<w:r><w:rPr><w:vertAlign w:val="superscript"/>'+(o.sz?'<w:sz w:val="'+o.sz*2+'"/><w:szCs w:val="'+o.sz*2+'"/>':'')+'</w:rPr><w:footnoteReference w:id="'+CC.length+'"/></w:r>';}
+      i=re.lastIndex;}
+    if(i<s.length)out+=r(s.slice(i),o);return out;}
+  const ccMoi=()=>{CC=null;};
   function p(runs,o){o=o||{};
     const ppr='<w:pPr>'+(o.keep?'<w:keepNext/>':'')+(o.bdr?'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>':'')+
       (o.tabs?'<w:tabs>'+o.tabs.map(t=>'<w:tab w:val="left" w:pos="'+t+'"/>').join("")+'</w:tabs>':'')+
@@ -246,19 +255,24 @@ const WX=(()=>{
   const header=(soTrang)=>'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr '+NS+'><w:p><w:pPr><w:jc w:val="center"/></w:pPr>'+(soTrang?'<w:r><w:rPr><w:sz w:val="'+QU.coNoiDung*2+'"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="'+QU.coNoiDung*2+'"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val="'+QU.coNoiDung*2+'"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:sz w:val="'+QU.coNoiDung*2+'"/></w:rPr><w:t>2</w:t></w:r><w:r><w:rPr><w:sz w:val="'+QU.coNoiDung*2+'"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>':'')+'</w:p></w:hdr>';
   function tao(d){return goi(document(d),LOAI_VB[d.loai].tenNgan+" – "+(d.trichYeu||""));}
   /* đóng gói nội dung document.xml thành tệp .docx */
-  function goi(docXml,tieuDe){
-    return ZIP.ghi([
-      {ten:"[Content_Types].xml",dl:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/header2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'},
+  function goi(docXml,tieuDe){const cc=CC&&CC.length?CC:null;CC=null;
+    const ccTep=cc?[{ten:"word/footnotes.xml",dl:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:footnotes '+NS+'>'+
+        '<w:footnote w:type="separator" w:id="-1"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:separator/></w:r></w:p></w:footnote>'+
+        '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>'+
+        cc.map((t,i)=>'<w:footnote w:id="'+(i+1)+'"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr><w:r><w:rPr><w:vertAlign w:val="superscript"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:footnoteRef/></w:r><w:r><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve"> '+x(t)+'</w:t></w:r></w:p></w:footnote>').join("")+'</w:footnotes>'},
+      {ten:"word/settings.xml",dl:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings '+NS+'><w:footnotePr><w:footnote w:id="-1"/><w:footnote w:id="0"/></w:footnotePr></w:settings>'}]:[];
+    return ZIP.ghi(ccTep.concat([
+      {ten:"[Content_Types].xml",dl:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/header2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'+(cc?'<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>':'')+'</Types>'},
       {ten:"_rels/.rels",dl:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'},
       {ten:"docProps/core.xml",dl:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>'+x(tieuDe)+'</dc:title><dc:creator>Soạn thảo văn bản VKS</dc:creator></cp:coreProperties>'},
-      {ten:"word/_rels/document.xml.rels",dl:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdH1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdH2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header2.xml"/></Relationships>'},
+      {ten:"word/_rels/document.xml.rels",dl:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdH1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdH2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header2.xml"/>'+(cc?'<Relationship Id="rIdF" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/><Relationship Id="rIdT" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>':'')+'</Relationships>'},
       {ten:"word/document.xml",dl:docXml},
       {ten:"word/styles.xml",dl:styles()},
       {ten:"word/header1.xml",dl:header(false)},
       {ten:"word/header2.xml",dl:header(true)}
-    ]);
+    ]));
   }
-  return {tao,document,goi,phanDau,phanKy,sect,p,r,x,ke,RONG,MM};
+  return {tao,document,goi,phanDau,phanKy,sect,p,r,rc,ccMoi,x,ke,RONG,MM};
 })();
 
 /* ===== RÀ SOÁT THỂ THỨC (bộ quy tắc của phần mềm Soạn thảo, rà soát) ===== */

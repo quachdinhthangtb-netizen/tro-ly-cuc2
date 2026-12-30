@@ -224,10 +224,11 @@ function chuanDong(x){let t=String(x||"").replace(/\s+/g," ").trim();if(!t)retur
 const chuanND=n=>String(n||"").split("\n").map(x=>/^#\s/.test(x)?"# "+chuanDong(x.slice(2)).replace(/[.;:,]+$/,""):chuanDong(x)).filter(x=>x&&x!=="# ").join("\n");
 const boNhom=x=>String(x).replace(/^# /gm,"");
 function vanBC(bc){const M=mauCua(bc),L=["BÁO CÁO",...M.tieu(bc)];if(M.phu)L.push(M.phu(bc));L.push("");
-  mucXuat(bc).forEach(m=>{L.push(tieuMuc(m,bc)+(m.nghieng||""));if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)L.push(boNhom(n));}});L.push(M.ket(bc));return L.join("\n");}
+  mucXuat(bc).forEach(m=>{L.push(tieuMuc(m,bc)+(m.nghieng||""));if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)L.push(boNhom(n));}});L.push(M.ket(bc));const cc=[];const v=L.join("\n").replace(/\^\[([^\]]*)\]/g,(m,t)=>{t=t.trim();if(!t)return "";cc.push(t);return "("+cc.length+")";});
+  return v+(cc.length?"\n\nChú thích:\n"+cc.map((t,i)=>"("+(i+1)+") "+t).join("\n"):"");}
 
 /* ----- xuất Word (.docx) đúng mẫu: Times New Roman 14, lề 20-20-30-15 mm ----- */
-function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
+function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,rc=WX.rc,c={jc:"center"},sz=14;WX.ccMoi();/* rc: chữ có chú thích ^[...] thành footnote */
   const bang=(cot,hang)=>'<w:tbl><w:tblPr><w:tblW w:w="'+cot.reduce((a,b)=>a+b,0)+'" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+cot.map(x=>'<w:gridCol w:w="'+x+'"/>').join("")+'</w:tblGrid>'+hang.map(h=>'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+h.map((x,i)=>'<w:tc><w:tcPr><w:tcW w:w="'+cot[i]+'" w:type="dxa"/></w:tcPr>'+(x||'<w:p/>')+'</w:tc>').join("")+'</w:tr>').join("")+'</w:tbl>';
   const TRAI=Math.round(RONG*0.40),PHAI=RONG-TRAI,d=new Date();
   let trai;
@@ -241,9 +242,9 @@ function bcDocx(bc){const M=mauCua(bc),{p,r,ke,RONG}=WX,c={jc:"center"},sz=14;
   b+=ke(RONG,1500)+p("",{sau:120});
   const po={jc:"both",lui:567,truoc:0,sau:120,dong:276};/* NĐ 30: thụt đầu dòng 1 cm, cách đoạn tối thiểu 6pt, giãn dòng từ 1 dòng */
   mucXuat(bc).forEach(m=>{const t=tieuMuc(m,bc);
-    if(m.nhan){const n=boNhom(chuanND(ndMuc(bc,m)));const ds=n?n.split("\n"):[""];b+=p([r(t+" ",{sz}),r(ds[0],{sz})],po);ds.slice(1).forEach(x=>b+=p(r(x,{sz}),po));return;}
+    if(m.nhan){const n=boNhom(chuanND(ndMuc(bc,m)));const ds=n?n.split("\n"):[""];b+=p([r(t+" ",{sz}),rc(ds[0],{sz})],po);ds.slice(1).forEach(x=>b+=p(rc(x,{sz}),po));return;}
     b+=p([r(t,{sz,b:1}),m.nghieng?r(m.nghieng,{sz,i:1}):""],Object.assign({keep:1},po));
-    if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)n.split("\n").forEach(x=>b+=/^# /.test(x)?p(r(x.slice(2),{sz,i:1}),Object.assign({keep:1},po)):p(r(x,{sz}),po));}});
+    if(!m.trong){const n=chuanND(ndMuc(bc,m));if(n)n.split("\n").forEach(x=>b+=/^# /.test(x)?p(rc(x.slice(2),{sz,i:1}),Object.assign({keep:1},po)):p(rc(x,{sz}),po));}});
   b+=p(r(M.ket(bc),{sz}),Object.assign({},po,{truoc:120}));
   const ky=M.ky(bc).map(t=>p(r(t,{sz,b:1}),c)).join("")+[1,2,3,4].map(()=>p("",c)).join("")+p(r(bc.nguoiKy!=null?bc.nguoiKy:(M.nguoiKy||""),{sz,b:1}),c);
   const nn=M.noiNhan?p(r("Nơi nhận:",{sz:12,b:1,i:1}),{})+M.noiNhan.map(t=>p(r(t,{sz:11}),{})).join(""):"";
@@ -287,15 +288,18 @@ function veMotBC(bc){const d=bc.duLieu;if(!d)return '<div class="the"><div class
     '<div class="chiSo cvSo" style="margin-top:0">'+[["Tổng công việc",T.tong,""],["Hoàn thành",T.xong+" · "+pt(T.xong,T.tong)+"%",""],["Đang thực hiện",T.dang,""],["Quá hạn",T.qua,T.qua?"do":""]].map(x=>'<div class="the '+x[2]+'"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join("")+'</div>'+
     bangTH(bc)+bangNguoi(bc)+
     (canTH(bc)?'<div class="the"><div class="tt">Tỷ lệ hoàn thành theo đơn vị</div><div class="bcCot">'+rows.sort((a,b)=>b.xong/b.tong-a.xong/a.tong).map(x=>{const r=tl(x.xong,x.tong);return '<div class="bcDong"><span>'+es(x.donVi)+'</span><div class="bcThanh"><i style="width:'+(r*100).toFixed(1)+'%;background:'+mau(r)+'"></i></div><b>'+pt(x.xong,x.tong)+'%</b><small>'+x.xong+'/'+x.tong+(x.qua?' · <em>'+x.qua+' quá hạn</em>':"")+'</small></div>';}).join("")+'</div></div>':"")+
-    '<div class="the"><div class="tt">Nội dung theo mẫu <small>'+es(M.ten)+'</small></div><div class="bcMau">'+
+    '<div class="the"><div class="tt">Nội dung theo mẫu <small>'+es(M.ten)+'</small></div><p class="phu" style="margin:-4px 0 8px">Chú thích cuối trang: gõ <b>^[nội dung chú thích]</b> ngay sau chữ cần chú thích (hoặc bấm <b>¹ Chú thích</b>); xuất Word thành footnote, số tự đánh.</p><div class="bcMau">'+
       '<div class="bcTieu"><b>BÁO CÁO</b>'+M.tieu(bc).map(t=>'<b>'+es(t)+'</b>').join("")+(M.phu?'<i>'+es(M.phu(bc))+'</i>':"")+'</div>'+
       mucCua(bc).map(m=>{const t=tieuMuc(m,bc),n=m.trong?null:ndMuc(bc,m),tu=bc.nd&&bc.nd[m.k]!=null;
-        return '<div class="bcMuc '+(m.cap?"c1":m.sao?"sao":m.nhan?"nhan":"c2")+'"><div class="bcTMuc">'+es(t)+(m.nghieng?'<i>'+es(m.nghieng)+'</i>':"")+(tu?'<span class="bcNguon">đã sửa</span>':n?'<span class="bcNguon">điền sẵn</span>':"")+(m.trong?"":'<span class="bcAI">'+(bc.ndTruocAI&&bc.ndTruocAI[m.k]!=null?'<button class="btn sm" onclick="aiHoanMucBC(\''+bc.id+'\',\''+m.k+'\')">Hoàn tác</button>':'')+'<button class="btn sm aiNutX" onclick="aiMucBC(\''+bc.id+'\',\''+m.k+'\')" title="AI viết lại thành văn báo cáo, giữ nguyên số liệu">✦ AI</button></span>')+'</div>'+
+        return '<div class="bcMuc '+(m.cap?"c1":m.sao?"sao":m.nhan?"nhan":"c2")+'"><div class="bcTMuc">'+es(t)+(m.nghieng?'<i>'+es(m.nghieng)+'</i>':"")+(tu?'<span class="bcNguon">đã sửa</span>':n?'<span class="bcNguon">điền sẵn</span>':"")+(m.trong?"":'<span class="bcAI"><button class="btn sm" onclick="chenCC(this)" title="Chèn chú thích cuối trang (footnote) tại chỗ con trỏ: gõ nội dung vào giữa ^[ ]">¹ Chú thích</button>'+(bc.ndTruocAI&&bc.ndTruocAI[m.k]!=null?'<button class="btn sm" onclick="aiHoanMucBC(\''+bc.id+'\',\''+m.k+'\')">Hoàn tác</button>':'')+'<button class="btn sm aiNutX" onclick="aiMucBC(\''+bc.id+'\',\''+m.k+'\')" title="AI viết lại thành văn báo cáo, giữ nguyên số liệu">✦ AI</button></span>')+'</div>'+
           (m.trong?"":'<textarea class="inp bcNd" rows="2" placeholder="Nội dung…" oninput="suaMucBC(\''+bc.id+'\',\''+m.k+'\',this)">'+es(n)+'</textarea>')+'</div>';}).join("")+
       '<p class="bcKet">'+es(M.ket(bc))+'</p>'+
       '<div class="bcKy">'+(M.noiNhan?'<div class="nn"><b><i>Nơi nhận:</i></b>'+M.noiNhan.map(x=>'<div>'+es(x)+'</div>').join("")+'</div>':'<div></div>')+'<div class="ky">'+M.ky(bc).map(x=>'<b>'+es(x)+'</b>').join("")+'<input class="inp nho" style="margin-top:28px;text-align:center" placeholder="Họ tên người ký" value="'+es(bc.nguoiKy!=null?bc.nguoiKy:(M.nguoiKy||""))+'" oninput="suaKyBC(\''+bc.id+'\',this.value)"></div></div>'+
     '</div><div class="hang" style="margin-top:12px"><button class="btn '+(bc.trangThai==="da_trinh"?"":"pri")+'" onclick="trinhBC(\''+bc.id+'\')">'+(bc.trangThai==="da_trinh"?"✓ Đã trình ký · bỏ đánh dấu":"Đánh dấu đã trình ký")+'</button></div></div>';}
 function suaMucBC(id,k,el){const bc=BC().ds.find(x=>x.id===id);bc.nd=bc.nd||{};bc.nd[k]=el.value;el.style.height="auto";el.style.height=(el.scrollHeight+4)+"px";const s=el.parentNode.querySelector(".bcNguon");if(s)s.textContent="đã sửa";clearTimeout(suaMucBC.h);suaMucBC.h=setTimeout(luu,400);}
+/* chèn ^[ ] tại con trỏ của ô nội dung cùng mục, đặt con trỏ vào giữa để gõ chú thích */
+function chenCC(nut){const ta=nut.closest(".bcMuc").querySelector("textarea");if(!ta)return;const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;
+  ta.value=ta.value.slice(0,a)+"^[]"+ta.value.slice(b);ta.focus();ta.setSelectionRange(a+2,a+2);ta.dispatchEvent(new Event("input"));}
 function suaKyBC(id,v){const bc=BC().ds.find(x=>x.id===id);bc.nguoiKy=v;clearTimeout(suaKyBC.h);suaKyBC.h=setTimeout(luu,400);}
 function dienLaiBC(id){const bc=BC().ds.find(x=>x.id===id);if(bc.nd&&Object.keys(bc.nd).length&&!confirm("Điền lại toàn bộ từ số liệu? Các mục anh/chị đã sửa sẽ bị thay."))return;bc.nd={};luu();veBaoCao();}
 function doiDVBC(id,dv){const bc=BC().ds.find(x=>x.id===id);bc.donVi=dv;bc.ten=kyBC(bc.loai,bc.tu).ten+" · "+tenNganDV(dv);luu();layLaiBC(id);}
