@@ -24,8 +24,33 @@ async function denTrang(tabId,url,dieuKien,thamSo){/* chỉ điều hướng khi
   const ok=dieuKien?await chay(tabId,dieuKien,thamSo):false;if(ok)return;await chrome.tabs.update(tabId,{url});await choTai(tabId);await cho(800);}
 async function chay(tabId,func,args){const r=await chrome.scripting.executeScript({target:{tabId},world:"MAIN",func,args:args||[]});return r&&r[0]?r[0].result:undefined;}
 async function hienTab(tabId){const t=await chrome.tabs.update(tabId,{active:true});try{await chrome.windows.update(t.windowId,{focused:true});}catch(e){}}
-async function kiemDangNhap(tabId,ten){const can=await chay(tabId,()=>!!document.querySelector('input[type=password]')&&!document.querySelector('#dt_basic,tr.task-row,.kanban-column,#create-task-form'));
-  if(can){await hienTab(tabId);throw new Error("Anh đăng nhập "+ten+" ở tab vừa mở, rồi quay lại bấm lại.");}}
+/* 2.3 (30/12/2026): QLVB không còn cho đăng nhập thẳng, mọi tài khoản vào QLVB từ QLCV.
+   Tab QLVB chưa vào được (trang đăng nhập / trang báo khóa): mở QLCV (cần thì hiện để đăng nhập QLCV), tìm liên kết sang QLVB
+   trên trang QLCV, mở liên kết đó trong tab QLVB (cùng phiên), rồi quay về trang văn bản đến. Không đọc, không nhập mật khẩu. */
+async function canDN(tabId,ten){try{return await chay(tabId,qlvb=>{const hien=e=>!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length);
+    if(qlvb)return !document.querySelector('#dt_basic')&&!window.NEORemoting&&!window.DataRemoting;
+    return [...document.querySelectorAll('input[type=password]')].some(hien)&&!document.querySelector('#dt_basic,tr.task-row,.kanban-column,#create-task-form');},[ten==="QLVB"]);}
+  catch(e){return true;}/* đang ở trang khác (máy chủ đăng nhập chung...) thì coi như chưa vào được */}
+function F_TIM_QLVB(){const L=[...document.querySelectorAll('a,[onclick],button,[data-href],[data-url]')];
+  const lk=e=>e.getAttribute("href")||e.getAttribute("data-href")||e.getAttribute("data-url")||"";
+  const chu=e=>String(e.innerText||e.getAttribute("title")||e.getAttribute("aria-label")||"").replace(/\s+/g," ").trim();
+  const diem=e=>{const h=lk(e),t=chu(e);let u=null;try{u=new URL(h,location.href);}catch(x){}
+    if(u&&/qlvb/i.test(u.hostname))return 4;if(u&&u.hostname===location.hostname&&/qlvb/i.test(u.pathname+u.search))return 3;
+    if(/^(qlvb|quản lý văn bản|hệ thống quản lý văn bản|văn bản điều hành|quản lý văn bản và điều hành)\b/i.test(t)&&t.length<60)return 2;
+    if(/\bqlvb\b/i.test(t)&&t.length<40)return 1;return 0;};
+  const tot=L.map(e=>[e,diem(e)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0];if(!tot)return null;const e=tot[0],h=lk(e);let url="";
+  try{if(h&&!/^(javascript:|#)/i.test(h))url=new URL(h,location.href).href;}catch(x){}
+  if(url)return {url,chu:chu(e).slice(0,50)};e.click();return {bam:true,chu:chu(e).slice(0,50)};}
+async function quaQLCV(tabQlvb){const c=await cfg();const q=await layTab("qlcv",QLCV+"/my-tasks/");
+  if(await canDN(q,"QLCV")){await hienTab(q);throw new Error("Anh đăng nhập QLCV ở cửa sổ vừa mở. Vào được QLCV rồi phần mềm tự sang QLVB.");}
+  const r=await chay(q,F_TIM_QLVB);console.log("[c2] QLCV -> QLVB:",r?(r.url?"liên kết "+String(r.url).split("?")[0]:"bấm"):"không thấy liên kết",r&&r.chu||"");
+  if(r&&r.url){await chrome.tabs.update(tabQlvb,{url:r.url});await choTai(tabQlvb);await cho(1500);}else if(r&&r.bam)await cho(6000);
+  await chrome.tabs.update(tabQlvb,{url:c.qlvbDs});await choTai(tabQlvb);await cho(1000);SONG.qlvb=Date.now();return r;}
+async function kiemDangNhap(tabId,ten){if(!await canDN(tabId,ten))return;
+  if(ten==="QLVB"){console.log("[c2] QLVB chưa vào được, đi qua QLCV");const r=await quaQLCV(tabId);if(!await canDN(tabId,ten)){console.log("[c2] đã vào QLVB qua QLCV");return;}
+    const q=(await chrome.storage.session.get("qlcv")).qlcv;if(q)await hienTab(q);console.log("[c2] vẫn chưa vào được QLVB");
+    throw new Error(r?"Chưa vào được QLVB từ QLCV. Anh bấm vào mục QLVB trong cửa sổ QLCV vừa hiện, vào được QLVB rồi bấm lại.":"Không thấy liên kết sang QLVB trên trang QLCV. Anh bấm vào mục QLVB trong cửa sổ QLCV vừa hiện, vào được QLVB rồi bấm lại.");}
+  await hienTab(tabId);throw new Error("Anh đăng nhập "+ten+" ở tab vừa mở, rồi quay lại bấm lại.");}
 
 /* ---------- các hàm chạy trong trang QLVB ---------- */
 /* danh sách văn bản đến: mọi trang (50 dòng/trang), tatCa = lọc "Tất cả" thay vì "Chờ xử lý"; dừng ở toiDa dòng */

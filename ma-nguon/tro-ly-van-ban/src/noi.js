@@ -8,7 +8,8 @@ if(C2APP){NOI.co=true;NOI.ungDung=C2APP.ungDung||"";NOI.phienBan=C2APP.phienBan|
 /* trạng thái kết nối QLVB/QLCV theo lần gọi gần nhất: {ok, loi, at} */
 function ghiTT(he,ok,loi){const cu=NOI.tt[he];NOI.tt[he]={ok,canDN:!ok&&/đăng nhập/i.test(loi||""),loi:ok?"":String(loi||""),at:Date.now()};
   if((!cu||cu.ok!==ok)&&typeof TRANG!=="undefined"&&TRANG==="homnay"&&typeof veHomNay==="function")veHomNay();}
-function dangNhapQL(loai){if(C2APP&&C2APP.moDangNhap)C2APP.moDangNhap(loai);}
+/* chỉ còn đăng nhập QLCV (QLVB vào qua QLCV) */
+function dangNhapQL(loai){if(C2APP&&C2APP.moDangNhap)C2APP.moDangNhap("qlcv");}
 /* phần mềm máy báo vừa đăng nhập xong QLVB/QLCV (cửa sổ đăng nhập đã tự ẩn): lấy dữ liệu về luôn */
 /* Có thể vừa đổi sang tài khoản khác: lấy lại toàn bộ, thay danh sách cũ, và báo rõ kết quả */
 /* tên người đang đăng nhập QLVB/QLCV (phần mềm máy đọc trên trang QLVB/QLCV), hiện ở lời chào Trang chủ */
@@ -20,15 +21,18 @@ function xoaDuLieuTK(){const n=NG();n.qlvb={at:0,rows:[]};n.qlcv={at:0,rows:[],b
   if(TRANG==="homnay")veHomNay();else if(TRANG==="ngoai")veNgoai();}
 async function doiTK(loai){if(!(C2APP&&C2APP.doiTaiKhoan))return;if(await C2APP.doiTaiKhoan(loai)){xoaDuLieuTK();bao("Đã đăng xuất tài khoản cũ. Anh/chị đăng nhập tài khoản mới ở cửa sổ vừa mở.",8000,"xanh");}}
 if(C2APP&&C2APP.khiDangXuat)C2APP.khiDangXuat(()=>{xoaDuLieuTK();bao("Đã đăng xuất QLVB, QLCV khỏi phần mềm.",6000,"xanh");});
-if(C2APP&&C2APP.khiDaDangNhap)C2APP.khiDaDangNhap(async(loai,tenNguoi,daSan)=>{const ten=loai.toUpperCase();ghiTT(loai,true);ghiTen(loai,tenNguoi);
-  const nho=bao;let kq=null,loi="";bao("✓ "+(daSan?ten+" đang đăng nhập sẵn":"Đã đăng nhập "+ten)+(tenNguoi?": "+tenNguoi:"")+". Đang lấy dữ liệu về…",600000,"xanh");
+/* Từ 30/12/2026 QLVB chỉ vào được từ QLCV: đăng nhập QLCV xong thì lấy luôn văn bản QLVB (cầu nối 2.3.0 trở lên tự đi qua QLCV sang QLVB) */
+async function daDangNhap(loai,tenNguoi,daSan,quaCV){const ten=loai.toUpperCase();if(!quaCV)ghiTT(loai,true);ghiTen(loai,tenNguoi);
+  const nho=bao;let kq=null,loi="";bao(quaCV?"Đang sang QLVB qua QLCV, lấy văn bản đến…":"✓ "+(daSan?ten+" đang đăng nhập sẵn":"Đã đăng nhập "+ten)+(tenNguoi?": "+tenNguoi:"")+". Đang lấy dữ liệu về…",600000,"xanh");
   try{for(let i=0;i<240&&loai==="qlvb"&&DANGLAY;i++)await new Promise(r=>setTimeout(r,500));/* chờ lượt đồng bộ ngầm đang chạy xong */
     bao=(t)=>{if(/^(Bước|Đang|Có \d+ văn bản chờ)/.test(t))return;loi=t;};/* giữ thông báo đang lấy, ghi lại lỗi nếu có */
     kq=loai==="qlvb"?await layVB(false,true):await layCV(false);}catch(e){loi=e.message;}finally{bao=nho;}
   if(typeof TRANG!=="undefined"&&TRANG==="homnay")veHomNay();
   if(kq!=null){let them="";if(loai==="qlvb"&&typeof hnUuTien==="function"){try{const u=hnUuTien().filter(x=>x.cot==="xlc"||x.cot==="ph");const qua=u.filter(x=>x.muc==="qua").length;them=", "+u.length+" cần xử lý"+(qua?" ("+qua+" quá hạn)":"");}catch(e){}}
     capNhatTen();bao("✓ Đã lấy xong dữ liệu "+ten+(tenDN()?" ("+tenDN()+")":"")+": "+kq+(loai==="qlvb"?" văn bản đến":" công việc")+them+".",9000,"xanh");}
-  else bao("✗ Chưa lấy được dữ liệu "+ten+(loi&&!/^Xong/.test(loi)?": "+loi:"")+". Anh bấm \"Kiểm tra "+ten+"\" trên Trang chủ để thử lại.",12000,"do");});
+  else bao("✗ Chưa lấy được dữ liệu "+ten+(loi&&!/^Xong/.test(loi)?": "+loi:"")+".",12000,"do");
+  if(loai==="qlcv"&&kq!=null&&typeof soPB==="function"&&soPB(NOI.phienBan||"0")>=soPB("2.3.0")){await new Promise(r=>setTimeout(r,2500));await daDangNhap("qlvb","",true,true);}}
+if(C2APP&&C2APP.khiDaDangNhap)C2APP.khiDaDangNhap(daDangNhap);
 window.addEventListener("message",e=>{const r=e.data&&e.data.c2bRes;if(!r||!NOI.cho[r.id])return;const c=NOI.cho[r.id];delete NOI.cho[r.id];clearTimeout(c.hen);r.ok?c.ok(r.data):c.loi(new Error(r.loi||"lỗi không rõ"));});
 function goiNoi(op,args,thoiGian){if(NOI.nen)args=Object.assign({__nen:1},args||{});return new Promise((ok,loi)=>{const id="q"+(++NOI.seq)+Date.now();
   NOI.cho[id]={ok,loi,hen:setTimeout(()=>{delete NOI.cho[id];loi(new Error("HET_GIO"));},thoiGian||90000)};

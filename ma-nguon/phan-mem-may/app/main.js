@@ -34,7 +34,7 @@ function moCuaQL(url,hien){const id=soTab++;
   wc.on("dom-ready",()=>{if(w.isVisible())theoDoiDN(w);});
   /* trang QLVB nặng, nhiều khung: không chờ tải xong hết; khi cửa sổ đang hiện thì xem lại mỗi 0,7 giây (chỉ xem trong máy, không gọi lên máy chủ) */
   const nhip=setInterval(()=>{if(!w.isDestroyed()&&w.isVisible())theoDoiDN(w);},700);
-  wc.setWindowOpenHandler(({url})=>{const h=hostCua(url);if(HOST_DUOC.includes(h)){moCuaQL(url,true);return {action:"deny"};}
+  wc.setWindowOpenHandler(({url})=>{const h=hostCua(url);if(HOST_DUOC.includes(h)||/(^|\.)vksndtc\.gov\.vn$/.test(h)){moCuaQL(url,true);return {action:"deny"};}/* liên kết QLCV sang QLVB (có thể qua máy chủ đăng nhập chung của Ngành) mở trong phần mềm, cùng phiên */
     if(/^https?:/.test(url))shell.openExternal(url);return {action:"deny"};});
   w.on("focus",()=>{w.__dung=Date.now();});
   w.on("hide",()=>{w.__xem=false;w.__canDN=false;w.__khongMK=0;});
@@ -112,7 +112,8 @@ ipcMain.handle("c2",(e,m)=>new Promise(ok=>{
   try{const r=ngheTin({c2:m.c2,args:m.args||{}},{},tra);if(r!==true&&!xong)tra({ok:false,loi:"không có phản hồi"});}catch(err){tra({ok:false,loi:String(err&&err.message||err)});}}));
 ipcMain.on("c2pb",e=>{e.returnValue={phienBan:PB_CAU,ungDung:app.getVersion()};});
 /* nút "Đăng nhập QLVB/QLCV" trên trang Hôm nay */
-ipcMain.handle("c2mo",(e,loai)=>{if(!chinh||e.sender!==chinh.webContents||!["qlvb","qlcv"].includes(loai))return false;hienQL(loai,false);return true;});
+/* 1.2.3: QLVB không còn cho đăng nhập thẳng, chỉ vào từ QLCV: "Đăng nhập QLVB" mở QLCV; vào được QLCV thì cầu nối tự sang QLVB */
+ipcMain.handle("c2mo",(e,loai)=>{if(!chinh||e.sender!==chinh.webContents||!["qlvb","qlcv"].includes(loai))return false;hienQL("qlcv",false);return true;});
 /* tên người đang đăng nhập QLVB, QLCV: đọc trên cửa sổ cầu nối đã vào được (ẩn cũng đọc được), không gọi lên máy chủ */
 ipcMain.handle("c2ten",async e=>{if(!chinh||e.sender!==chinh.webContents)return {};const kq={};
   for(const [loai,host] of [["qlvb",HOST_DUOC[0]],["qlcv",HOST_DUOC[1]]]){
@@ -122,8 +123,8 @@ ipcMain.handle("c2ten",async e=>{if(!chinh||e.sender!==chinh.webContents)return 
 async function dangXuatQL(){await session.fromPartition(PHAN_VUNG).clearStorageData();for(const w of TAB.values()){w.__giu=false;if(!w.isDestroyed())w.destroy();}TAB.clear();}
 ipcMain.handle("c2doi",async(e,loai)=>{if(!chinh||e.sender!==chinh.webContents||!["qlvb","qlcv"].includes(loai))return false;
   const r=await dialog.showMessageBox(chinh,{type:"question",buttons:["Đổi tài khoản","Thôi"],cancelId:1,defaultId:0,message:"Đăng xuất tài khoản QLVB, QLCV đang dùng trong phần mềm?",
-    detail:"Phần mềm xóa phiên đăng nhập đã lưu (cả QLVB và QLCV) rồi mở trang đăng nhập "+loai.toUpperCase()+" để anh/chị vào bằng tài khoản khác."});
-  if(r.response!==0)return false;await dangXuatQL();hienQL(loai,false);return true;});
+    detail:"Phần mềm xóa phiên đăng nhập đã lưu (cả QLVB và QLCV) rồi mở trang đăng nhập QLCV để anh/chị vào bằng tài khoản khác (QLVB vào qua QLCV)."});
+  if(r.response!==0)return false;await dangXuatQL();hienQL("qlcv",false);return true;});
 
 /* ---------- cửa sổ chính ---------- */
 /* xem=true: mở để xem (menu Mở QLVB); false: mở để đăng nhập, vào được rồi thì tự ẩn */
