@@ -14,7 +14,7 @@ const dsVB=()=>(NG().qlvb||{}).rows||[],dsCV=()=>(NG().qlcv||{}).rows||[];
 const coViec=(v,cv)=>{if(!cv.length)return null;const so=boDau(v.soKH||"").replace(/\s/g,""),ty=boDau(v.trichYeu||"").replace(/^(cv gui cuc 2\s*)?(v\/v|ve viec)\s*/,"").slice(0,40);
   return cv.find(c=>{const t=boDau(c.title);return (so.length>3&&t.replace(/\s/g,"").includes(so))||(ty.length>15&&t.includes(ty.slice(0,28)));});};
 const chuaXL=v=>!/^Đã/.test(v.trangThai||"");
-const hanCua=v=>{const hs=NG().hs[v.id];return (hs&&hs.kq&&hs.kq.han)||ngayISO(v.han);};
+const hanCua=v=>{const hs=NG().hs[v.id],k=hs&&hs.kq;return hanLuiNam((k&&k.han)||ngayISO(v.han),(k&&k.ngay)||ngayISO(v.ngayVB));};
 const quaHan=v=>{const h=hanCua(v);return h&&h<homNay()&&chuaXL(v);};
 function buocCV(v){const hs=NG().hs[v.id]||{};return [!!hs.kq,!!hs.duThaoSua||!!hs.daChep,!!hs.qlcvId||!!coViec(v,dsCV()),!!hs.nap];}
 function nhanHan(h){if(!h)return '<span class="hanX">không ghi hạn</span>';const d=demLVcv(homNay(),h);
@@ -68,8 +68,11 @@ function tomTatCV(v,k){const ty=String((k&&k.trichYeu)||v.trichYeu||"").replace(
   return tenCQ(k.coQuan||v.donVi)+(k.nguoiKy?" ("+cvKyGon(k)+k.nguoiKy+" ký)":"")+" gửi văn bản "+(loai?"loại "+loai+" ":"")+"về việc "+ty.charAt(0).toLowerCase()+ty.slice(1)+"."+
     (yc?" Nội dung chính: "+(yc.length>260?yc.slice(0,257)+"…":yc):"")+(k.han?" Hạn: "+ngayVN(k.han)+(k.guiVe?", gửi về "+k.guiVe:"")+".":"");}
 function gopYTroLy(v,k,hs,cv,luong){const G=[],han=hanCua(v),toi=((CFG.toi||{}).ten||"").toLowerCase();
-  const ketThuc=(luong||[]).find(x=>/kết thúc/i.test(x.thaoTac));
-  if(ketThuc)G.push("Văn bản đã được "+ketThuc.nguoi+" kết thúc trên QLVB lúc "+ketThuc.luc+". Nếu phòng không còn việc phải làm, có thể bỏ qua.");
+  /* "Kết thúc" trên QLVB là người đó kết thúc PHẦN của mình, không phải cả văn bản: chỉ gợi ý bỏ qua khi chính anh kết thúc */
+  const laToi=laToiLuong(v),ktToi=(luong||[]).find(x=>/kết thúc/i.test(x.thaoTac)&&laToi(x)),ktKhac=!ktToi&&(luong||[]).find(x=>/kết thúc/i.test(x.thaoTac));
+  if(ktToi)G.push("Anh đã kết thúc văn bản này trên QLVB lúc "+ktToi.luc+". Nếu phòng không còn việc phải làm, có thể bỏ qua.");
+  else if(ktKhac&&chuaXL(v))G.push(ktKhac.nguoi+" đã kết thúc phần xử lý của mình lúc "+ktKhac.luc+"; văn bản vẫn đang chờ anh xử lý"+(v.vai==="XLC"?" (anh là xử lý chính)":"")+".");
+  if(k&&k.hanGhi&&k.han&&k.hanGhi!==k.han)G.push("Văn bản ghi hạn "+ngayVN(k.hanGhi)+", trước cả ngày văn bản: có thể bên gửi gõ nhầm năm, trợ lý hiểu là "+ngayVN(k.han)+". Nên kiểm tra lại với bên gửi.");
   if(v.vai==="XLC")G.push("Phòng là đơn vị xử lý chính: cần chủ trì dự thảo "+(k&&k.loaiYC==="y_kien"?"văn bản góp ý":"văn bản phúc đáp")+", trình lãnh đạo Cục ký"+(han?" trước hạn "+ngayVN(han):"")+". Theo Quy chế Cục 2, trình lãnh đạo Cục trong 05 ngày làm việc.");
   else if(v.vai==="PH")G.push("Phòng phối hợp"+(v.xlc?" (đơn vị chủ trì trên QLVB: "+v.xlc+")":"")+": gửi ý kiến cho đơn vị chủ trì sớm hơn hạn chung 1–2 ngày làm việc để kịp tổng hợp.");
   else if(v.vai==="DB")G.push("Văn bản để biết: đọc, lưu thông tin; không phải phúc đáp.");
@@ -85,10 +88,18 @@ function gopYTroLy(v,k,hs,cv,luong){const G=[],han=hanCua(v),toi=((CFG.toi||{}).
 /* chức vụ người ký: bỏ khi phần đọc từ PDF lẫn quốc hiệu, tên cơ quan (bản quét, chữ ký số) */
 function cvKyGon(k){const c=String(k&&k.chucVuKy||"").trim();if(!c||c.length>40||/cộng hòa|cộng hoà|chủ nghĩa|viện kiểm sát|độc lập/i.test(c))return "";return c.charAt(0)+c.slice(1).toLowerCase()+" ";}
 function tenToiCV(v){return ((laXLC(v)&&v.xlc)||(typeof CFG!=="undefined"&&CFG.daCaiDat&&CFG.toi&&CFG.toi.ten)||"").trim();}
-function theTomLuoc(v,hs,k,cv){const L=hs.luong||{},ds=L.ds;
-  const nguoiChuyen=ds&&ds.find(x=>/chuyển|trình/i.test(x.thaoTac));
-  const luongHTML=ds&&ds.length?'<ol class="tlLuong">'+ds.slice().reverse().map((x,i,a)=>{const cuoi=i===a.length-1,toi=tenToiCV(v);const ng=toi&&boDau(x.nguoi||"").includes(boDau(toi))?'<b class="tlToi">'+es(x.nguoi)+'</b>':'<b>'+es(x.nguoi)+'</b>';
-      return '<li class="'+(/kết thúc/i.test(x.thaoTac)?"xong ":"")+(cuoi?"cuoi":"cu")+'"><span>'+es(gioNgan(x.luc))+'</span>'+ng+'<em>'+es(x.thaoTac)+(cuoi?' <i class="tlDay">đang ở đây</i>':'')+'</em></li>';}).join("")+'</ol>':
+/* người trong một dòng luồng có phải anh (người đang đăng nhập / người cài đặt) không */
+function laToiLuong(v){const T=[tenToiCV(v),typeof CFG!=="undefined"&&CFG.toi&&CFG.toi.ten,typeof tenDN==="function"&&tenDN()].filter(Boolean).map(t=>boDau(String(t)).trim()).filter(t=>t.length>3);
+  return x=>{const n=boDau(x&&x.nguoi||"");return T.some(t=>n.includes(t));};}
+/* Mỗi dòng luồng QLVB là NGƯỜI LÀM thao tác (người gửi), không phải người đang giữ văn bản.
+   Văn bản còn trong hộp của anh, chưa xử lý thì thêm dòng cuối "đang ở anh"; anh đã chuyển đi thì không ghi "đang ở đây". */
+function theTomLuoc(v,hs,k,cv){const L=hs.luong||{},ds=L.ds,laToi=laToiLuong(v);
+  const iToi=ds?ds.map(laToi).lastIndexOf(true):-1;
+  const nguoiChuyen=ds&&ds.slice(iToi+1).find(x=>/chuyển|trình|giao/i.test(x.thaoTac)&&!laToi(x));
+  const dangToi=ds&&ds.length&&chuaXL(v)&&!laToi(ds[0]);
+  const luongHTML=ds&&ds.length?'<ol class="tlLuong">'+ds.slice().reverse().map((x,i,a)=>{const cuoi=!dangToi&&i===a.length-1;const ng=laToi(x)?'<b class="tlToi">'+es(x.nguoi)+'</b>':'<b>'+es(x.nguoi)+'</b>';
+      return '<li class="'+(/kết thúc/i.test(x.thaoTac)?"xong ":"")+(cuoi?"cuoi":"cu")+'"><span>'+es(gioNgan(x.luc))+'</span>'+ng+'<em>'+es(x.thaoTac)+(cuoi?' <i class="tlDay">mới nhất</i>':'')+'</em></li>';}).join("")+
+      (dangToi?'<li class="cuoi"><span>bây giờ</span><b class="tlToi">Anh</b><em>văn bản đang chờ anh xử lý <i class="tlDay">đang ở đây</i></em></li>':'')+'</ol>':
     '<p class="phu">'+(L.dang?"Đang lấy luồng xử lý trên QLVB…":es(L.loi||"Chưa lấy luồng."))+' <button class="btn sm" onclick="layLuong(\''+v.id+'\',1)">Lấy lại</button></p>';
   const G=gopYTroLy(v,k,hs,cv,ds);
   const ty=String(v.trichYeu||"").replace(/^CV gửi Cục 2\s*/i,"").replace(/^V\/v\s*/i,"");

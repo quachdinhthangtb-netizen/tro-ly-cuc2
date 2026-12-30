@@ -42,6 +42,8 @@ const CAU2={
   async qlvb_luong(a){const id=String((a&&(a.flyid||a.id))||"").replace(/\D/g,"");if(!id)return {loi:"Thiếu mã văn bản"};
     const r=await goiNoi("qlvb_goi",{lenh:[{o:"NEORemoting",m:"getRSet",cmd:'qlvb.van_ban_den.getListActLog("'+id+'")'}]},30000);const k=(r.kq||[])[0]||{};if(k.loi)throw new Error(k.loi);
     let L=[];try{L=typeof k.kq==="string"?JSON.parse(k.kq||"[]"):(k.kq||[]);}catch(e){return {loi:"Không đọc được luồng"};}
+    /* chẩn đoán: chỉ ghi TÊN các trường (không ghi giá trị) để biết QLVB có trường người nhận, ý kiến hay không */
+    if(L[0]&&!window.__c2LuongKhoa){window.__c2LuongKhoa=1;console.log("[C2] luồng QLVB, các trường: "+Object.keys(L[0]).join(", "));}
     return {luong:L.map(x=>({luc:x.updated_date||"",nguoi:x.full_name||x.updated_by||"",thaoTac:x.action||""}))};},
   async _qlcv(ds,song){const r=await goiNoi("qlcv_lay",{ds,song},120000);return (r.kq||[]).map(k=>{if(k.loi)throw new Error(k.loi);return k;});},
   async _dsDV(mau,boCuc){const [k]=await CAU2._qlcv(["/reports/statistics/"]);const d=new DOMParser().parseFromString(String(k.kq||""),"text/html");

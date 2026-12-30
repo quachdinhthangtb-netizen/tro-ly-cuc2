@@ -5,6 +5,8 @@ const HOA="A-ZĐÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀ
 const laChuHoa=s=>s===s.toUpperCase()&&/[A-ZĐ]/.test(boDau(s).toUpperCase())&&s!==s.toLowerCase();
 const ngayTuSo=(d,m,y)=>y+"-"+pad(m)+"-"+pad(d);
 const isoTuVN=s=>{const m=String(s||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?ngayTuSo(m[1],m[2],m[3]):"";};
+/* hạn ghi trước ngày văn bản (gõ nhầm năm dịp cuối năm: văn bản 29/12/2026 ghi "trước 08/01/2026") thì hiểu là năm sau, nếu năm sau rơi trong 120 ngày kể từ ngày văn bản */
+const hanLuiNam=(h,ngay)=>{if(!h||!ngay||h>=ngay)return h;const n=(+h.slice(0,4)+1)+h.slice(4);return n>=ngay&&(new Date(n)-new Date(ngay))/864e5<=120?n:h;};
 
 function phanTichCV(text,meta){meta=meta||{};const goc=String(text||"").replace(/\r/g,"");
   const dong=goc.split("\n").map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);const kq={canhBao:[]};
@@ -44,7 +46,7 @@ function phanTichCV(text,meta){meta=meta||{};const goc=String(text||"").replace(
   /* hạn phúc đáp */
   const mh=than.match(/(?:trước|chậm nhất|không muộn hơn)\s+(?:ngày\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
   kq.hanVB=mh?ngayTuSo(mh[1],mh[2],mh[3]):(/trong ngày/i.test(than)?(isoTuVN(meta.ngayDen)||homNay()):"");
-  kq.hanQLVB=isoTuVN(meta.han);kq.han=kq.hanVB||kq.hanQLVB;
+  kq.hanQLVB=isoTuVN(meta.han);kq.hanGhi=kq.hanVB||kq.hanQLVB;kq.han=hanLuiNam(kq.hanGhi,kq.ngay||isoTuVN(meta.ngayVB));
   /* tài liệu kèm theo */
   const mk=than.match(/\(([^()]*kèm theo[^()]*)\)/i)||than.match(/(?:gửi )?kèm theo[^.]*?:\s*([^.]+)/i);kq.kemTheo=mk?mk[1].trim():"";
   /* người ký: sau Nơi nhận, dòng chữ hoa là chức vụ, dòng tên riêng cuối cùng là người ký */
