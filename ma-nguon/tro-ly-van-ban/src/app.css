@@ -757,3 +757,5 @@ body.nenToi:has(.tk) .chinh,body.nenToi:has(.tk),body.nenToi:has(.tk) .dau{backg
 .gxThe .gxTy.nut{cursor:pointer}.gxThe .gxTy.nut:hover{color:#0B4FA0;text-decoration:underline}
 .gxXongThe{opacity:.78;background:#F6FAF7!important;border-color:#CFE6D6!important}.gxXongThe .gxTy{font-size:15px;margin:4px 0}
 .gxDaXL{display:inline-block;background:#2E7D32;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-right:8px}
+
+.dongHo.blvs.lech{background:#FDECEC;color:#B42318;border-color:#F5B5B0;font-weight:700}

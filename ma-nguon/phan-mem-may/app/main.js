@@ -31,6 +31,11 @@ function moCuaQL(url,hien){const id=soTab++;
     webPreferences:{partition:PHAN_VUNG,backgroundThrottling:false,contextIsolation:true,sandbox:true,spellcheck:false}});
   w.__id=id;w.__xem=!!hien;TAB.set(id,w);const wc=w.webContents;
   wc.on("did-start-loading",()=>baoTab(id,{status:"loading"}));
+  /* Vừa qua trang đăng nhập SSO rồi về Bàn làm việc số (đăng nhập mới, có thể là người khác): bỏ phiên QLVB, QLCV đã lưu
+     để lần vào sau QLVB, QLCV xác thực lại theo tài khoản Bàn làm việc số. Tránh QLVB còn phiên của người trước. */
+  wc.on("did-navigate",(e,u)=>{const h=hostCua(u);let duong="";try{duong=new URL(u).pathname;}catch(_){}
+    if(/^sso\./.test(h)&&/\/authenticationendpoint\/login/i.test(duong))DN_SSO=Date.now();/* chỉ trang nhập tài khoản, không tính lượt chuyển qua SSO tự động */
+    else if(DN_SSO&&h===HOST_CONG){DN_SSO=0;boPhienQL();}});
   wc.on("did-navigate",(e,u)=>console.log("[c2] cửa sổ "+id+(w.isVisible()?" (hiện)":" (ẩn)")+" -> "+String(u).split("?")[0]));/* nhật ký trên máy, bỏ phần ?... */
   wc.on("did-stop-loading",()=>{w.__cho="";baoTab(id,{status:"complete"});if(w.isVisible())theoDoiDN(w);});
   wc.on("dom-ready",()=>{if(w.isVisible())theoDoiDN(w);});
@@ -121,6 +126,11 @@ ipcMain.handle("c2ten",async e=>{if(!chinh||e.sender!==chinh.webContents)return 
   for(const [loai,host] of [["qlvb",HOST_DUOC[0]],["qlcv",HOST_DUOC[1]]]){
     const ds=[...TAB.values()].filter(x=>!x.isDestroyed()&&hostCua(x.webContents.getURL())===host);
     for(const w of ds){const t=await layTen(w);if(t){kq[loai]=t;break;}}}return kq;});
+let DN_SSO=0;
+/* chỉ xóa cookie của qlvb., qlcv. (không đụng phiên SSO, Bàn làm việc số); không đọc giá trị cookie */
+async function boPhienQL(){const ck=session.fromPartition(PHAN_VUNG).cookies;let n=0;
+  try{for(const h of HOST_DUOC){for(const c of await ck.get({domain:h})){await ck.remove("https://"+String(c.domain||h).replace(/^\./,"")+(c.path||"/"),c.name).then(()=>n++,()=>{});}}await ck.flushStore();}catch(e){}
+  console.log("[c2] đăng nhập Bàn làm việc số mới: bỏ "+n+" cookie phiên QLVB, QLCV cũ");}
 /* nút "Đổi tài khoản": xóa phiên đăng nhập đã lưu rồi mở trang đăng nhập */
 async function dangXuatQL(){await session.fromPartition(PHAN_VUNG).clearStorageData();for(const w of TAB.values()){w.__giu=false;if(!w.isDestroyed())w.destroy();}TAB.clear();}
 ipcMain.handle("c2doi",async(e,loai)=>{if(!chinh||e.sender!==chinh.webContents||!["qlvb","qlcv"].includes(loai))return false;

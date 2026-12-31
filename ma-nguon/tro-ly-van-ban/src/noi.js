@@ -13,9 +13,9 @@ function dangNhapQL(loai){if(C2APP&&C2APP.moDangNhap)C2APP.moDangNhap("qlcv");}
 /* phần mềm máy báo vừa đăng nhập xong QLVB/QLCV (cửa sổ đăng nhập đã tự ẩn): lấy dữ liệu về luôn */
 /* Có thể vừa đổi sang tài khoản khác: lấy lại toàn bộ, thay danh sách cũ, và báo rõ kết quả */
 /* tên người đang đăng nhập QLVB/QLCV (phần mềm máy đọc trên trang QLVB/QLCV), hiện ở lời chào Trang chủ */
-function tenDN(){const t=NG().tenDN||{};return t.qlvb||t.qlcv||"";}
+function tenDN(){const t=NG().tenDN||{};return t.qlcv||t.qlvb||"";}/* tên Bàn làm việc số (báo về như QLCV) trước: QLVB có thể còn phiên cũ */
 function ghiTen(loai,ten){if(!ten)return;const n=NG();n.tenDN=n.tenDN||{};if(n.tenDN[loai]!==ten){n.tenDN[loai]=ten;luu();}}
-async function capNhatTen(){if(!(C2APP&&C2APP.layTen))return;try{const r=await C2APP.layTen()||{};ghiTen("qlvb",r.qlvb);ghiTen("qlcv",r.qlcv);if(TRANG==="homnay")veHomNay();}catch(e){}}
+async function capNhatTen(){if(!(C2APP&&C2APP.layTen))return;try{const r=await C2APP.layTen()||{};ghiTen("qlvb",r.qlvb);ghiTen("qlcv",r.qlcv);const T=NG().tenDN||{};if(T.qlvb&&T.qlcv&&boDau(T.qlvb).trim()!==boDau(T.qlcv).trim())bao("⚠ QLVB đang giữ phiên của "+T.qlvb+", khác tài khoản Bàn làm việc số ("+T.qlcv+"). Văn bản vừa lấy là của "+T.qlvb+". Bấm nút đỏ góc phải để đăng nhập lại.",20000);if(typeof veChung==="function")try{veChung();}catch(e){}if(TRANG==="homnay")veHomNay();}catch(e){}}
 /* Đổi tài khoản: phần mềm máy xóa phiên đăng nhập; trang xóa danh sách của tài khoản cũ để người sau không thấy */
 function xoaDuLieuTK(){const n=NG();n.qlvb={at:0,rows:[]};n.qlcv={at:0,rows:[],bang:[]};n.tenDN={};NOI.tt={};luu();
   if(TRANG==="homnay")veHomNay();else if(TRANG==="ngoai")veNgoai();}
