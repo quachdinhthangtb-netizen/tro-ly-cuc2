@@ -6,7 +6,7 @@ const NOI={co:false,phienBan:"",seq:0,cho:{},tt:{}};
 const C2APP=(()=>{try{return window.top.C2APP||null;}catch(e){return null;}})();
 if(C2APP){NOI.co=true;NOI.ungDung=C2APP.ungDung||"";NOI.phienBan=C2APP.phienBan||"";}
 /* trạng thái kết nối QLVB/QLCV theo lần gọi gần nhất: {ok, loi, at} */
-function ghiTT(he,ok,loi){const cu=NOI.tt[he];NOI.tt[he]={ok,canDN:!ok&&/đăng nhập/i.test(loi||""),loi:ok?"":String(loi||""),at:Date.now()};
+function ghiTT(he,ok,loi){const cu=NOI.tt[he];/* lõi 1.2.3: QLVB/QLCV bị đẩy về trang đăng nhập SSO thì báo "không phải QLVB/QLCV": hiểu là hết phiên */if(!ok&&/không phải QLVB\/QLCV/i.test(loi||""))loi="Phiên đã hết: anh đăng nhập lại Bàn làm việc số";NOI.tt[he]={ok,canDN:!ok&&/đăng nhập/i.test(loi||""),loi:ok?"":String(loi||""),at:Date.now()};
   if((!cu||cu.ok!==ok)&&typeof TRANG!=="undefined"&&TRANG==="homnay"&&typeof veHomNay==="function")veHomNay();}
 /* một nút đăng nhập: phần mềm máy 1.2.3 mở Bàn làm việc số (cổng chung vào QLVB, QLCV); bản cũ mở QLCV */
 function dangNhapQL(loai){if(C2APP&&C2APP.moDangNhap)C2APP.moDangNhap("qlcv");}

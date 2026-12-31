@@ -94,7 +94,7 @@ const chrome={
     onUpdated:{addListener:f=>NGHE_TAB.add(f),removeListener:f=>NGHE_TAB.delete(f)}},
   windows:{async update(){}} ,
   scripting:{async executeScript({target,func,args}){const w=TAB.get(target.tabId);if(!w||w.isDestroyed())throw new Error("Cửa sổ đã đóng");
-    const wc=w.webContents;{const h=hostCua(wc.getURL());if(!HOST_DUOC.includes(h)&&h!==HOST_CONG)throw new Error("Trang đang mở không phải QLVB/QLCV/Bàn làm việc số");}/* như host_permissions của tiện ích */
+    const wc=w.webContents;{const h=hostCua(wc.getURL());if(!HOST_DUOC.includes(h)&&h!==HOST_CONG)throw new Error(/^sso\./.test(h)?"Phiên đã hết: anh đăng nhập lại Bàn làm việc số":"Trang đang mở không phải QLVB/QLCV/Bàn làm việc số");}/* như host_permissions của tiện ích */
     const ma="("+func.toString()+")(..."+JSON.stringify(args||[])+")";
     const result=await wc.executeJavaScript(ma,true);return [{result}];}}};
 const KHO=()=>path.join(app.getPath("userData"),"cau-noi.json");
