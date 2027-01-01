@@ -21,7 +21,7 @@ MOPHONG.qlcv_tonghop=a=>({tu:a.tu,den:a.den,giaHan:[],dv:MAU_TK.filter(r=>!/\(C�
 MOPHONG.qlcv_thongke=a=>{const k=a.tu.slice(0,7)===a.den.slice(0,7)&&a.den.slice(8)>="28"?1:.27;return {rows:MAU_TK.map(r=>({donVi:r[0],tong:Math.round(r[1]*k),xong:Math.round(r[2]*k),dang:Math.round(r[3]*k),qua:Math.round(r[4]*k)})),tu:a.tu,den:a.den};};
 
 function soLieuVB(k){const vb=((DB.ngoai||{}).qlvb||{}).rows||[];const trong=vb.filter(v=>{const n=isoTuVN(v.ngayDen);return n>=k.tu&&n<=k.den;});
-  return {tong:trong.length,xong:trong.filter(v=>/^Đã/.test(v.trangThai||"")).length,qua:trong.filter(v=>{const h=isoTuVN(v.han);return h&&h<homNay()&&!/^Đã/.test(v.trangThai||"");}).length,
+  return {tong:trong.length,xong:trong.filter(v=>/^Đã/.test(v.trangThai||"")).length,qua:trong.filter(v=>{const h=hanLuiNam(isoTuVN(v.han),isoTuVN(v.ngayVB));return h&&h<homNay()&&!/^Đã/.test(v.trangThai||"");}).length,
     theoDV:Object.entries(trong.reduce((a,v)=>{a[v.donVi]=(a[v.donVi]||0)+1;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,5),phamVi:vb.length?"văn bản đến trong hộp QLVB của tài khoản đang dùng":"chưa lấy dữ liệu QLVB"};}
 function viecTrongKy(k){const cv=((DB.ngoai||{}).qlcv||{}).rows||[];return cv.filter(c=>{const h=isoTuVN(c.han);return h>=k.tu&&h<=k.den;});}
 /* việc kỳ tới: báo cáo một phòng lấy việc chưa xong của cả phòng; thiếu thì thêm việc của tài khoản đang dùng */

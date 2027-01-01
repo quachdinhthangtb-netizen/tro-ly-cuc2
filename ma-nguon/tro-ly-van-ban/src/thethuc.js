@@ -35,7 +35,7 @@ const TRUONG_CHUNG=[
   {id:"so",nhan:"Số",goiY:"Để trống khi là dự thảo",ngan:1},
   {id:"kyHieu",nhan:"Ký hiệu",goiY:"",ngan:1,inHoa:1,bb:1},
   {id:"diaDanh",nhan:"Địa danh",goiY:"Hà Nội",ngan:1,bb:1},
-  {id:"ngay",nhan:"Ngày",goiY:"để trống",ngan:1},{id:"thang",nhan:"Tháng",goiY:"để trống",ngan:1},{id:"nam",nhan:"Năm",goiY:"2026",ngan:1}
+  {id:"ngay",nhan:"Ngày",goiY:"để trống",ngan:1},{id:"thang",nhan:"Tháng",goiY:"để trống",ngan:1},{id:"nam",nhan:"Năm",goiY:String(new Date().getFullYear()),ngan:1}
 ];
 const LOAI_VB={
   congvan:{
