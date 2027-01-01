@@ -209,7 +209,7 @@ function veTTDB(){const e=document.getElementById("ttDB");if(e)e.textContent=DAN
 function veNgoaiNen(nen){if(TRANG!=="ngoai")return;if(!nen){veNgoai();return;}
   const a=document.activeElement;if(CV_TAP||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest("#trang")))return;
   const y=window.scrollY;veNgoai();window.scrollTo(0,y);}
-async function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false)return;NOI.nen=true;try{await layVB(true);await layCV(true);}finally{NOI.nen=false;}capNhatTen();if(TRANG==="homnay")veHomNay();}
+async function tuDongBo(){if(!NOI.co||CFG.tuDongBo===false||(typeof DN_DANG!=="undefined"&&DN_DANG>0))return;/* đang lấy sau đăng nhập thì thôi lượt ngầm */NOI.nen=true;try{await layVB(true);await layCV(true);}finally{NOI.nen=false;}capNhatTen();if(TRANG==="homnay")veHomNay();}
 setInterval(tuDongBo,15*60000);
 async function layCV(nen){const r=nen?await thaoTac("qlcv_ds",{},90000).catch(()=>null):await chay("Đang lấy công việc từ QLCV",()=>thaoTac("qlcv_ds",{},90000));if(!r||!r.rows)return;
   const n=NG();n.qlcv={at:Date.now(),rows:r.rows,bang:r.bang||[]};const dem={};r.rows.forEach(c=>{if(c.nguoiGiao)dem[c.nguoiGiao]=(dem[c.nguoiGiao]||0)+1;});

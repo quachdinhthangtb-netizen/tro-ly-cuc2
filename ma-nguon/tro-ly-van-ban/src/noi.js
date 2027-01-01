@@ -22,16 +22,23 @@ function xoaDuLieuTK(){const n=NG();n.qlvb={at:0,rows:[]};n.qlcv={at:0,rows:[],b
 async function doiTK(loai){if(!(C2APP&&C2APP.doiTaiKhoan))return;if(await C2APP.doiTaiKhoan(loai)){xoaDuLieuTK();bao("Đã đăng xuất tài khoản cũ. Anh/chị đăng nhập tài khoản mới ở cửa sổ vừa mở.",8000,"xanh");}}
 if(C2APP&&C2APP.khiDangXuat)C2APP.khiDangXuat(()=>{xoaDuLieuTK();bao("Đã đăng xuất QLVB, QLCV khỏi phần mềm.",6000,"xanh");});
 /* Từ 30/12/2026 QLVB, QLCV chỉ vào được từ Bàn làm việc số: đăng nhập xong (báo về như QLCV) thì lấy QLCV rồi lấy luôn văn bản QLVB (cầu nối 2.3.0 trở lên tự đi qua Bàn làm việc số) */
-async function daDangNhap(loai,tenNguoi,daSan,quaCV){const ten=loai.toUpperCase();if(!quaCV)ghiTT(loai,true);ghiTen(loai,tenNguoi);
+/* Đăng nhập xong: làm TUẦN TỰ từng lượt (QLCV rồi QLVB), chờ đồng bộ ngầm đang chạy xong, không để hai việc cùng đi qua cửa sổ Bàn làm việc số.
+   Báo trùng (cửa sổ báo đăng nhập 2 lần liền) trong 5 giây thì bỏ. */
+let DN_CHUOI=Promise.resolve(),DN_DANG=0,DN_CUOI={};
+function daDangNhap(loai,tenNguoi,daSan,quaCV){const k=loai+(quaCV?"q":"");if(!quaCV&&DN_CUOI[k]&&Date.now()-DN_CUOI[k]<5000)return DN_CHUOI;DN_CUOI[k]=Date.now();
+  DN_DANG++;DN_CHUOI=DN_CHUOI.then(()=>daDangNhap1(loai,tenNguoi,daSan,quaCV)).catch(e=>console.log("[C2] đăng nhập lỗi: "+(e&&e.message||e))).finally(()=>{DN_DANG--;});return DN_CHUOI;}
+async function daDangNhap1(loai,tenNguoi,daSan,quaCV){const ten=loai.toUpperCase();if(!quaCV)ghiTT(loai,true);ghiTen(loai,tenNguoi);
   const nho=bao;let kq=null,loi="";bao(quaCV?"Đang sang QLVB qua Bàn làm việc số, lấy văn bản đến…":"✓ "+(daSan?ten+" đang đăng nhập sẵn":"Đã đăng nhập "+ten)+(tenNguoi?": "+tenNguoi:"")+". Đang lấy dữ liệu về…",600000,"xanh");
-  try{for(let i=0;i<240&&loai==="qlvb"&&DANGLAY;i++)await new Promise(r=>setTimeout(r,500));/* chờ lượt đồng bộ ngầm đang chạy xong */
+  try{for(let i=0;i<240&&(DANGLAY||NOI.nen);i++)await new Promise(r=>setTimeout(r,500));/* chờ lượt đồng bộ ngầm đang chạy xong (cả QLVB và QLCV) */
     bao=(t)=>{if(/^(Bước|Đang|Có \d+ văn bản chờ)/.test(t))return;loi=t;};/* giữ thông báo đang lấy, ghi lại lỗi nếu có */
     kq=loai==="qlvb"?await layVB(false,true):await layCV(false);}catch(e){loi=e.message;}finally{bao=nho;}
+  console.log("[C2] sau đăng nhập, "+ten+(kq!=null?": lấy được "+kq:": CHƯA lấy được – "+String(loi||"không rõ").slice(0,160)));/* nhật ký trên máy: chỉ số lượng, lỗi */
   if(typeof TRANG!=="undefined"&&TRANG==="homnay")veHomNay();if(typeof veChung==="function")try{veChung();}catch(e){}
   if(kq!=null){let them="";if(loai==="qlvb"&&typeof hnUuTien==="function"){try{const u=hnUuTien().filter(x=>x.cot==="xlc"||x.cot==="ph");const qua=u.filter(x=>x.muc==="qua").length;them=", "+u.length+" cần xử lý"+(qua?" ("+qua+" quá hạn)":"");}catch(e){}}
     capNhatTen();bao("✓ Đã lấy xong dữ liệu "+ten+(tenDN()?" ("+tenDN()+")":"")+": "+kq+(loai==="qlvb"?" văn bản đến":" công việc")+them+".",9000,"xanh");}
   else bao("✗ Chưa lấy được dữ liệu "+ten+(loi&&!/^Xong/.test(loi)?": "+loi:"")+".",12000,"do");
-  if(loai==="qlcv"&&kq!=null&&typeof soPB==="function"&&soPB(NOI.phienBan||"0")>=soPB("2.3.0")){await new Promise(r=>setTimeout(r,2500));await daDangNhap("qlvb","",true,true);}}
+  /* sang QLVB kể cả khi QLCV chưa lấy được (QLCV lỗi không được chặn văn bản đến); chỉ thôi khi Bàn làm việc số còn đòi đăng nhập */
+  if(loai==="qlcv"&&!quaCV&&!(kq==null&&/đăng nhập Bàn làm việc số/i.test(loi))&&typeof soPB==="function"&&soPB(NOI.phienBan||"0")>=soPB("2.3.0")){await new Promise(r=>setTimeout(r,1500));await daDangNhap1("qlvb","",true,true);}}
 if(C2APP&&C2APP.khiDaDangNhap)C2APP.khiDaDangNhap(daDangNhap);
 window.addEventListener("message",e=>{const r=e.data&&e.data.c2bRes;if(!r||!NOI.cho[r.id])return;const c=NOI.cho[r.id];delete NOI.cho[r.id];clearTimeout(c.hen);r.ok?c.ok(r.data):c.loi(new Error(r.loi||"lỗi không rõ"));});
 function goiNoi(op,args,thoiGian){if(NOI.nen)args=Object.assign({__nen:1},args||{});return new Promise((ok,loi)=>{const id="q"+(++NOI.seq)+Date.now();
